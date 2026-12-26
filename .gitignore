@@ -1,0 +1,21 @@
+# Build output
+.gradle/
+.kotlin/
+build/
+*.apk
+*.aab
+
+# Local machine
+local.properties
+.idea/
+*.iml
+
+# Keys and passwords
+*.jks
+*.keystore
+*.p12
+*.pem
+keystore.properties
+google-services.json
+client_secret*.json
+.env
