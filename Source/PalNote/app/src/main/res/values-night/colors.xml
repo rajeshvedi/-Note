@@ -1,0 +1,4 @@
+<resources>
+    <!-- Shown for a moment while the app starts. Keep equal to "cover" in ui/Colors.kt. -->
+    <color name="cover">#371A2A</color>
+</resources>

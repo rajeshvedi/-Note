@@ -1,6 +1,6 @@
 # पलNote: phase 1 plan, the foundation of the real app
 
-**Status:** Waiting for the owner's approval. No code is written before that.
+**Status:** Approved by the owner on 27 December 2026, tested on the Galaxy A52 by USB cable
 **Date:** 27 December 2026
 **Based on:** `Plans/PalNote_Implementation_Plan.md`, phase 1. Requirements 1.8. UI requirements 1.1.
 
@@ -157,3 +157,10 @@ After approval I open the pull request for phase 0. Phase 1 gets its own branch 
 ## 11. Finished when
 
 All automatic checks pass, the code review has no serious finding open, and the owner accepts the app on the phone. The report then includes the file plan for phase 2.
+
+## 12. Changes made while building
+
+- Language and appearance are chosen directly in Settings, as in the approved sample screens. This takes 2 taps in place of 3, so `settings/ChoiceScreen.kt` is not needed.
+- The app is built with the Android 37.2 tools, because the newest Compose libraries need them. It still targets Android 16 and runs on Android 8.0 and later.
+- The Test Lab screenshot library is not used.
+- The app does not create its database yet, because nothing is stored in this phase. The tests create it and check it.

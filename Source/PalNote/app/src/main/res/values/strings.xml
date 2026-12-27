@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name" translatable="false">पलNote</string>
+
+    <string name="diary">Diary</string>
+    <string name="contents">Contents</string>
+    <string name="search">Search</string>
+    <string name="settings">Settings</string>
+
+    <string name="diary_empty">Your diary is empty</string>
+    <string name="contents_empty">Your memories will be listed here</string>
+    <string name="search_empty">Search will work when you have memories</string>
+
+    <string name="language">Language</string>
+    <!-- Each language is always named in its own script. -->
+    <string name="english" translatable="false">English</string>
+    <string name="hindi" translatable="false">हिन्दी</string>
+
+    <string name="appearance">Appearance</string>
+    <string name="light_mode">Light mode</string>
+    <string name="dark_mode">Dark mode</string>
+
+    <string name="about">About</string>
+    <string name="version">पलNote, version %1$s</string>
+</resources>
