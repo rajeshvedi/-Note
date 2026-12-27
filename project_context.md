@@ -62,6 +62,7 @@ Newest first. Only decisions the owner has made.
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 27 Dec 2026 | New app icon with a smaller loop and a larger name (`Source/Images/Final Logo/App icon 2/`). The logo on the cover stays | Owner's request and approval |
 | 27 Dec 2026 | Plan for the first observations approved: cover at every start as in the sample screens, lock on by default, crop, slider, tearing a page, lighter paper, title before date. Profile save (point 9) dropped | Owner's approval |
 | 27 Dec 2026 | Plan for phases 4 to 9 approved: libraries AndroidX Biometric 1.4.0 and Google play-services-auth 22.0.0, ChatGPT and Gemini as first AI apps, and the app asks whose owner details to keep when two diaries are merged | Owner's approval |
 | 27 Dec 2026 | A backup holds the pages as readable JSON, not as a database copy. It is safer to check, and does not depend on SQLCipher or Android | Made while building phase 7, to be confirmed by the owner |

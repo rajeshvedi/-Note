@@ -45,7 +45,7 @@ The AI apps are not part of पलNote. You need the app you want to ask.
 
 | Picture | Google's rule | State |
 | --- | --- | --- |
-| App icon | 512 × 512, PNG, at most 1 MB | `Source/Images/Final Logo/PalNote_play_store_icon_512.png` |
+| App icon | 512 × 512, PNG, at most 1 MB | `Source/Images/Final Logo/App icon 2/PalNote_play_store_icon_512.png` |
 | Feature graphic | 1024 × 500, JPEG or PNG without transparency | To be made |
 | Phone screenshots | 2 to 8, each side 320 to 3,840 px, 9:16 | To be taken with made-up memories: cover, a page, Contents, Search, Ask AI, dark mode |
 

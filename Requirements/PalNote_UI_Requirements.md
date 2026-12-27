@@ -234,7 +234,7 @@ The contrast of the text colours was calculated. All are above 4.5:1; the lowest
 | UI-101 | Dark mode shall not change or dim the user's photos. | FR-106 |
 | UI-102 | The title and note shall use a handwriting font, and buttons, labels and settings a plain font. Both shall support Hindi and English and be supplied with the app. First candidates are Kalam for writing, Mukta for controls and Yatra One for the cover title, subject to a check on real phones. | FR-102 |
 | UI-103 | Note text shall be 16 sp or larger before the phone's text size setting is applied. | FR-107 |
-| UI-104 | The app icon and logo shall use the approved files in `Source/Images/Final Logo/`: a gold infinity loop with three photos and the name पलNote. The loop and name shall run evenly from `#F9DF9F` to `#EDBF62`, with no dark patches. The single-colour icon shall use the plain loop. **Chosen** | |
+| UI-104 | The app icon and logo shall use the approved files in `Source/Images/Final Logo/`: a gold infinity loop with three photos and the name पलNote. The loop and name shall run evenly from `#F9DF9F` to `#EDBF62`, with no dark patches. The single-colour icon shall use the plain loop. The app icon shall use `App icon 2` in that folder, which has a smaller loop and a larger name. **Chosen** | |
 
 ## 13. Accessibility and feedback
 
