@@ -1,6 +1,6 @@
 # पलNote: slow start, root cause and plan
 
-Version 1.0, 27 December 2026. Status: waiting for the owner's approval.
+Version 1.0, 27 December 2026. Status: approved by the owner on 27 December 2026.
 
 ## Root cause
 
@@ -33,7 +33,7 @@ The app starts in 1.2 s or less on the Galaxy A52, as the average of 8 cold star
 | File | Change |
 | --- | --- |
 | `Source/PalNote/app/build.gradle.kts` | Add a `release` build that removes unused code and resources and is not debuggable. Version 1.5 |
-| `Source/PalNote/app/proguard-rules.pro` (new) | Only the rules that the checks show to be needed, for example for the encrypted database |
+| `Source/PalNote/app/proguard-rules.pro` (new) | Only the rules that the checks show to be needed, for example for the encrypted database. While building: not needed so far, because the encrypted database brings its own rules, so the file is not made |
 
 For the owner's phone the build is signed with the same key as now, by an option given at build time. So it installs over version 1.4 and the diary stays. The key for Google Play is still made later by the owner. No key goes into the project folder.
 
