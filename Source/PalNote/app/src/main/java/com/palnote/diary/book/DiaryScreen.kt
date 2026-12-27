@@ -59,6 +59,7 @@ import com.palnote.diary.ui.LocalDiaryColors
 import com.palnote.diary.ui.MainButton
 import com.palnote.diary.ui.PaperDialog
 import com.palnote.diary.ui.RaisedButton
+import com.palnote.diary.ui.RaisedIconButton
 import com.palnote.diary.ui.ScreenSwipe
 import com.palnote.diary.ui.lineGap
 import com.palnote.diary.ui.raised
@@ -82,8 +83,7 @@ class DiaryActions(
 )
 
 /**
- * The diary, open at [pageId] or at the last page. [notice] is shown on that page until it is turned, and
- * [reminder] on every page. After the last page a drag goes on with [swipe].
+ * The diary, open at [pageId] or at the last page. [reminder] is shown above the open page. After the last page a drag goes on with [swipe].
  */
 @Composable
 fun DiaryScreen(
@@ -94,7 +94,6 @@ fun DiaryScreen(
     actions: DiaryActions,
     swipe: ScreenSwipe,
     modifier: Modifier = Modifier,
-    notice: String? = null,
     reminder: (@Composable () -> Unit)? = null,
 ) {
     val refs by remember(pages) { pages.pages() }.collectAsState(null)
@@ -145,7 +144,6 @@ fun DiaryScreen(
                     above = {
                         if (hasDraft) DraftSlip(actions)
                         if (at == index) reminder?.invoke()
-                        if (notice != null && at == index) Notice(notice)
                     },
                 )
             }
@@ -247,12 +245,9 @@ private fun OpenPage(
                     if (answer.text == null) QuestionSlip(answer, { paste(answer.id) }, delete)
                     else AnswerSlip(answer, { actions.onAnswer(AnswerDraft(ref.id, answer.id, text = null, method = null)) }, delete)
                 }
-            }, button = {
-                if (memory.photos.isNotEmpty()) {
-                    RaisedButton(stringResource(R.string.ask_ai), { actions.onAsk(ref.id) }, Modifier.padding(start = 4.dp), R.drawable.ic_ask)
-                }
-            }, corner = {
-                IconAction(R.drawable.ic_share, stringResource(R.string.share_page), { share(memory) })
+            }, buttons = {
+                if (memory.photos.isNotEmpty()) RaisedButton(stringResource(R.string.ask_ai), { actions.onAsk(ref.id) }, icon = R.drawable.ic_ask)
+                RaisedIconButton(R.drawable.ic_share, stringResource(R.string.share_page), { share(memory) })
             }, actions.onOpenPhoto)
         }
     }
@@ -277,19 +272,6 @@ private fun OpenPage(
         )
     }
 }
-
-@Composable
-private fun Notice(text: String) =
-    Text(
-        text,
-        Modifier
-            .padding(4.dp)
-            .fillMaxWidth()
-            .raised()
-            .padding(14.dp)
-            .semantics { liveRegion = LiveRegionMode.Polite },
-        style = MaterialTheme.typography.bodyLarge,
-    )
 
 @Composable
 private fun EmptyDiary(hasDraft: Boolean, actions: DiaryActions) = BookPage {

@@ -9,7 +9,6 @@
     <string name="diary_empty">Your diary is empty</string>
     <string name="contents_empty">Your memories will be listed here</string>
     <string name="go_to_date">Go to date</string>
-    <string name="nearest_page">No page on %1$s. This is the nearest one.</string>
     <string name="search_empty">Search will work when you have memories</string>
 
     <string name="search_hint">Search your memories</string>

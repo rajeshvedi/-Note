@@ -1,6 +1,6 @@
 # पलNote: plan for the owner's observations, round 6 (thumb reach and search)
 
-Version 1.0, 27 December 2026. Status: waiting for the owner's approval. No code is changed yet.
+Version 1.0, 27 December 2026. Status: approved by the owner on 27 December 2026.
 
 ## Goal
 

@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.palnote.diary.data.Crop
 import com.palnote.diary.data.Memory
@@ -35,23 +34,21 @@ import java.time.format.FormatStyle
 
 /**
  * One memory as it is read. Parts that are empty leave no gap. [answers] of AI apps stay apart from the note. The date
- * ends the page, in the corner beside the [button]. [corner] is at the top right, in the line of the title.
+ * and the [buttons] end the page. The buttons are at the right, where the thumb is.
  */
 @Composable
 fun DiaryPage(
     memory: Memory,
     reader: PhotoReader,
     answers: @Composable () -> Unit = {},
-    button: @Composable () -> Unit = {},
-    corner: @Composable () -> Unit = {},
+    buttons: @Composable () -> Unit = {},
     onOpenPhoto: (photoId: String, crop: Crop?) -> Unit,
 ) {
     val colors = LocalDiaryColors.current
     SelectionContainer {
         Column {
-            Row {
-                Text(memory.title, Modifier.weight(1f), color = colors.pen, style = MaterialTheme.typography.headlineMedium)
-                corner()
+            if (memory.title.isNotBlank()) {
+                Text(memory.title, color = colors.pen, style = MaterialTheme.typography.headlineMedium)
             }
             PagePhotos(memory, reader, onOpenPhoto)
             if (memory.note.isNotBlank()) {
@@ -62,9 +59,9 @@ fun DiaryPage(
     }
     answers()
     PageLabels(memory)
-    Row(Modifier.fillMaxWidth().padding(top = 24.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-        button()
-        PageDate(memory.day, Modifier.weight(1f), TextAlign.End)
+    Row(Modifier.fillMaxWidth().padding(top = 24.dp, end = 4.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        PageDate(memory.day, Modifier.weight(1f))
+        buttons()
     }
 }
 
@@ -81,14 +78,13 @@ private fun PagePhotos(memory: Memory, reader: PhotoReader, onOpen: (photoId: St
 
 /** One quiet line, because the memory matters more than its date. */
 @Composable
-fun PageDate(day: LocalDate, modifier: Modifier = Modifier, textAlign: TextAlign? = null) {
+fun PageDate(day: LocalDate, modifier: Modifier = Modifier) {
     val locale = currentLocale()
     val spoken = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale).format(day)
     Text(
         DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale).format(day),
         modifier.semantics { contentDescription = spoken },
         color = LocalDiaryColors.current.quiet,
-        textAlign = textAlign,
         style = MaterialTheme.typography.labelMedium,
     )
 }

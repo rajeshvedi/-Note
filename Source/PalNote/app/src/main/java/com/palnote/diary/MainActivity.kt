@@ -234,11 +234,11 @@ fun Book(
     val draftId by remember(pages) { pages.draftId() }.collectAsState(null)
     var tab by rememberSaveable { mutableStateOf(IndexTab.Diary) }
     var pageId by rememberSaveable { mutableStateOf<String?>(null) }
-    var notice by rememberSaveable { mutableStateOf<String?>(null) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var openPhoto by rememberSaveable { mutableStateOf<Pair<String, Crop?>?>(null) }
     // The screen that a page was opened from, and to which Back returns.
     var openedFrom by rememberSaveable { mutableStateOf<IndexTab?>(null) }
+    var isTypingSearch by rememberSaveable { mutableStateOf(false) }
     var settingsPage by rememberSaveable { mutableStateOf(startAt) }
     val needsBackup = rememberNeedsBackup(backup)
     // The page whose photo the user asks an AI app about, and the answer that is being checked.
@@ -265,10 +265,7 @@ fun Book(
     val write = { unlessDraft { isWriteMenuOpen = true } }
     val discardDraft: () -> Unit = { draftId?.let { scope.launch { pages.discardDraft(it) } } }
     val actions = DiaryActions(
-        onShow = {
-            pageId = it
-            notice = null
-        },
+        onShow = { pageId = it },
         onWrite = write,
         onEdit = { id, memory -> unlessDraft { startDraft(memory, id) } },
         onOpenPhoto = { id, crop -> openPhoto = id to crop },
@@ -288,11 +285,16 @@ fun Book(
         onDeleted()
     }
 
-    fun openPage(id: String, from: IndexTab, message: String? = null) {
+    fun openPage(id: String, from: IndexTab) {
         pageId = id
-        notice = message
         openedFrom = from
         tab = IndexTab.Diary
+    }
+
+    fun searchFrom(from: IndexTab) {
+        openedFrom = from
+        isTypingSearch = true
+        tab = IndexTab.Search
     }
 
     fun showInDiary(id: String) {
@@ -402,15 +404,14 @@ fun Book(
                                 reader,
                                 actions,
                                 swipe,
-                                notice = notice,
                                 reminder = if (needsBackup) {
                                     { BackupReminder(backup) { settingsPage = SettingsPage.Backup } }
                                 } else {
                                     null
                                 },
                             )
-                            IndexTab.Contents -> ContentsScreen(pages, reader, { id, message -> openPage(id, shown, message) })
-                            IndexTab.Search -> SearchScreen(pages, { openPage(it, shown) })
+                            IndexTab.Contents -> ContentsScreen(pages, reader, { openPage(it, shown) }, onSearch = { searchFrom(shown) })
+                            IndexTab.Search -> SearchScreen(pages, { openPage(it, shown) }, isTyping = isTypingSearch, onTyping = { isTypingSearch = false })
                             IndexTab.Settings -> SettingsScreen(pages, reader, lock, backup, { settingsPage = it })
                         }
                     }

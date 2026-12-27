@@ -7,7 +7,6 @@
     <string name="diary_empty">आपकी डायरी खाली है</string>
     <string name="contents_empty">आपकी यादों की सूची यहाँ दिखेगी</string>
     <string name="go_to_date">तारीख पर जाएँ</string>
-    <string name="nearest_page">%1$s को कोई पन्ना नहीं है। यह सबसे पास वाला है।</string>
     <string name="search_empty">जब आपकी यादें यहाँ होंगी, तब आप उन्हें खोज सकेंगे</string>
 
     <string name="search_hint">अपनी यादों में खोजें</string>

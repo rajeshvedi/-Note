@@ -1,6 +1,6 @@
 # पलNote: UI Requirements
 
-**Version:** 1.6\
+**Version:** 1.7\
 **Status:** Approved by the owner on 27 December 2026\
 **Date:** 27 December 2026\
 **Applies to:** Release 1 (Android)
@@ -91,7 +91,7 @@ Every `UI-` requirement here is for release 1. Items marked **Chosen** were deci
 | UI-014 | An up or down swipe shall scroll a long page and shall not turn it. | FR-012 |
 | UI-015 | A swipe from the screen edge shall remain the Android back gesture. Page turning shall start inside the page. | |
 | UI-016 | A slim slider at the foot of the page shall lead to any page, with 1 at its left end and the number of pages at its right end. The number of the page shall always stand above the round pointer. While it is moved, that is the page it would open, and a card shall show the photo, title and date. TalkBack shall read the page number and offer Next page and Previous page. **Chosen** | NFR-010 |
-| UI-123 | A share icon shall stand at the top right of every page, in the line of the title. It shall open the phone's share menu, without पलNote itself in it. **Chosen** | FR-172 |
+| UI-123 | A Share button shall stand at the end of every page, right of Ask AI and as tall. It shall open the phone's share menu, without पलNote itself in it. **Chosen** | FR-172 |
 | UI-017 | If the phone has animations turned off, or cannot show the turn smoothly, pages shall slide instead. | FR-012 |
 | UI-018 | An empty diary shall show a blank page with an "Add your first memory" button. | FR-001 |
 | UI-019 | If an unfinished draft exists, the Diary shall offer Continue or Discard. Discard shall ask for confirmation. | FR-110 |
@@ -101,7 +101,7 @@ Every `UI-` requirement here is for release 1. Items marked **Chosen** were deci
 | ID | Requirement | Related |
 | --- | --- | --- |
 | UI-020 | The page shall be cream paper with faint writing lines under the note. In dark mode it shall be dark paper. | |
-| UI-021 | Content shall appear in this order: title, photos, note, AI answers, category and tags, date. The date shall be one small, quiet line at the right, beside Ask AI if the page has it. **Chosen** Empty parts shall not leave a gap or a label. | FR-010 |
+| UI-021 | Content shall appear in this order: title, photos, note, AI answers, category and tags, date. The date shall be one small, quiet line at the left. Ask AI, if the page has it, and Share shall be at the right of the same line, where the right thumb is. **Chosen** Empty parts shall not leave a gap or a label. | FR-010 |
 | UI-022 | Photos shall look like prints held by photo corners, and shall be shown whole, or as the user cropped them. Each photo shall have its own tilt, which stays the same. **Chosen** Two photos shall stand side by side and lean apart, cover image first, so that the page stays short. In the editor they stay one above the other, because each has its own buttons. | FR-011, FR-018 |
 | UI-023 | Tapping a photo shall open it full screen with zoom and its details: date, size and file type. | FR-024 |
 | UI-024 | Saved AI answers shall appear on a folded paper slip clipped below the note, labelled "AI answer" and showing the question. Tapping shall open or fold the full answer, the date and the provider name if known. **Chosen** (folded box) | FR-031, FR-048 |
@@ -134,7 +134,7 @@ Every `UI-` requirement here is for release 1. Items marked **Chosen** were deci
 | UI-040 | Contents shall list all pages in the order of the book, page 1 first and without months. Each row shall show a small cover image, the title, dots and the page number, like the contents page of a book. TalkBack shall also read the date. **Chosen** | FR-017 |
 | UI-041 | A page without a title shall show the first words of its note, or its date. | FR-017 |
 | UI-122 | Pressing a row for a moment and dragging it up or down shall move the page. The row lifts, the numbers change at once, and the list moves on at its edge. The page keeps its date. TalkBack shall offer Move up and Move down. **Chosen** | FR-016 |
-| UI-042 | A search icon as high as the letters, at the right of the title Contents, shall offer Go to date. It shall open the page on that date, or the nearest one if there is none, and say so. | FR-017 |
+| UI-042 | A search icon as high as the letters, at the right of the title Contents, shall open Search with the cursor in the text box and the keyboard open. Back shall return to Contents. **Chosen** Where the list is used to choose a page for a shared item, a calendar icon shall stand there and offer a date instead, which chooses the page closest to it. | FR-017 |
 | UI-043 | Search shall offer filters for date range, tag and category. Active filters shall be visible and removable with one tap. | FR-061 |
 | UI-044 | Results shall show the title, date and matching words marked as if with a highlighter. Tapping one shall open that page in the book, and back shall return to the results. | FR-064 |
 | UI-045 | If nothing is found, the screen shall say so and offer to clear any filters. | FR-061 |

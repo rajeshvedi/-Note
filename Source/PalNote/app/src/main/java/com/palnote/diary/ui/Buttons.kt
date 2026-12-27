@@ -59,6 +59,13 @@ fun RaisedButton(
     modifier.alpha(if (enabled) 1f else DISABLED).raised().clip(ButtonShape).clickable(enabled, role = Role.Button, onClick = onClick),
 )
 
+/** As tall as a [RaisedButton], but without words. [label] is read by TalkBack. */
+@Composable
+fun RaisedIconButton(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
+    Box(modifier.raised().clip(ButtonShape).clickable(role = Role.Button, onClick = onClick).size(52.dp), Alignment.Center) {
+        Icon(painterResource(icon), label, Modifier.size(22.dp), tint = LocalDiaryColors.current.ink)
+    }
+
 /** The one main action of a screen. */
 @Composable
 fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {

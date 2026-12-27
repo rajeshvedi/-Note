@@ -6,7 +6,7 @@ This file records where the project stands. Requirements are in `Requirements/Pa
 
 ## 1. Current status
 
-The implementation plan for release 1 is approved. The requirement document is version 1.11 and the UI requirements are version 1.6.
+The implementation plan for release 1 is approved. The requirement document is version 1.11 and the UI requirements are version 1.7.
 
 Phase 0, stage 1 (AI handoff) is finished and passed, with a fallback for Gemini. Stage 2 (Google Drive) passes with a pretend Drive. The owner skipped the phone test, so the real Google Drive is unproven and must be tried before phase 8. The test app in `Source/poc/` is written and its automatic tests pass on an Android 11 emulator. The owner tried it on a phone: the photo reaches ChatGPT and Gemini, and answers can come back. Gemini does not take the question by itself, ChatGPT shares only a web link, and answers are too long. Stages 3 and 4 (Hindi search, encryption and lock) pass their automatic tests; the lock and speed have not been tried on a phone.
 
@@ -21,6 +21,8 @@ Version 1.1, the owner's observations of round 1, was installed on the owner's G
 Version 1.2, the owner's observations of rounds 2 and 3, is written. It was installed on the Galaxy A52 on 27 December 2026 and starts in 1.6 s. The 81 tests of the changed screens passed on the phone, with the 4 corrected settings tests. Two of them failed the first time and passed the second: `googleDrive` in `ScreensTest` did not wait for the screen, which is corrected but not yet run again on the phone; the cause for `aPastedAnswerIsCheckedAndStaysApartFromTheNote` in `AskAiTest` is unknown.
 
 Version 1.3, the owner's observations of round 4, is written: Contents as one list with a search icon, moving a page by dragging its row, and swiping between the screens. All 145 automatic tests that run on the build machine passed, and the pictures of Contents in both languages and modes were checked. Round 5 went into the same version: a share icon on every page, the developer and address in About, and feedback by mail. All 152 tests on the build machine passed with it. At the owner's request it was installed on the Galaxy A52 over version 1.2 on 27 December 2026 and starts without an error (3.0 s at the first start after the update). A copy of the version 1.2 database is on the phone in `files/before-1.3`. No automatic test has run on the phone with version 1.3. The owner has suspended phone tests until all his observations are built; then everything is tested together.
+
+Version 1.4, the owner's observations of round 6, is written: date at the left and Ask AI and Share at the right of a page's last line, and the search icon in Contents opens Search with the keyboard. All 154 automatic tests on the build machine passed. It is not on the phone yet.
 
 ## 2. Features
 
@@ -44,6 +46,7 @@ Status is Planned, In progress or Done. Done means its check has passed.
 | FR-010, FR-011, FR-040, FR-101 | Owner's observations, rounds 2 and 3: italic font for the name, Ask AI only on the page, date beside it, photos at their own angle and two side by side, page numbers on the slider | In progress, automatic tests passed on the phone, check by hand to do | `Source/PalNote/` (`book/DiaryPage.kt`, `book/PageSlider.kt`, `media/PhotoView.kt`, `ui/Type.kt`) | 27 Dec 2026 |
 | FR-012, FR-016, FR-166 | Owner's observations, round 4: Contents without months, search icon, moving pages (database version 3), swiping between the screens | In progress, automatic tests passed on the build machine, not yet run on the phone | `Source/PalNote/` (`book/ContentsScreen.kt`, `book/RowDrag.kt`, `data/PageOrder.kt`, `ui/ScreenSwipe.kt`) | 27 Dec 2026 |
 | FR-172, FR-173 | Owner's observations, round 5: share a page, developer and address in About, feedback by mail | In progress, automatic tests passed on the build machine, not yet run on the phone | `Source/PalNote/` (`book/SharePage.kt`, `settings/Feedback.kt`, `settings/SettingsScreen.kt`) | 27 Dec 2026 |
+| FR-060, FR-172 | Owner's observations, round 6: buttons under the right thumb, search from Contents | In progress, automatic tests passed on the build machine, not yet run on the phone | `Source/PalNote/` (`book/DiaryPage.kt`, `book/ContentsScreen.kt`, `search/SearchScreen.kt`) | 27 Dec 2026 |
 
 Add a row when a plan is approved.
 
@@ -71,6 +74,7 @@ Newest first. Only decisions the owner has made.
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 27 Dec 2026 | Round 6 plan approved: Share moves to the end of the page beside Ask AI, the date to the left; the search icon in Contents opens Search, and Go to date leaves Contents | Owner's choice |
 | 27 Dec 2026 | Round 5 plan approved: share icon at the top right of a page, photos shared with title, note and footer; feedback by e-mail to Rajesh.Vedi@gmail.com | Owner's choice |
 | 27 Dec 2026 | No tests on the phone until all observations are built; then all are tested together | Owner's instruction |
 | 27 Dec 2026 | Round 4 plan approved: Contents as one list with page 1 at the top, pages moved by dragging, swiping between the screens | Owner's approval |
@@ -117,7 +121,7 @@ Still open: see "Open decisions" in the requirement document. The first AI assis
 
 ## 6. Next step
 
-0. The owner approves the round 6 plan (`Plans/PalNote_Observations_Round_6_Plan.md`) and sends the rest of the observations. He tries version 1.3 on the phone meanwhile. When all are built: copy the database on the phone, install, run all tests on the Galaxy A52, and measure the start time again.
+0. The owner sends the rest of the observations. He tries version 1.3 on the phone meanwhile; 1.4 is copied there when he asks. When all are built: copy the database on the phone, install, run all tests on the Galaxy A52, and measure the start time again.
 1. Try by hand on the Galaxy A52: fingerprint, turning the phone, ChatGPT and Gemini, sharing into the diary, export and import, crop, slider and tearing a page.
 2. The owner creates the Google Cloud project (section 7 of `Plans/PalNote_Phases_4_to_9_Plan.md`), then the real Google Drive is tried.
 3. The owner merges the pull requests of phases 0 to 9 and of the observations in that order.

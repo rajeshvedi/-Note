@@ -272,7 +272,7 @@ class ScreensTest {
         compose.onNode(hasText(text(R.string.ai_answer)) and hasClickAction()).performScrollTo().performClick()
         val button = compose.onNodeWithText(text(R.string.ask_ai)).performScrollTo().fetchSemanticsNode().boundsInRoot
         val date = compose.onNode(hasContentDescription("2026", substring = true)).fetchSemanticsNode().boundsInRoot
-        assertTrue("the date beside Ask AI", date.left > button.right && date.center.y in button.top..button.bottom)
+        assertTrue("the date beside Ask AI", date.right <= button.left && date.center.y in button.top..button.bottom)
         check("Page-end")
         compose.onNodeWithText(text(R.string.ask_ai)).performClick()
         waitFor(R.string.choose_photo)
@@ -302,6 +302,11 @@ class ScreensTest {
             show { Page { SharedScreen(SharedItem("Shared words", emptyList()), false, diary.pages, PhotoReader(diary.pages.photos), actions) } }
             waitFor(R.string.answer_to, question)
             check("Shared", hasTabs = false)
+            compose.onNodeWithText(text(R.string.on_existing_page)).performScrollTo().performClick()
+            compose.waitUntil("the pages", 5_000) { compose.onAllNodesWithText("River").fetchSemanticsNodes().isNotEmpty() }
+            check("Choose-page", hasTabs = false)
+            tapDescription(R.string.go_to_date)
+            saveScreenshot("${version.name}-Go-to-date", compose.onNode(isDialog()))
             show { Page { LockedSharedScreen(SharedItem("Shared words", emptyList()), diary.pages, {}, {}) } }
             check("Shared-locked", hasTabs = false)
         }
@@ -384,9 +389,12 @@ class ScreensTest {
         compose.onNode(hasText(text(IndexTab.Contents.label)) and isSelectable()).performClick()
         compose.waitUntil("the pages", 5_000) { compose.onAllNodesWithText("Old page").fetchSemanticsNodes().isNotEmpty() }
         check("Used-Contents")
-        tapDescription(R.string.go_to_date)
-        saveScreenshot("${version.name}-Go-to-date", compose.onNode(isDialog()))
-        compose.onNode(hasText(text(R.string.done)) and hasAnyAncestor(isDialog())).performClick()
+        tapDescription(R.string.search_hint)
+        waitFor(R.string.search_help)
+        check("Search-typing")
+        compose.onNode(hasText(text(IndexTab.Contents.label)) and isSelectable()).performClick()
+        compose.waitUntil("the pages", 5_000) { compose.onAllNodesWithText("Old page").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("माँ", substring = true).performClick()
         waitForPage(2)
     }
 

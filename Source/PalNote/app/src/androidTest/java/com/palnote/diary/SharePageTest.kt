@@ -11,7 +11,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.core.content.IntentCompat
 import androidx.exifinterface.media.ExifInterface
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -91,6 +93,26 @@ class SharePageTest {
     }
 
     @Test
+    fun theButtonsAreAtTheRightAndTheDateAtTheLeft() {
+        runBlocking { pages.addPage(Memory(DAY, "River", photos = listOf(keep(testPhoto(1))))) }
+        showPage()
+
+        val date = compose.onNodeWithText("December 27, 2026").fetchSemanticsNode().boundsInRoot
+        val ask = compose.onNodeWithText("Ask AI").fetchSemanticsNode().boundsInRoot
+        val share = compose.onNodeWithContentDescription("Share this page").fetchSemanticsNode().boundsInRoot
+        assertTrue("$date $ask $share", date.right <= ask.left && ask.right <= share.left)
+    }
+
+    @Test
+    fun withoutAPhotoOnlyShareIsOffered() {
+        runBlocking { pages.addPage(Memory(DAY, "River")) }
+        showPage()
+
+        compose.onNodeWithText("Ask AI").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Share this page").assertExists()
+    }
+
+    @Test
     fun onePhotoIsSharedAlone() {
         runBlocking { pages.addPage(Memory(DAY, photos = listOf(keep(testPhoto(1))))) }
 
@@ -134,12 +156,16 @@ class SharePageTest {
     }
 
     private fun tapShare() {
+        showPage()
+        compose.onNodeWithContentDescription("Share this page").performScrollTo().performClick()
+    }
+
+    private fun showPage() {
         compose.setContent {
             starts.Around { DiaryTheme { Book(pages, diary.lock, TestCheck(), diary.backup) } }
         }
         compose.waitUntil("the page", 5_000) { compose.onAllNodesWithContentDescription("Share this page").fetchSemanticsNodes().isNotEmpty() }
         compose.waitForIdle()
-        compose.onNodeWithContentDescription("Share this page").performClick()
     }
 
     private fun keep(photo: ByteArray): MediaFile = runBlocking { pages.keep(pages.photos.add(photo.inputStream())) }

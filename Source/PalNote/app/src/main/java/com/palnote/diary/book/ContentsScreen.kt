@@ -1,5 +1,6 @@
 package com.palnote.diary.book
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,7 +39,6 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -69,14 +69,18 @@ import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 import kotlinx.coroutines.launch
 
-/** Every page in the order of the book. Rows can be moved. [onOpen] may get a message to show on the page. */
+/**
+ * Every page in the order of the book. Rows can be moved. Where there is no [onSearch] to go to, the user can
+ * choose a date instead, which opens the page that is closest to it.
+ */
 @Composable
 fun ContentsScreen(
     pages: PageStore,
     reader: PhotoReader,
-    onOpen: (pageId: String, message: String?) -> Unit,
+    onOpen: (pageId: String) -> Unit,
     modifier: Modifier = Modifier,
     heading: (@Composable () -> Unit)? = null,
+    onSearch: (() -> Unit)? = null,
 ) {
     val rows by remember(pages) { pages.rows() }.collectAsState(null)
     val all = rows
@@ -109,7 +113,11 @@ fun ContentsScreen(
             item(key = TITLE) {
                 Row(Modifier.fillMaxWidth()) {
                     Box(Modifier.weight(1f)) { PageTitle(stringResource(R.string.contents)) }
-                    DateSearch { isChoosingDate = true }
+                    if (onSearch != null) {
+                        TitleIcon(R.drawable.ic_search, stringResource(R.string.search_hint), onSearch)
+                    } else {
+                        TitleIcon(R.drawable.ic_date, stringResource(R.string.go_to_date)) { isChoosingDate = true }
+                    }
                 }
             }
             itemsIndexed(shown, key = { _, row -> row.id }) { index, row ->
@@ -127,24 +135,13 @@ fun ContentsScreen(
                         Modifier.zIndex(1f).graphicsLayer { translationY = drag.away() }.rotate(-1f).raised().background(LocalDiaryColors.current.slip, ButtonShape)
                     } else {
                         Modifier.animateItem()
-                    }.clickable(role = Role.Button) { onOpen(row.id, null) }.dragRow(drag, row.id),
+                    }.clickable(role = Role.Button) { onOpen(row.id) }.dragRow(drag, row.id),
                 )
             }
         }
     }
     if (isChoosingDate) {
-        val resources = LocalResources.current
-        val locale = currentLocale()
-        DateDialog(
-            LocalDate.parse(all.maxOf { it.day }),
-            onChange = { day ->
-                val nearest = nearest(all, day)
-                val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale).format(day)
-                val message = resources.getString(R.string.nearest_page, date).takeIf { nearest.day != day.toString() }
-                onOpen(nearest.id, message)
-            },
-            onClose = { isChoosingDate = false },
-        )
+        DateDialog(LocalDate.parse(all.maxOf { it.day }), onChange = { onOpen(nearest(all, it).id) }, onClose = { isChoosingDate = false })
     }
 }
 
@@ -158,10 +155,10 @@ private fun nearest(rows: List<PageRow>, day: LocalDate) =
 
 /** As high as the letters beside it. */
 @Composable
-private fun DateSearch(onClick: () -> Unit) {
+private fun TitleIcon(@DrawableRes icon: Int, label: String, onClick: () -> Unit) {
     val letters = with(LocalDensity.current) { MaterialTheme.typography.headlineMedium.fontSize.toDp() }
     IconButton(onClick, Modifier.size(maxOf(48.dp, letters))) {
-        Icon(painterResource(R.drawable.ic_search), stringResource(R.string.go_to_date), Modifier.size(letters), tint = LocalDiaryColors.current.primary)
+        Icon(painterResource(icon), label, Modifier.size(letters), tint = LocalDiaryColors.current.primary)
     }
 }
 

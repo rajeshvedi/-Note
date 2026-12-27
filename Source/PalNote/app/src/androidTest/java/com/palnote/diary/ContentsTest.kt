@@ -1,12 +1,16 @@
 package com.palnote.diary
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -15,12 +19,15 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.palnote.diary.book.ContentsScreen
 import com.palnote.diary.data.MediaFile
 import com.palnote.diary.data.Memory
+import com.palnote.diary.media.PhotoReader
 import com.palnote.diary.ui.DiaryTheme
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
@@ -43,6 +50,7 @@ class ContentsTest {
 
     private val diary = TestDiary(InstrumentationRegistry.getInstrumentation().targetContext)
     private var taps = 0
+    private var back = {}
 
     @Before
     fun openDiary() = diary.start()
@@ -85,32 +93,45 @@ class ContentsTest {
     }
 
     @Test
-    fun goToDateOpensThatDay() {
+    fun theSearchIconOpensSearchReadyToType() {
         runBlocking {
             add("2026-12-05", title = "Snow")
             add("2026-12-15", title = "Rain")
         }
         showContents()
+        waitForText("Snow")
 
-        chooseDay("15")
+        compose.onNodeWithContentDescription("Search your memories").performClick()
 
-        compose.waitForPage(2, 2)
-        assertTrue(taps <= 4)
-        assertTrue(compose.onAllNodesWithText("nearest", substring = true).fetchSemanticsNodes().isEmpty())
+        compose.waitUntil("the text box", 5_000) { compose.onAllNodes(hasSetTextAction() and isFocused()).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(hasSetTextAction()).performTextInput("rain")
+        waitForText("1 page found")
+        compose.runOnUiThread { back() }
+        compose.waitForIdle()
+        compose.onNode(hasText("Contents") and isSelectable()).assertIsSelected()
+
+        // The tab leaves the keyboard closed.
+        compose.onNode(hasText("Search") and isSelectable()).performClick()
+        compose.waitUntil("the text box", 5_000) { compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitForIdle()
+        compose.onNode(hasSetTextAction()).assertIsNotFocused()
     }
 
     @Test
-    fun goToDateOpensTheNearestDayAndSaysSo() {
-        runBlocking {
-            add("2026-12-05", title = "Snow")
+    fun whileAPageIsChosenTheIconOffersADate() {
+        val snow = runBlocking {
             add("2026-12-20", title = "Rain")
+            add("2026-12-05", title = "Snow")
         }
-        showContents()
+        var chosen: String? = null
+        compose.setContent { DiaryTheme { ContentsScreen(diary.pages, PhotoReader(diary.pages.photos), onOpen = { chosen = it }) } }
+        waitForText("Snow")
+        compose.onNodeWithContentDescription("Search your memories").assertDoesNotExist()
 
         chooseDay("9")
 
-        compose.waitForPage(1, 2)
-        compose.onNodeWithText("No page on December 9, 2026. This is the nearest one.").assertIsDisplayed()
+        compose.waitForIdle()
+        assertEquals("The closest page", snow, chosen)
     }
 
     @Test
@@ -209,7 +230,10 @@ class ContentsTest {
         diary.pages.run { publish(startDraft(Memory(LocalDate.parse(day), title, note, photos = photos))) }
 
     private fun showContents() {
-        compose.setContent { DiaryTheme { Book(diary.pages, diary.lock, TestCheck(), diary.backup) } }
+        compose.setContent {
+            back = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher::onBackPressed
+            DiaryTheme { Book(diary.pages, diary.lock, TestCheck(), diary.backup) }
+        }
         compose.onNode(hasText("Contents") and isSelectable()).performClick()
         taps++
     }
