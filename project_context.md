@@ -12,7 +12,7 @@ Phase 0, stage 1 (AI handoff) is finished and passed, with a fallback for Gemini
 
 Phase 1, the foundation of the real app in `Source/PalNote/`, is built. All 13 automatic tests passed on the owner's Galaxy A52 (Android 14): encrypted database with Hindi search (7), first start (1), settings (4), and every screen in both languages and modes at normal and 200% text size (1). The owner has not accepted the app yet. The start time was 1.4 seconds in one measurement of the first test build.
 
-Phase 2, pages and photos, is written: write, read, change, delete and restore a memory with up to 2 photos. All 45 automatic tests passed on the owner's Galaxy A52. One settings test failed the first time and passed the second: it did not wait for the diary to load, and it is corrected but not yet run again on the phone. The check by hand passed too: a draft and a page survive closing by force, the text stays when the phone is turned, camera, gallery and file open, and a deleted page comes back. Adding a photo from each of the three is left to the owner, who has not accepted the app yet.
+Phase 2, pages and photos, is written: write, read, change, delete and restore a memory with up to 2 photos. All 45 automatic tests passed on the owner's Galaxy A52. One settings test failed the first time and passed the second: it did not wait for the diary to load, and it is corrected but not yet run again on the phone. The check by hand passed too: a draft and a page survive closing by force, the text stays when the phone is turned, camera, gallery and file open, and a deleted page comes back. The owner replied "ok" to the phase 2 report on 27 December 2026.
 
 ## 2. Features
 
@@ -24,7 +24,7 @@ Status is Planned, In progress or Done. Done means its check has passed.
 | FR-070, FR-072, FR-076, FR-077 | Google Drive backup test, throwaway (phase 0, stage 2) | In progress, phone test skipped | `Source/poc/` | 27 Dec 2026 |
 | FR-003, FR-004, FR-096, FR-126, FR-135, FR-136 | Search, encryption and lock test, throwaway (phase 0, stages 3 and 4) | In progress, phone test skipped | `Source/poc/` | 27 Dec 2026 |
 | FR-096, FR-100 to FR-106 | Foundation of the real app: encrypted database, four screens, Hindi and dark mode (phase 1) | In progress, waiting for the owner's check | `Source/PalNote/` | 27 Dec 2026 |
-| FR-010 to FR-026, FR-030, FR-092, FR-107, FR-110 to FR-112, FR-120 | Write, read, change, delete and restore a memory with photos; drafts; encrypted photos (phase 2) | In progress, waiting for the owner's check | `Source/PalNote/` (`editor/`, `media/`, `book/`, `data/PageStore.kt`, `settings/TornOutPagesScreen.kt`) | 27 Dec 2026 |
+| FR-010 to FR-026, FR-030, FR-092, FR-107, FR-110 to FR-112, FR-120 | Write, read, change, delete and restore a memory with photos; drafts; encrypted photos (phase 2) | Done | `Source/PalNote/` (`editor/`, `media/`, `book/`, `data/PageStore.kt`, `settings/TornOutPagesScreen.kt`) | 27 Dec 2026 |
 
 Add a row when a plan is approved.
 
@@ -85,7 +85,7 @@ Still open: see "Open decisions" in the requirement document. The first AI assis
 ## 6. Next step
 
 1. The owner tries the app and merges the pull requests of phases 0, 1 and 2, in that order.
-2. Write the plan for phase 3 and wait for approval.
+2. The owner approves `Plans/PalNote_Phase_3_Plan.md`: page turn, Contents and Go to date.
 
 Still to be tried on a phone: search speed (phase 4), lock (phase 5) and Google Drive (before phase 8).
 
