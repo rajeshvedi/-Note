@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.app.ActivityManager
 import android.content.Context
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -11,6 +12,7 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -27,12 +29,17 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -46,11 +53,18 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val TURN_MS = 450
 private const val SETTLE_MS = 260
+private const val TEAR_MS = 650
+private const val FALL_MS = 380
+
+/** The phone gives this many light ticks while a page is torn out. */
+private const val TEAR_TICKS = 14
 
 /** A quick swipe turns the page before it has passed the middle. In screen widths a second. */
 private const val QUICK = 0.8f
@@ -62,14 +76,15 @@ fun canBendPages(context: Context) =
     ValueAnimator.areAnimatorsEnabled() && !context.getSystemService(ActivityManager::class.java).isLowRamDevice
 
 /** The sheet that is on its way. [turned] is 0 when it lies on the right, and 1 when it is turned to the left. */
-private class Turn(val isForward: Boolean) {
+internal class Turn(val isForward: Boolean) {
     var picture by mutableStateOf<ImageBitmap?>(null)
     val turned = Animatable(if (isForward) 0f else 1f)
 }
 
 /**
  * Shows page [index] of [count] and turns it when it is dragged sideways. The pages on both sides are prepared, so
- * that a turn can start at once. During a turn only a picture of the page moves.
+ * that a turn can start at once. During a turn only a picture of the page moves. Two fingers tear the page out. Then
+ * [onTorn] must remove it, and until that is done the page below it is shown.
  */
 @Composable
 fun PageTurn(
@@ -77,32 +92,49 @@ fun PageTurn(
     count: Int,
     keyOf: (Int) -> Any,
     onTurned: (Int) -> Unit,
+    onTorn: (Int) -> Unit,
     modifier: Modifier = Modifier,
     bends: Boolean = canBendPages(LocalContext.current),
-    page: @Composable (index: Int, turn: (step: Int) -> Unit) -> Unit,
+    page: @Composable (index: Int, turner: PageTurner) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val current by rememberUpdatedState(index)
     val total by rememberUpdatedState(count)
     val show by rememberUpdatedState(onTurned)
-    val turner = remember { PageTurner(scope, { current }, { total }, { show(it) }) }
+    val keys by rememberUpdatedState(keyOf)
+    val remove by rememberUpdatedState(onTorn)
+    val haptics = LocalHapticFeedback.current
+    val density = LocalDensity.current
+    val turner = remember {
+        PageTurner(scope, { current }, { total }, { keys(it) }, { show(it) }, { remove(it) }, bends, density) {
+            haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+        }
+    }
+    val openKey = keyOf(index)
+    LaunchedEffect(openKey) { turner.forgetTear(openKey) }
     val paper = LocalDiaryColors.current.paper
 
     val drag = rememberDraggableState { turner.dragBy(it) }
     Box(
         modifier
             .clipToBounds()
+            .tearWithTwoFingers(turner::startTear, turner::pullTo, turner::letGoOfTear)
             .draggable(drag, Orientation.Horizontal, onDragStarted = { turner.startDrag() }, onDragStopped = { turner.letGo(it) })
             .drawWithContent {
                 turner.width = size.width
+                val tear = turner.tear
+                // The last page of all has nothing below it.
+                if (tear != null) drawRect(paper)
                 drawContent()
+                if (tear != null) drawTear(tear, paper)
                 val turn = turner.turn ?: return@drawWithContent
                 val picture = turn.picture ?: return@drawWithContent
                 if (bends) drawBentPage(picture, turn.turned.value, paper) else drawSlidingPage(picture, turn.turned.value)
             },
     ) {
         for (at in (index - 1).coerceAtLeast(0)..(index + 1).coerceAtMost(count - 1)) {
-            key(keyOf(at)) {
+            val pageKey = keyOf(at)
+            key(pageKey) {
                 val layer = rememberGraphicsLayer()
                 turner.layers[at] = layer
                 val isOpen = at == index
@@ -113,42 +145,52 @@ fun PageTurn(
                         .then(if (isOpen) Modifier else Modifier.clearAndSetSemantics {})
                         .drawWithContent {
                             layer.record { this@drawWithContent.drawContent() }
-                            if (turner.isSeen(at)) drawLayer(layer)
+                            if (turner.isSeen(at, pageKey)) drawLayer(layer)
                         },
                 ) {
-                    page(at, turner::turnBy)
+                    page(at, turner)
                 }
             }
         }
     }
 }
 
-private class PageTurner(
+class PageTurner internal constructor(
     private val scope: CoroutineScope,
     private val index: () -> Int,
     private val count: () -> Int,
+    private val keyOf: (Int) -> Any,
     private val onTurned: (Int) -> Unit,
+    private val onTorn: (Int) -> Unit,
+    private val bends: Boolean,
+    private val density: Density,
+    private val onTick: () -> Unit,
 ) {
-    val layers = mutableMapOf<Int, GraphicsLayer>()
-    var width = 1f
-    var turn by mutableStateOf<Turn?>(null)
+    internal val layers = mutableMapOf<Int, GraphicsLayer>()
+    internal var width = 1f
+    internal var turn by mutableStateOf<Turn?>(null)
         private set
+    internal var tear by mutableStateOf<Tear?>(null)
+        private set
+    private var ticks = 0
     private var dragged by mutableFloatStateOf(0f)
     private var starting: Job? = null
     private var isDragging = false
 
     /** During a turn forward, the open page is only its moving picture, and the next one lies below. */
-    fun isSeen(at: Int): Boolean {
+    internal fun isSeen(at: Int, pageKey: Any): Boolean {
+        // By key, because the page below gets another index when the torn one is gone.
+        tear?.let { if (it.sheet != null) return pageKey == it.beneathKey }
         val isTurningForward = turn?.let { it.isForward && it.picture != null } == true
         return at == if (isTurningForward) index() + 1 else index()
     }
 
-    fun startDrag() {
-        isDragging = turn == null
+    internal fun startDrag() {
+        isDragging = turn == null && tear == null
         dragged = 0f
     }
 
-    fun dragBy(delta: Float) {
+    internal fun dragBy(delta: Float) {
         if (!isDragging) return
         dragged += delta
         val turn = turn
@@ -159,7 +201,7 @@ private class PageTurner(
         }
     }
 
-    fun letGo(velocity: Float) {
+    internal fun letGo(velocity: Float) {
         val turn = turn
         if (!isDragging || turn == null) return
         isDragging = false
@@ -171,9 +213,68 @@ private class PageTurner(
         }
     }
 
-    /** For the buttons: [step] is 1 for the next page and -1 for the previous one. */
+    /** For Delete: the page is torn out without fingers. */
+    fun tearOut() {
+        if (turn != null || tear != null) return
+        if (bends && startTear()) finishTear(isDone = true, TEAR_MS) else onTorn(index())
+    }
+
+    internal fun startTear(): Boolean {
+        val layer = layers[index()]?.takeIf { it.size.width > 0 && it.size.height > 0 }
+        if (turn != null || tear != null || layer == null) return false
+        val beneath = if (index() < count() - 1) index() + 1 else index() - 1
+        val new = Tear(keyOf(index()), if (beneath >= 0) keyOf(beneath) else null)
+        tear = new
+        ticks = 0
+        starting = scope.launch {
+            val page = layer.toImageBitmap()
+            new.page = page
+            new.sheet = withContext(Dispatchers.Default) { tornSheet(page.asAndroidBitmap(), density) }
+        }
+        return true
+    }
+
+    internal fun pullTo(pull: Offset) {
+        val tear = tear ?: return
+        tear.pull = pull
+        val torn = tornBy(pull, width)
+        scope.launch { tear.torn.snapTo(torn) }
+        tickFor(torn)
+    }
+
+    internal fun letGoOfTear() {
+        val torn = tear?.let { tornBy(it.pull, width) } ?: return
+        finishTear(isDone = torn > 0.5f, SETTLE_MS)
+    }
+
+    private fun finishTear(isDone: Boolean, duration: Int) {
+        val tear = tear ?: return
+        scope.launch {
+            starting?.join()
+            tear.torn.animateTo(if (isDone) 1f else 0f, tween(duration)) { tickFor(value) }
+            if (isDone) {
+                tear.fallen.animateTo(1f, tween(FALL_MS, easing = FastOutLinearInEasing))
+                onTorn(index())
+            } else {
+                this@PageTurner.tear = null
+            }
+        }
+    }
+
+    private fun tickFor(torn: Float) {
+        val reached = (torn * TEAR_TICKS).toInt()
+        if (reached > ticks) onTick()
+        ticks = reached
+    }
+
+    /** The torn page is no longer in the diary, so the one below is now the open page. */
+    internal fun forgetTear(openKey: Any) {
+        if (tear?.fallen?.value == 1f && tear?.pageKey != openKey) tear = null
+    }
+
+    /** [step] is 1 for the next page and -1 for the previous one. */
     fun turnBy(step: Int) {
-        if (turn != null) return
+        if (turn != null || tear != null) return
         dragged = 0f
         val turn = start(isForward = step > 0)
         if (turn == null) {

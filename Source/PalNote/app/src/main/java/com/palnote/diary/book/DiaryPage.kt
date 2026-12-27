@@ -11,12 +11,12 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.palnote.diary.data.Crop
 import com.palnote.diary.data.Memory
 import com.palnote.diary.media.PhotoReader
 import com.palnote.diary.media.PhotoView
@@ -30,16 +30,17 @@ import java.time.format.FormatStyle
 
 /** One memory as it is read. Parts that are empty leave no gap. [answers] of AI apps stay apart from the note. */
 @Composable
-fun DiaryPage(memory: Memory, reader: PhotoReader, answers: @Composable () -> Unit = {}, onOpenPhoto: (String) -> Unit) {
+fun DiaryPage(memory: Memory, reader: PhotoReader, answers: @Composable () -> Unit = {}, onOpenPhoto: (photoId: String, crop: Crop?) -> Unit) {
     val colors = LocalDiaryColors.current
-    PageDate(memory.day)
     SelectionContainer {
         Column {
             if (memory.title.isNotBlank()) {
                 Text(memory.title, color = colors.pen, style = MaterialTheme.typography.headlineMedium)
             }
+            PageDate(memory.day)
             memory.photos.forEachIndexed { index, photo ->
-                PhotoView(photo, index, reader, onOpen = { onOpenPhoto(photo.id) })
+                val crop = memory.crops[photo.id]
+                PhotoView(photo, crop, index, reader, onOpen = { onOpenPhoto(photo.id, crop) })
             }
             if (memory.note.isNotBlank()) {
                 val style = MaterialTheme.typography.headlineSmall
@@ -51,23 +52,17 @@ fun DiaryPage(memory: Memory, reader: PhotoReader, answers: @Composable () -> Un
     PageLabels(memory)
 }
 
-/** A large day number with the weekday and month, as in a dated diary. */
+/** One quiet line, because the memory matters more than its date. */
 @Composable
 fun PageDate(day: LocalDate, modifier: Modifier = Modifier) {
     val locale = currentLocale()
-    val colors = LocalDiaryColors.current
     val spoken = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale).format(day)
-    FlowRow(
-        modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = spoken },
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(day.dayOfMonth.toString(), color = colors.primary, style = MaterialTheme.typography.displaySmall)
-        Column {
-            Text(DateTimeFormatter.ofPattern("EEEE", locale).format(day), color = colors.ink, style = MaterialTheme.typography.labelLarge)
-            Text(DateTimeFormatter.ofPattern("LLLL yyyy", locale).format(day), color = colors.quiet, style = MaterialTheme.typography.labelLarge)
-        }
-    }
+    Text(
+        DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale).format(day),
+        modifier.semantics { contentDescription = spoken },
+        color = LocalDiaryColors.current.quiet,
+        style = MaterialTheme.typography.labelMedium,
+    )
 }
 
 /** Category and tags as small paper labels. */

@@ -21,9 +21,9 @@
     <string name="until_date">Until</string>
     <string name="tag">Tag</string>
     <string name="diary_lock">Diary lock</string>
-    <string name="unlock">Unlock</string>
+    <string name="cover_motto">Every moment has a story</string>
+    <string name="lock_is_on">The lock is already on. The phone asks when you tap Open diary. You can turn it off here or later in Settings.</string>
     <string name="unlock_title">Open your diary</string>
-    <string name="diary_locked">The diary is locked</string>
     <string name="lock_turn_on">Turn on diary lock</string>
     <string name="lock_turn_off">Turn off diary lock</string>
     <string name="lock_text">Your diary opens with your fingerprint, face or the phone’s own screen lock. पलNote never sees or stores them.</string>
@@ -203,9 +203,10 @@
     <string name="delete">Delete</string>
     <string name="previous_page">Previous page</string>
     <string name="next_page">Next page</string>
+    <string name="page_torn_out">Page torn out</string>
+    <string name="page_torn_out_kept">Kept for 30 days in Settings</string>
+    <string name="undo">Undo</string>
     <string name="page_number">Page %1$d of %2$d</string>
-    <string name="tear_out_title">Delete this page?</string>
-    <string name="tear_out_text">It stays in Torn-out pages for 30 days. You can bring it back from Settings.</string>
 
     <string name="draft_title">You have an unfinished memory</string>
     <string name="draft_text">Continue writing, or discard it? A discarded memory cannot be brought back.</string>
@@ -221,6 +222,10 @@
     <string name="adding_photo">Adding the photo…</string>
     <string name="photo">Photo</string>
     <string name="open_photo">Open the photo</string>
+    <string name="crop">Crop</string>
+    <string name="crop_title">Crop photo</string>
+    <string name="crop_text">Drag the corners to keep only the part you want.</string>
+    <string name="whole_photo">Use the whole photo</string>
     <string name="remove_photo">Remove</string>
     <string name="use_as_cover">Use as cover</string>
     <string name="photo_not_shown">This photo cannot be shown</string>

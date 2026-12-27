@@ -1,0 +1,131 @@
+package com.palnote.diary
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.room3.useWriterConnection
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.palnote.diary.backup.BackupException
+import com.palnote.diary.backup.DiaryData
+import com.palnote.diary.backup.readData
+import com.palnote.diary.backup.toBytes
+import com.palnote.diary.data.Crop
+import com.palnote.diary.data.Memory
+import com.palnote.diary.media.Grip
+import com.palnote.diary.media.PhotoReader
+import com.palnote.diary.media.dragged
+import com.palnote.diary.media.gripAt
+import java.time.LocalDate
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** What the first version of the database had, see app/schemas. */
+private const val FIRST_VERSION = "5e28010d1d85b157e22a3a62e8696c01"
+
+@RunWith(AndroidJUnit4::class)
+class CropTest {
+
+    private val diary = TestDiary(InstrumentationRegistry.getInstrumentation().targetContext)
+    private val pages get() = diary.pages
+    private val photoSize = Size(1000f, 500f)
+    private val middle = Crop(0.2f, 0.2f, 0.8f, 0.8f)
+
+    @Before
+    fun open() = diary.start()
+
+    @After
+    fun delete() = diary.delete()
+
+    @Test
+    fun theNearestCornerOrSideMoves() {
+        assertEquals(Grip(left = true, top = true), gripAt(middle, Offset(210f, 90f), photoSize, reach = 40f))
+        assertEquals(Grip(right = true, bottom = true), gripAt(middle, Offset(820f, 410f), photoSize, reach = 40f))
+        assertEquals(Grip(right = true), gripAt(middle, Offset(790f, 250f), photoSize, reach = 40f))
+        assertTrue(gripAt(middle, Offset(500f, 250f), photoSize, reach = 40f).isInside)
+    }
+
+    @Test
+    fun theFrameStaysOnThePhotoAndNeverGetsTooSmall() {
+        assertEquals(Crop(0f, 0.2f, 0.8f, 0.8f), middle.dragged(Grip(left = true), -5f, 5f))
+        assertEquals(0.7f, middle.dragged(Grip(left = true), 5f, 0f).left, 0.001f)
+        val moved = middle.dragged(Grip(), 5f, -5f)
+        assertEquals(1f, moved.right, 0.001f)
+        assertEquals(0f, moved.top, 0.001f)
+        assertEquals(middle.width, moved.width, 0.001f)
+    }
+
+    @Test
+    fun aCropIsKeptChangedAndRemoved() = runBlocking {
+        val photo = photo()
+        val id = pages.publish(pages.startDraft(Memory(DAY, photos = listOf(photo), crops = mapOf(photo.id to middle))))
+        assertEquals(middle, pages.read(id)?.crops?.get(photo.id))
+        assertEquals(middle, pages.rows().first().single().coverCrop)
+
+        val whole = pages.read(id)!!.copy(crops = emptyMap())
+        pages.publish(pages.startDraft(whole, id))
+
+        assertEquals(emptyMap<String, Crop>(), pages.read(id)?.crops)
+        assertNull(pages.rows().first().single().coverCrop)
+    }
+
+    @Test
+    fun theSamePhotoIsShownInDifferentParts() = runBlocking {
+        val photo = photo()
+        val reader = PhotoReader(pages.photos)
+
+        assertEquals(400 to 300, reader.preview(photo)?.run { width to height })
+        assertEquals(240 to 180, reader.preview(photo, middle)?.run { width to height })
+        assertEquals(240 to 180, reader.full(photo, middle)?.run { width to height })
+        assertEquals(400 to 300, reader.preview(photo)?.run { width to height })
+        assertEquals(200 to 300, PhotoReader(pages.photos).full(photo, Crop(0f, 0f, 0.5f, 1f))?.run { width to height })
+    }
+
+    @Test
+    fun aBackupKeepsTheCropAndOldBackupsHaveNone() = runBlocking {
+        val photo = photo()
+        pages.addPage(Memory(DAY, photos = listOf(photo), crops = mapOf(photo.id to middle)))
+        val records = diary.database.backup().everything()
+
+        val bytes = DiaryData(records, "en", false).toBytes()
+        assertEquals(middle, readData(bytes).records.pagePhotos.single().crop)
+
+        val old = String(bytes).replace(Regex(",?\"crop\":\\[[^]]*]"), "")
+        assertNull(readData(old.toByteArray()).records.pagePhotos.single().crop)
+        val damaged = String(bytes).replace(Regex("\"crop\":\\[[^]]*]"), "\"crop\":[0.9,0,0.1,1]")
+        assertThrows(BackupException::class.java) { readData(damaged.toByteArray()) }
+        Unit
+    }
+
+    /** The diary of an app version without crops is opened with everything in it. */
+    @Test
+    fun anOlderDiaryIsOpened() = runBlocking {
+        val photo = photo()
+        val id = pages.addPage(Memory(DAY, "Trip", "To the river", photos = listOf(photo)))
+        diary.database.useWriterConnection { connection ->
+            val back = listOf("left", "top", "right", "bottom").map { "ALTER TABLE page_photos DROP COLUMN crop_$it" } +
+                "UPDATE room_master_table SET identity_hash = '$FIRST_VERSION'" + "PRAGMA user_version = 1"
+            for (sql in back) connection.usePrepared(sql) { it.step() }
+        }
+
+        diary.openAgain()
+
+        val memory = pages.read(id)
+        assertEquals("Trip" to "To the river", memory?.run { title to note })
+        assertEquals(listOf(photo), memory?.photos)
+        assertEquals(emptyMap<String, Crop>(), memory?.crops)
+        pages.change(id, memory!!.copy(crops = mapOf(photo.id to middle)))
+        assertEquals(middle, pages.read(id)?.crops?.get(photo.id))
+    }
+
+    private suspend fun photo() = pages.keep(pages.photos.add(testPhoto(1).inputStream()))
+}
+
+private val DAY = LocalDate.of(2026, 12, 27)

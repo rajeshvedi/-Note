@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.palnote.diary.R
+import com.palnote.diary.data.Crop
 import com.palnote.diary.data.MediaFile
 import com.palnote.diary.ui.IconAction
 import com.palnote.diary.ui.LocalDiaryColors
@@ -47,9 +48,9 @@ private const val TAP_ZOOM = 2.5f
 
 /** One photo on the whole screen, with its date, size and file type. */
 @Composable
-fun PhotoViewer(photo: MediaFile, reader: PhotoReader, onClose: () -> Unit, modifier: Modifier = Modifier) {
+fun PhotoViewer(photo: MediaFile, crop: Crop?, reader: PhotoReader, onClose: () -> Unit, modifier: Modifier = Modifier) {
     val colors = LocalDiaryColors.current
-    val loaded by loadPhoto(photo, reader::full)
+    val loaded by loadPhoto(photo, crop, reader::full)
     Column(modifier.fillMaxSize()) {
         IconAction(R.drawable.ic_close, stringResource(R.string.back), onClose, color = colors.gold)
         Box(Modifier.weight(1f).fillMaxWidth().clipToBounds(), Alignment.Center) {

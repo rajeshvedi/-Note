@@ -19,9 +19,9 @@
     <string name="until_date">इस तारीख तक</string>
     <string name="tag">टैग</string>
     <string name="diary_lock">डायरी का ताला</string>
-    <string name="unlock">ताला खोलें</string>
+    <string name="cover_motto">हर पल की एक कहानी है</string>
+    <string name="lock_is_on">डायरी का ताला पहले से चालू है। “डायरी खोलें” दबाने पर फ़ोन पूछता है। इसे यहाँ या बाद में सेटिंग्स में बंद कर सकते हैं।</string>
     <string name="unlock_title">अपनी डायरी खोलें</string>
-    <string name="diary_locked">डायरी पर ताला लगा है</string>
     <string name="lock_turn_on">डायरी का ताला चालू करें</string>
     <string name="lock_turn_off">डायरी का ताला बंद करें</string>
     <string name="lock_text">आपकी डायरी आपके फ़िंगरप्रिंट, चेहरे या फ़ोन के अपने स्क्रीन लॉक से खुलती है। पलNote इन्हें न देखता है, न सहेजता है।</string>
@@ -198,9 +198,10 @@
     <string name="delete">हटाएँ</string>
     <string name="previous_page">पिछला पन्ना</string>
     <string name="next_page">अगला पन्ना</string>
+    <string name="page_torn_out">पन्ना फाड़ दिया गया</string>
+    <string name="page_torn_out_kept">30 दिन तक सेटिंग्स में रहेगा</string>
+    <string name="undo">वापस लाएँ</string>
     <string name="page_number">पन्ना %1$d / %2$d</string>
-    <string name="tear_out_title">यह पन्ना हटाएँ?</string>
-    <string name="tear_out_text">यह 30 दिन तक “फाड़े हुए पन्ने” में रहेगा। इसे सेटिंग्स से वापस ला सकते हैं।</string>
 
     <string name="draft_title">आपकी एक याद अधूरी है</string>
     <string name="draft_text">आगे लिखें या इसे छोड़ दें? छोड़ी हुई याद वापस नहीं आएगी।</string>
@@ -216,6 +217,10 @@
     <string name="adding_photo">तस्वीर जोड़ी जा रही है…</string>
     <string name="photo">तस्वीर</string>
     <string name="open_photo">तस्वीर खोलें</string>
+    <string name="crop">क्रॉप करें</string>
+    <string name="crop_title">फ़ोटो क्रॉप करें</string>
+    <string name="crop_text">कोने खींचकर केवल वही हिस्सा रखें जो आप चाहते हैं।</string>
+    <string name="whole_photo">पूरी फ़ोटो रखें</string>
     <string name="remove_photo">हटाएँ</string>
     <string name="use_as_cover">इसे पहली तस्वीर बनाएँ</string>
     <string name="photo_not_shown">यह तस्वीर नहीं दिखाई जा सकती</string>

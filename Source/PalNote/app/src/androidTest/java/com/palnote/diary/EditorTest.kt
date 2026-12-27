@@ -1,6 +1,7 @@
 package com.palnote.diary
 
 import android.net.Uri
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -13,8 +14,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.palnote.diary.data.Crop
 import com.palnote.diary.data.Memory
 import com.palnote.diary.editor.EditorState
 import com.palnote.diary.media.PhotoProblem
@@ -62,7 +66,6 @@ class EditorTest {
         write("Write your memory here", "Rain all day")
         tap("Done")
 
-        waitForText("Page 1 of 1")
         waitForText("Rain all day")
         assertEquals(3, taps)
     }
@@ -87,7 +90,6 @@ class EditorTest {
         waitForText("We went")
         tap("Done")
 
-        waitForText("Page 1 of 1")
         waitForText("Trip")
     }
 
@@ -134,7 +136,7 @@ class EditorTest {
         compose.onAllNodesWithText("Done")[1].performClick()
         tap("Done")
 
-        waitForText("Page 1 of 1")
+        waitForDiary()
         waitForText("Travel")
         compose.onNodeWithText("Travel").performScrollTo().assertIsDisplayed()
         val page = runBlocking { diary.pages.run { read(pages().first().single().id) } }
@@ -171,6 +173,56 @@ class EditorTest {
     }
 
     @Test
+    fun aNewPhotoCanBeCroppedAndTheOriginalStays() {
+        val editor = editor()
+        editor.add(listOf(chosen(1))) {}
+        waitUntilAdded(editor)
+        val photo = editor.details!!.photos.single()
+        assertEquals(photo, editor.cropping)
+
+        val half = Crop(0f, 0f, 0.5f, 1f)
+        editor.crop(photo, half)
+        assertNull(editor.cropping)
+        compose.runOnUiThread { editor.saveNow() }
+        waitUntilReady(5_000) { editor.isSaved }
+
+        assertEquals(mapOf(photo.id to half), draft()?.crops)
+        val original = diary.pages.photos.open(photo.path).use { it.readBytes() }
+        assertTrue(testPhoto(1).contentEquals(original))
+    }
+
+    @Test
+    fun theCropPageIsOpenedFromThePageBeingWritten() {
+        val photo = runBlocking {
+            diary.pages.run { keep(photos.add(testPhoto(1).inputStream())).also { startDraft(Memory(LocalDate.now(), "Trip", photos = listOf(it))) } }
+        }
+        showDiary()
+        tap("Continue")
+        tap("Crop")
+        waitForText("Crop photo")
+        compose.waitUntil("the photo", 5_000) { compose.onAllNodesWithContentDescription("Photo").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithContentDescription("Photo").performTouchInput { swipe(topLeft + Offset(5f, 5f), center, 600) }
+        tap("Done")
+        waitForText("Category")
+
+        tap("Done")
+        waitForDiary()
+        val pageId = runBlocking { diary.pages.pages().first().single().id }
+        val crop = runBlocking { diary.pages.read(pageId) }!!.crops.getValue(photo.id)
+        assertEquals(0.5f, crop.left, 0.12f)
+        assertEquals(0.5f, crop.top, 0.12f)
+        assertEquals(1f, crop.right)
+
+        compose.onNodeWithContentDescription("More").performClick()
+        tap("Edit")
+        tap("Crop")
+        tap("Use the whole photo")
+        tap("Done")
+        waitForDiary()
+        assertEquals(emptyMap<String, Crop>(), runBlocking { diary.pages.read(pageId) }?.crops)
+    }
+
+    @Test
     fun aBadFileIsNamedAndTheOthersAreKept() {
         val bad = File(files, "letter.jpg").apply { writeText("not a photo") }
         val editor = editor()
@@ -196,6 +248,7 @@ class EditorTest {
         compose.onNodeWithContentDescription("Photo").performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithText("JPEG", substring = true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithContentDescription("More").performClick()
         compose.onNodeWithText("Edit").assertIsEnabled()
     }
 
@@ -232,6 +285,9 @@ class EditorTest {
         compose.waitUntil(5_000) { compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription(hint).performTextInput(text)
     }
+
+    private fun waitForDiary() =
+        compose.waitUntil("a page of the diary", 5_000) { compose.onAllNodesWithContentDescription("More").fetchSemanticsNodes().isNotEmpty() }
 
     private fun waitForText(text: String) =
         compose.waitUntil("\"$text\" on the screen", 5_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }

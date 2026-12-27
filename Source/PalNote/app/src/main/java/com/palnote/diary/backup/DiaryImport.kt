@@ -255,7 +255,7 @@ class DiaryImport(private val database: DiaryDatabase, private val photos: Photo
             notes[page.id].orEmpty().map { it.content }.filter { it.isNotEmpty() },
             page.categoryId?.let { categoryNames[it]?.lowercase() },
             tags[page.id].orEmpty().mapNotNull { tagNames[it.tagId]?.lowercase() }.sorted(),
-            photos[page.id].orEmpty().sortedBy { it.orderKey }.map { hashes[it.mediaFileId] },
+            photos[page.id].orEmpty().sortedBy { it.orderKey }.map { hashes[it.mediaFileId] to it.crop },
             answers[page.id].orEmpty().sortedBy { it.id }.map { listOf(it.question, it.answer) },
             page.trashedAt != null,
         )

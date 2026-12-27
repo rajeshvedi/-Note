@@ -6,7 +6,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -44,6 +43,7 @@ import com.palnote.diary.ui.LocalDiaryColors
 import com.palnote.diary.ui.MainButton
 import com.palnote.diary.ui.PageHeading
 import com.palnote.diary.ui.PageTitle
+import com.palnote.diary.ui.RaisedButton
 import com.palnote.diary.ui.currentLocale
 import kotlinx.coroutines.launch
 
@@ -71,12 +71,13 @@ fun WelcomeScreen(pages: PageStore, lock: DiaryLock, check: OwnerCheck, onDone: 
 
     OpeningCover(
         isClosed = step == Step.Cover,
-        cover = { Cover(ownerName = null, stringResource(R.string.open_diary), next) { LanguageSwitch() } },
+        cover = { Cover(ownerName = null, next) },
     ) {
         Box(Modifier.fillMaxSize().background(LocalDiaryColors.current.cover).safeDrawingPadding()) {
             when (step) {
                 Step.Cover -> {}
                 Step.About -> WelcomePage(R.string.welcome_title, back, main = R.string.next, onMain = next, onSkip = null) {
+                    LanguageSwitch()
                     for (text in listOf(R.string.welcome_diary, R.string.welcome_private, R.string.welcome_ai, R.string.welcome_drive)) {
                         Text(stringResource(text), Modifier.padding(bottom = 14.dp), style = MaterialTheme.typography.bodyLarge)
                     }
@@ -95,10 +96,18 @@ fun WelcomeScreen(pages: PageStore, lock: DiaryLock, check: OwnerCheck, onDone: 
                 ) { OwnerForm(draft, pages, reader) }
                 Step.Lock -> {
                     val turn = rememberLockSwitch(lock, check)
-                    LaunchedEffect(lock.isOn) { if (lock.isOn) next() }
-                    WelcomePage(R.string.diary_lock, back, main = R.string.lock_turn_on, onMain = { turn(true) }, onSkip = next) {
-                        LockText()
-                        Text(stringResource(R.string.lock_later), style = MaterialTheme.typography.bodyLarge)
+                    val wasOn = rememberSaveable { lock.isOn }
+                    LaunchedEffect(lock.isOn) { if (lock.isOn && !wasOn) next() }
+                    if (lock.isOn) {
+                        WelcomePage(R.string.diary_lock, back, main = R.string.next, onMain = next, onSkip = { turn(false) }, skip = R.string.lock_turn_off) {
+                            LockText()
+                            Text(stringResource(R.string.lock_is_on), style = MaterialTheme.typography.bodyLarge)
+                        }
+                    } else {
+                        WelcomePage(R.string.diary_lock, back, main = R.string.lock_turn_on, onMain = { turn(true) }, onSkip = next) {
+                            LockText()
+                            Text(stringResource(R.string.lock_later), style = MaterialTheme.typography.bodyLarge)
+                        }
                     }
                 }
                 Step.Backup -> WelcomePage(R.string.welcome_backup, back, main = R.string.set_up_backup, onMain = { onDone(true) }, onSkip = next) {
@@ -112,7 +121,15 @@ fun WelcomeScreen(pages: PageStore, lock: DiaryLock, check: OwnerCheck, onDone: 
 }
 
 @Composable
-private fun WelcomePage(title: Int, onBack: () -> Unit, main: Int, onMain: () -> Unit, onSkip: (() -> Unit)?, content: @Composable () -> Unit) =
+private fun WelcomePage(
+    title: Int,
+    onBack: () -> Unit,
+    main: Int,
+    onMain: () -> Unit,
+    onSkip: (() -> Unit)?,
+    skip: Int = R.string.skip,
+    content: @Composable () -> Unit,
+) =
     BookPage(
         Modifier.padding(top = 8.dp, end = 10.dp, bottom = 8.dp).imePadding(),
         header = { PageHeading(onBack) },
@@ -121,7 +138,7 @@ private fun WelcomePage(title: Int, onBack: () -> Unit, main: Int, onMain: () ->
                 MainButton(stringResource(main), onMain, Modifier.fillMaxWidth())
                 if (onSkip != null) {
                     TextButton(onSkip, Modifier.heightIn(min = 48.dp)) {
-                        Text(stringResource(R.string.skip), style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(skip), style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
@@ -135,11 +152,10 @@ private fun WelcomePage(title: Int, onBack: () -> Unit, main: Int, onMain: () ->
 @Composable
 private fun LanguageSwitch() {
     val isHindi = currentLocale().language == HINDI
-    TextButton({ setLanguage(if (isHindi) ENGLISH else HINDI) }, Modifier.heightIn(min = 48.dp)) {
-        Text(
-            stringResource(if (isHindi) R.string.english else R.string.hindi),
-            color = LocalDiaryColors.current.gold,
-            style = MaterialTheme.typography.labelLarge,
-        )
-    }
+    RaisedButton(
+        stringResource(if (isHindi) R.string.english else R.string.hindi),
+        { setLanguage(if (isHindi) ENGLISH else HINDI) },
+        Modifier.padding(4.dp),
+        R.drawable.ic_language,
+    )
 }

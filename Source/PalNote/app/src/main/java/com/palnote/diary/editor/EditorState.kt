@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.palnote.diary.data.Crop
 import com.palnote.diary.data.MAX_PHOTOS
 import com.palnote.diary.data.MediaFile
 import com.palnote.diary.data.Memory
@@ -52,6 +53,12 @@ class EditorState(
     var extraPhotos by mutableStateOf(emptyList<MediaFile>())
         private set
     private var photosBefore = emptyList<MediaFile>()
+
+    /** The photos that the user may crop next. */
+    private var toCrop by mutableStateOf(emptyList<MediaFile>())
+
+    /** Messages about the photos come first. */
+    val cropping get() = toCrop.firstOrNull().takeIf { extraPhotos.isEmpty() && notAdded.isEmpty() }
 
     /** The phone is full, so the last change is only on the screen. */
     var cannotSave by mutableStateOf(false)
@@ -149,6 +156,7 @@ class EditorState(
                 val all = (page.photos + added).distinctBy { it.id }
                 extraPhotos = all.drop(MAX_PHOTOS)
                 photosBefore = page.photos
+                toCrop = all.take(MAX_PHOTOS) - page.photos.toSet()
                 val day = added.firstOrNull()?.capturedDay()
                 val usePhotoDay = day != null && page.photos.isEmpty() && page.day == LocalDate.now()
                 page.copy(photos = all.take(MAX_PHOTOS), day = if (usePhotoDay) day else page.day)
@@ -161,7 +169,23 @@ class EditorState(
     /** Takes back the photos that were just chosen, so that the user can choose fewer. */
     fun takeBackPhotos() {
         extraPhotos = emptyList()
+        toCrop = emptyList()
         change { it.copy(photos = photosBefore) }
+    }
+
+    fun startCrop(photo: MediaFile) {
+        toCrop = listOf(photo)
+    }
+
+    /** Null shows the whole photo again. The photo itself is never changed. */
+    fun crop(photo: MediaFile, crop: Crop?) {
+        change { it.copy(crops = if (crop == null) it.crops - photo.id else it.crops + (photo.id to crop)) }
+        stopCrop()
+    }
+
+    /** The photo stays as it was. */
+    fun stopCrop() {
+        toCrop = toCrop.drop(1)
     }
 
     fun putExtraPhotosOnNewPages() {

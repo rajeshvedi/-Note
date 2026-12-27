@@ -1,8 +1,10 @@
 package com.palnote.diary.data
 
 import android.content.Context
+import androidx.room3.AutoMigration
 import androidx.room3.Dao
 import androidx.room3.Database
+import androidx.room3.Embedded
 import androidx.room3.Insert
 import androidx.room3.Query
 import androidx.room3.Room
@@ -17,7 +19,9 @@ import net.zetetic.database.sqlcipher.driver.SQLCipherDriver
         Page::class, Note::class, Category::class, Tag::class, PageTag::class, MediaFile::class, PagePhoto::class,
         AiAnswer::class, OwnerProfile::class, Device::class, PageSearch::class,
     ],
-    version = 1,
+    version = 2,
+    // 2 has the crop of a photo.
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 abstract class DiaryDatabase : RoomDatabase() {
 
@@ -39,7 +43,14 @@ abstract class DiaryDatabase : RoomDatabase() {
 data class PageRef(val id: String, val day: String, val updatedAt: Long)
 
 /** A page as it is listed. [firstWords] stand in for a title that is empty. */
-data class PageRow(val id: String, val day: String, val title: String, val firstWords: String?, val coverPath: String?)
+data class PageRow(
+    val id: String,
+    val day: String,
+    val title: String,
+    val firstWords: String?,
+    val coverPath: String?,
+    @Embedded(prefix = "crop_") val coverCrop: Crop?,
+)
 
 data class TornOutPage(val id: String, val trashedAt: Long)
 
@@ -108,7 +119,8 @@ interface PageDao {
 
     /** The same pages in the same order as [pages], with what a list shows of them. */
     @Query(
-        "SELECT pages.id, pages.day, pages.title, substr(notes.content, 1, 80) AS firstWords, media_files.path AS coverPath " +
+        "SELECT pages.id, pages.day, pages.title, substr(notes.content, 1, 80) AS firstWords, media_files.path AS coverPath, " +
+            "page_photos.crop_left, page_photos.crop_top, page_photos.crop_right, page_photos.crop_bottom " +
             "FROM pages LEFT JOIN notes ON notes.pageId = pages.id AND notes.aiAnswerId IS NULL AND notes.deletedAt IS NULL " +
             "LEFT JOIN page_photos ON page_photos.id = pages.coverPagePhotoId " +
             "LEFT JOIN media_files ON media_files.id = page_photos.mediaFileId " +
@@ -119,7 +131,8 @@ interface PageDao {
 
     /** Pages that contain [words] and pass every filter that is not null, the newest first. */
     @Query(
-        "SELECT pages.id, pages.day, pages.title, substr(notes.content, 1, 80) AS firstWords, media_files.path AS coverPath " +
+        "SELECT pages.id, pages.day, pages.title, substr(notes.content, 1, 80) AS firstWords, media_files.path AS coverPath, " +
+            "page_photos.crop_left, page_photos.crop_top, page_photos.crop_right, page_photos.crop_bottom " +
             "FROM pages LEFT JOIN notes ON notes.pageId = pages.id AND notes.aiAnswerId IS NULL AND notes.deletedAt IS NULL " +
             "LEFT JOIN page_photos ON page_photos.id = pages.coverPagePhotoId " +
             "LEFT JOIN media_files ON media_files.id = page_photos.mediaFileId " +

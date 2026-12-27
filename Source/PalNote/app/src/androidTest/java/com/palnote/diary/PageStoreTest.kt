@@ -3,6 +3,8 @@ package com.palnote.diary
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
+import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.room3.withWriteTransaction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -214,7 +216,7 @@ class TestDiary(private val context: Context, private val keys: String = "test")
         private set
     lateinit var pages: PageStore
     val lockName get() = name
-    val lock by lazy { DiaryLock(context, name) }
+    val lock by lazy { DiaryLock(context, name, isOnAtFirst = false) }
     val drive = PretendDrive { time }
     val status by lazy { BackupStatus(context, "$name-backup", files) }
     val backup by lazy { backupWith(drive) }
@@ -273,8 +275,18 @@ class TestDiary(private val context: Context, private val keys: String = "test")
 /** Stands in for the phone's fingerprint and PIN screens. */
 class TestCheck(var answer: Boolean = true, var possible: Boolean = true) : OwnerCheck {
     override fun isPossible() = possible
-    override suspend fun ask(title: Int) = answer
+    var asked = 0
+        private set
+
+    override suspend fun ask(title: Int): Boolean {
+        asked++
+        return answer
+    }
 }
+
+/** The slider below a page says which page is open. */
+fun ComposeTestRule.waitForPage(number: Int, count: Int) =
+    waitUntil("page $number of $count", 5_000) { onAllNodes(hasStateDescription("Page $number of $count")).fetchSemanticsNodes().isNotEmpty() }
 
 /** A JPEG that is different for each [number]. */
 fun testPhoto(number: Int, width: Int = 400, height: Int = 300): ByteArray {

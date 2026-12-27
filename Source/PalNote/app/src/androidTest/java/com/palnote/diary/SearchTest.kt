@@ -136,7 +136,7 @@ class SearchTest {
         compose.onNodeWithContentDescription("Search your memories").performTextInput("snow")
         waitForText("1 page found")
         compose.onNodeWithText("Hills").performClick()
-        waitForText("Page 1 of 2")
+        compose.waitForPage(1, 2)
 
         compose.runOnUiThread { back() }
         waitForText("1 page found")

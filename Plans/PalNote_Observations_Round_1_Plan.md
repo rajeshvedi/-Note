@@ -1,6 +1,6 @@
 # पलNote: plan for the owner's observations, round 1
 
-**Status:** Waiting for the owner's approval\
+**Status:** Approved by the owner on 27 December 2026. The lock is on from the start, as recommended\
 **Date:** 27 December 2026\
 **Based on:** the owner's message of 27 December 2026 after trying version 1.0 on the Galaxy A52. The owner then said that Contents works, and removed point 9 (save button for the profile). Point 11 is the owner's later message about the cover
 
@@ -14,7 +14,7 @@ The app opens like a diary, shows the memory first and keeps the tools out of th
 
 | No. | Observation | Why it is so today | What will change |
 | --- | --- | --- | --- |
-| 1 | Cover does not appear | The cover is shown only while the diary is locked, and the lock is off | The cover appears at every fresh start, and again whenever the diary has locked itself. It does not appear after a short visit to the camera or gallery |
+| 1 | Cover does not appear | The cover is shown only while the diary is locked, and the lock is off | The cover appears at every fresh start, and again whenever the diary has locked itself. It does not appear after a short visit to the camera or gallery. It looks like the owner's sample screen of the cover (`https://claude.ai/artifact/UnwCqHeA7qrx5SbDNqvNZv`) |
 | 2 | Open should ask for fingerprint or PIN | The lock is a choice that has to be turned on first | Tap Open diary, the phone asks for fingerprint, face or PIN, and the cover swings open. This is on from the start on a phone that has a screen lock. It can be turned off in Settings |
 | 3 | Crop after gallery or camera | Only the profile photo can be fitted | A crop page opens for each new photo: drag the corners, Done, or "Use the whole photo". The editor gets a Crop button to change it later. The original is kept, and AI apps get only the cropped part |
 | 4 | Contents before Diary | The tabs are in the order Diary, Contents | Order: Contents, Diary, Write, Search, Settings. The app still opens on the diary. |

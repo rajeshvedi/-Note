@@ -64,8 +64,8 @@ class PhotoStore(private val folder: File, private val previews: File, keyBytes:
 
     fun delete(name: String) {
         File(folder, name).delete()
-        preview(name).delete()
-        preview(name + SMALL).delete()
+        // All copies of a photo begin with its name.
+        previews.listFiles { copy -> copy.name.startsWith(name) }?.forEach { it.delete() }
     }
 
     /** A photo of a backup, which is not in the diary until [acceptStaged]. What stays behind is deleted at a later start. */

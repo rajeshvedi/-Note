@@ -140,7 +140,7 @@ private fun ContentsRow(numbered: NumberedRow, reader: PhotoReader, onOpen: () -
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        row.coverPath?.let { SmallPhoto(it, reader, Modifier.size(48.dp).clip(RoundedCornerShape(4.dp))) }
+        row.coverPath?.let { SmallPhoto(it, reader, Modifier.size(48.dp).clip(RoundedCornerShape(4.dp)), row.coverCrop) }
         Column(Modifier.weight(1f)) {
             Text(
                 row.title.ifBlank { row.firstWords.orEmpty().trim() }.ifBlank { stringResource(R.string.untitled) },

@@ -283,6 +283,7 @@ class BackupTest {
         runBlocking { diary.lock.unlock(check) }
         check.answer = false
         compose.setContent { DiaryTheme { Diary(diary.pages, diary.lock, check, diary.backup) } }
+        tap("Open diary")
         tap("Settings")
         tap("Privacy")
         tap("Delete all diary data")

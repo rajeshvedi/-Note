@@ -2,6 +2,7 @@ package com.palnote.diary.backup
 
 import com.palnote.diary.data.AiAnswer
 import com.palnote.diary.data.Category
+import com.palnote.diary.data.Crop
 import com.palnote.diary.data.DiaryRecords
 import com.palnote.diary.data.Gender
 import com.palnote.diary.data.MAX_PHOTOS
@@ -98,7 +99,8 @@ fun DiaryData.toBytes(): ByteArray = records.run {
                 "width" to it.width, "height" to it.height, "capturedAt" to it.capturedAt)
         })
         .put("pagePhotos", array(pagePhotos) {
-            json(it.sync, "id" to it.id, "pageId" to it.pageId, "mediaFileId" to it.mediaFileId, "orderKey" to it.orderKey)
+            json(it.sync, "id" to it.id, "pageId" to it.pageId, "mediaFileId" to it.mediaFileId, "orderKey" to it.orderKey,
+                "crop" to it.crop?.run { JSONArray(listOf(left, top, right, bottom).map(Float::toDouble)) })
         })
         .put("answers", array(answers) {
             json(it.sync, "id" to it.id, "pageId" to it.pageId, "mediaFileId" to it.mediaFileId, "providerLabel" to it.providerLabel,
@@ -130,7 +132,7 @@ fun readData(bytes: ByteArray): DiaryData = parsed {
                 number("capturedAt"), sync())
         },
         pagePhotos = json.getJSONArray("pagePhotos").objects {
-            PagePhoto(getString("id"), getString("pageId"), getString("mediaFileId"), getString("orderKey"), sync())
+            PagePhoto(getString("id"), getString("pageId"), getString("mediaFileId"), getString("orderKey"), sync(), crop())
         },
         answers = json.getJSONArray("answers").objects {
             AiAnswer(getString("id"), getString("pageId"), text("mediaFileId"), text("providerLabel"), getString("question"), text("answer"),
@@ -172,6 +174,12 @@ private fun JSONObject.sync() = SyncFields(getLong("createdAt"), getLong("update
 private fun JSONObject.text(name: String) = if (has(name)) getString(name) else null
 
 private fun JSONObject.number(name: String) = if (has(name)) getLong(name) else null
+
+/** Files from before photos could be cropped have none. */
+private fun JSONObject.crop() = optJSONArray("crop")?.run {
+    fun side(at: Int) = getDouble(at).toFloat()
+    Crop(side(0), side(1), side(2), side(3))
+}
 
 private fun JSONObject.size(name: String) = getInt(name).also { require(it > 0) }
 

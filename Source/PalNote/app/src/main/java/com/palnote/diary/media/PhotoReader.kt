@@ -6,6 +6,7 @@ import android.graphics.Matrix
 import android.util.LruCache
 import androidx.core.graphics.scale
 import androidx.exifinterface.media.ExifInterface
+import com.palnote.diary.data.Crop
 import com.palnote.diary.data.MediaFile
 import java.io.File
 import java.io.IOException
@@ -17,6 +18,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.UUID
+import kotlin.math.roundToInt
 
 /** Longest side of the copy that is shown on a page, in pixels. */
 const val PREVIEW_SIZE = 1280
@@ -69,16 +71,22 @@ class PhotoReader(private val store: PhotoStore) {
     /** Rows that are scrolled back to the screen show their photo at once. */
     private val small = LruCache<String, Bitmap>(SMALL_PHOTOS_KEPT)
 
-    fun preview(photo: MediaFile): Bitmap? = copyOf(photo.path, photo.path, PREVIEW_SIZE)
+    fun preview(photo: MediaFile, crop: Crop? = null): Bitmap? = copyOf(photo.path, crop, photo.path + nameOf(crop), PREVIEW_SIZE)
 
-    fun small(path: String): Bitmap? =
-        small[path] ?: copyOf(path, path + SMALL, SMALL_SIZE)?.also { small.put(path, it) }
+    fun small(path: String, crop: Crop? = null): Bitmap? {
+        val name = path + nameOf(crop) + SMALL
+        return small[name] ?: copyOf(path, crop, name, SMALL_SIZE)?.also { small.put(name, it) }
+    }
+
+    /** Each crop has its own copy, because another page may show another part of the same photo. */
+    private fun nameOf(crop: Crop?) =
+        crop?.run { listOf(left, top, right, bottom).joinToString("-", prefix = ".") { (it * 10_000).roundToInt().toString() } }.orEmpty()
 
     /** Reads the smaller copy with the name [copy], or makes it. */
-    private fun copyOf(path: String, copy: String, size: Int): Bitmap? {
+    private fun copyOf(path: String, crop: Crop?, copy: String, size: Int): Bitmap? {
         val file = store.preview(copy)
         if (file.exists()) store.decrypt(file).use { BitmapFactory.decodeStream(it) }?.let { return it }
-        val bitmap = read(path, size) ?: return null
+        val bitmap = read(path, crop, size) ?: return null
         keepPreview(bitmap, file)
         return bitmap
     }
@@ -94,9 +102,22 @@ class PhotoReader(private val store: PhotoStore) {
         }
     }
 
-    fun full(photo: MediaFile): Bitmap? = read(photo.path, FULL_SIZE)
+    fun full(photo: MediaFile, crop: Crop? = null): Bitmap? = read(photo.path, crop, FULL_SIZE)
 
-    private fun read(path: String, longestSide: Int) = readUpright({ store.open(path) }, longestSide)
+    private fun read(path: String, crop: Crop?, longestSide: Int): Bitmap? {
+        if (crop == null) return readUpright({ store.open(path) }, longestSide)
+        // A small part is read from a larger copy, so that it is still sharp.
+        val size = (longestSide / maxOf(crop.width, crop.height)).toInt().coerceAtMost(maxOf(FULL_SIZE, longestSide))
+        return readUpright({ store.open(path) }, size)?.partOf(crop)
+    }
+}
+
+private fun Bitmap.partOf(crop: Crop): Bitmap {
+    val x = (crop.left * width).roundToInt().coerceIn(0, width - 1)
+    val y = (crop.top * height).roundToInt().coerceIn(0, height - 1)
+    val partWidth = (crop.width * width).roundToInt().coerceIn(1, width - x)
+    val partHeight = (crop.height * height).roundToInt().coerceIn(1, height - y)
+    return Bitmap.createBitmap(this, x, y, partWidth, partHeight)
 }
 
 /** A photo turned the right way up, or null when Android cannot show it. */

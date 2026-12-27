@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.core.content.FileProvider
+import com.palnote.diary.data.Crop
 import com.palnote.diary.data.MediaFile
 import com.palnote.diary.media.PhotoReader
 import java.io.File
@@ -16,11 +17,11 @@ private const val JPEG_QUALITY = 95
 private fun folder(context: Context) = File(context.cacheDir, "clean-copies")
 
 /**
- * Saves the photo as a new JPEG that holds only its pixels. The rotation is applied, and the place, date and camera
+ * Saves the photo as a new JPEG that holds only its pixels, and only the part that the page shows. The rotation is applied, and the place, date and camera
  * details are left out. The original is only read, and older copies are deleted.
  */
-fun makeCleanCopy(context: Context, photo: MediaFile, reader: PhotoReader): File {
-    val bitmap = reader.full(photo) ?: throw IOException("The photo cannot be opened")
+fun makeCleanCopy(context: Context, photo: MediaFile, crop: Crop?, reader: PhotoReader): File {
+    val bitmap = reader.full(photo, crop) ?: throw IOException("The photo cannot be opened")
     folder(context).deleteRecursively()
     folder(context).mkdirs()
     val copy = File(folder(context), "${UUID.randomUUID()}.jpg")

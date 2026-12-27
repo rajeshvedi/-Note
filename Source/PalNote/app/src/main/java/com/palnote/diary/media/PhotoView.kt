@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.palnote.diary.R
+import com.palnote.diary.data.Crop
 import com.palnote.diary.data.MediaFile
 import com.palnote.diary.ui.LocalDiaryColors
 import com.palnote.diary.ui.raised
@@ -45,10 +46,10 @@ import kotlinx.coroutines.withContext
 data class LoadedPhoto(val bitmap: Bitmap? = null, val isRead: Boolean = false)
 
 @Composable
-fun loadPhoto(photo: MediaFile, read: (MediaFile) -> Bitmap?) = load(photo.id) { read(photo) }
+fun loadPhoto(photo: MediaFile, crop: Crop?, read: (MediaFile, Crop?) -> Bitmap?) = load(photo.id, crop) { read(photo, crop) }
 
 @Composable
-private fun load(id: String, read: () -> Bitmap?) = produceState(LoadedPhoto(), id) {
+private fun load(id: String, crop: Crop?, read: () -> Bitmap?) = produceState(LoadedPhoto(), id, crop) {
     value = LoadedPhoto(withContext(Dispatchers.IO) { readOrNull(read) }, isRead = true)
 }
 
@@ -61,14 +62,14 @@ private fun readOrNull(read: () -> Bitmap?) =
         null
     }
 
-/** A whole photo, held on the page by paper corners. [index] gives every second photo another tilt. */
+/** The [crop] of a photo, or all of it, held on the page by paper corners. [index] gives every second photo another tilt. */
 @Composable
-fun PhotoView(photo: MediaFile, index: Int, reader: PhotoReader, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+fun PhotoView(photo: MediaFile, crop: Crop?, index: Int, reader: PhotoReader, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val colors = LocalDiaryColors.current
-    val loaded by loadPhoto(photo, reader::preview)
+    val loaded by loadPhoto(photo, crop, reader::preview)
     val description = stringResource(R.string.photo)
     Box(modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 8.dp), Alignment.Center) {
-        val shape = photo.width.toFloat() / photo.height
+        val shape = photo.width * (crop?.width ?: 1f) / (photo.height * (crop?.height ?: 1f))
         Box(
             Modifier
                 .rotate(if (index % 2 == 0) -1.2f else 1f)
@@ -104,8 +105,8 @@ fun PhotoView(photo: MediaFile, index: Int, reader: PhotoReader, onOpen: () -> U
 
 /** The cover photo of a page in a list. It says nothing to TalkBack, because the row does. */
 @Composable
-fun SmallPhoto(path: String, reader: PhotoReader, modifier: Modifier = Modifier) {
-    val loaded by load(path) { reader.small(path) }
+fun SmallPhoto(path: String, reader: PhotoReader, modifier: Modifier = Modifier, crop: Crop? = null) {
+    val loaded by load(path, crop) { reader.small(path, crop) }
     Box(modifier.background(LocalDiaryColors.current.slip), Alignment.Center) {
         loaded.bitmap?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
     }

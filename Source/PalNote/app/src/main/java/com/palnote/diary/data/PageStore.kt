@@ -26,6 +26,8 @@ data class Memory(
     val category: String? = null,
     val tags: List<String> = emptyList(),
     val photos: List<MediaFile> = emptyList(),
+    /** By the id of the photo. Without one the whole photo is shown. */
+    val crops: Map<String, Crop> = emptyMap(),
 ) {
     val isEmpty get() = title.isBlank() && note.isBlank() && photos.isEmpty()
 }
@@ -89,6 +91,7 @@ class PageStore(
             category = dao.categories().find { it.id == page.categoryId }?.name,
             tags = dao.tagNames(pageId),
             photos = dao.photos(pageId),
+            crops = dao.pagePhotos(pageId).filter { it.sync.deletedAt == null }.mapNotNull { on -> on.crop?.let { on.mediaFileId to it } }.toMap(),
         )
     }
 
@@ -324,7 +327,7 @@ class PageStore(
         )
         writeNote(page.id, memory.note)
         if (!page.isDraft) writeWords(page.id, memory.title, memory.note)
-        val coverId = writePhotos(page.id, memory.photos)
+        val coverId = writePhotos(page.id, memory)
         writeTags(page.id, memory.tags)
         dao.find(page.id)?.let { dao.save(it.copy(coverPagePhotoId = coverId)) }
     }
@@ -343,7 +346,8 @@ class PageStore(
         }
     }
 
-    private suspend fun writePhotos(pageId: String, photos: List<MediaFile>): String? {
+    private suspend fun writePhotos(pageId: String, memory: Memory): String? {
+        val photos = memory.photos
         val known = dao.pagePhotos(pageId).associateBy { it.mediaFileId }
         for ((mediaFileId, pagePhoto) in known) {
             val isRemoved = photos.none { it.id == mediaFileId }
@@ -351,10 +355,11 @@ class PageStore(
         }
         val written = photos.mapIndexed { index, photo ->
             val orderKey = index.toString()
+            val crop = memory.crops[photo.id]
             val old = known[photo.id]
-            val new = old?.copy(orderKey = orderKey, sync = changed(old.sync))
-                ?: PagePhoto(newId(), pageId, photo.id, orderKey, newSync())
-            if (old == null || old.orderKey != orderKey || old.sync.deletedAt != null) dao.save(new)
+            val new = old?.copy(orderKey = orderKey, crop = crop, sync = changed(old.sync))
+                ?: PagePhoto(newId(), pageId, photo.id, orderKey, newSync(), crop)
+            if (old == null || old.orderKey != orderKey || old.crop != crop || old.sync.deletedAt != null) dao.save(new)
             new.id
         }
         return written.firstOrNull()

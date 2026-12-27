@@ -3,7 +3,7 @@
 **Product:** पलNote\
 **Tagline:** Every Moment Has a Story.\
 **Document type:** Combined functional and technical requirements\
-**Version:** 1.8\
+**Version:** 1.9\
 **Status:** Approved by the product owner on 27 December 2026\
 **Platform:** Android only\
 **Date:** 27 December 2026
@@ -238,8 +238,9 @@ they do is the same.
            onboarding explaining its diary, image, AI and
            backup capabilities.
 
-  FR-002   The user shall be able to choose whether to enable   P0
-           application lock.
+  FR-002   Application lock shall be on from the start if the   P0
+           phone has a screen lock. The user shall be able to
+           turn it off, and on again.
 
   FR-003   When application lock is enabled, the application    P0
            shall request native biometric authentication where
@@ -288,7 +289,8 @@ they do is the same.
 
   FR-012   The application shall present pages as a book. A     P0
            page shall turn like matte paper: it bends from the
-           spine and follows the user's finger. If animations
+           spine and follows the user's finger. A slider at the
+           foot of the page shall lead to any page. If animations
            are turned off on the device, or the device cannot
            show the turn smoothly, pages shall slide instead.
 
@@ -297,9 +299,11 @@ they do is the same.
   FR-014   The user shall be able to edit a page title, date,   P0
            notes, tags and category.
 
-  FR-015   The user shall be able to delete a page after        P0
-           confirmation. A deleted page moves to Trash
-           (FR-111).
+  FR-015   The user shall be able to delete a page from its     P0
+           menu, or by tearing it out with two fingers. The
+           application shall offer Undo for some seconds
+           instead of asking first. A deleted page moves to
+           Trash (FR-111).
 
   FR-016   Pages shall be ordered by date. The user shall be    P1
            able to change the order of pages within the same
@@ -338,6 +342,12 @@ they do is the same.
   FR-020   The user shall be able to add images from camera,    P0
            system photo picker, file picker and the Android
            share action.
+
+  FR-171   After adding a photo to a page, and later while       P0
+           editing, the user shall be able to crop it or use
+           the whole photo. Only the page's view is cropped;
+           the original stays unchanged (FR-022). An AI
+           assistant receives only the cropped part.
 
   FR-021   The application shall copy or retain an app-managed  P0
            original asset and record its metadata.
@@ -672,8 +682,8 @@ integration mechanisms.
            language.
 
   FR-101   The user shall be able to change the interface       P0
-           language to Hindi, and back to English, on the
-           welcome screen and from Settings at any time. The
+           language to Hindi, and back to English, on the first
+           page after the cover and from Settings at any time. The
            change shall apply without reinstalling or losing
            unsaved work.
 
@@ -1814,6 +1824,11 @@ test results or later work.
 
   1.8      27 December 2026   FR-170 added: AI answers of one or two short
                               lines
+
+  1.9      27 December 2026   The owner's first observations: FR-171
+                              added (crop). Changed FR-002 (lock on from
+                              the start), FR-012 (slider), FR-015 (tear out
+                              and Undo) and FR-101 (language switch)
   -----------------------------------------------------------------------
 
 ------------------------------------------------------------------------

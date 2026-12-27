@@ -1,5 +1,8 @@
 package com.palnote.diary.book
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,6 +10,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -26,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -42,11 +47,13 @@ import com.palnote.diary.ai.QuestionSlip
 import com.palnote.diary.ai.copiedText
 import com.palnote.diary.data.Answer
 import com.palnote.diary.data.CaptureMethod
+import com.palnote.diary.data.Crop
 import com.palnote.diary.data.Memory
 import com.palnote.diary.data.PageRef
 import com.palnote.diary.data.PageStore
 import com.palnote.diary.media.PhotoReader
 import com.palnote.diary.ui.BookPage
+import com.palnote.diary.ui.ButtonShape
 import com.palnote.diary.ui.IconAction
 import com.palnote.diary.ui.LocalDiaryColors
 import com.palnote.diary.ui.MainButton
@@ -55,6 +62,8 @@ import com.palnote.diary.ui.RaisedButton
 import com.palnote.diary.ui.lineGap
 import com.palnote.diary.ui.raised
 import com.palnote.diary.ui.writingLines
+import kotlin.math.abs
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val EMPTY_LINES_ABOVE = 4
@@ -64,7 +73,7 @@ class DiaryActions(
     val onShow: (pageId: String) -> Unit,
     val onWrite: () -> Unit,
     val onEdit: (pageId: String, memory: Memory) -> Unit,
-    val onOpenPhoto: (photoId: String) -> Unit,
+    val onOpenPhoto: (photoId: String, crop: Crop?) -> Unit,
     val onAsk: (pageId: String) -> Unit,
     val onAnswer: (AnswerDraft) -> Unit,
     val onContinueDraft: () -> Unit,
@@ -93,24 +102,91 @@ fun DiaryScreen(
         else -> all.indexOfFirst { it.id == pageId }.takeIf { it >= 0 } ?: lastIndex.coerceAtMost(all.lastIndex)
     }
     LaunchedEffect(index) { if (index >= 0) lastIndex = index }
+    val scope = rememberCoroutineScope()
+    var tornOut by rememberSaveable { mutableStateOf<String?>(null) }
 
-    when {
-        all == null -> BookPage(modifier) {}
-        index < 0 -> EmptyDiary(hasDraft, actions, modifier)
-        else -> PageTurn(index, all.size, { all[it].id }, { actions.onShow(all[it].id) }, modifier) { at, turn ->
-            OpenPage(
-                all[at],
-                pages,
-                reader,
-                actions,
-                footer = { PageTurner(at, all.size, turn) },
-                above = {
-                    if (hasDraft) DraftSlip(actions)
-                    if (at == index) reminder?.invoke()
-                    if (notice != null && at == index) Notice(notice)
+    Box(modifier) {
+        when {
+            all == null -> BookPage {}
+            index < 0 -> EmptyDiary(hasDraft, actions)
+            else -> PageTurn(
+                index,
+                all.size,
+                keyOf = { all[it].id },
+                onTurned = { actions.onShow(all[it].id) },
+                onTorn = {
+                    val id = all[it].id
+                    tornOut = id
+                    scope.launch { pages.tearOut(id) }
                 },
+            ) { at, turner ->
+                OpenPage(
+                    all[at],
+                    pages,
+                    reader,
+                    actions,
+                    onDelete = turner::tearOut,
+                    slider = {
+                        if (all.size > 1) {
+                            PageSlider(
+                                at,
+                                all.size,
+                                card = { PageCard(all[it], it + 1, all.size, pages, reader) },
+                                onOpen = { if (abs(it - at) == 1) turner.turnBy(it - at) else actions.onShow(all[it].id) },
+                            )
+                        }
+                    },
+                    above = {
+                        if (hasDraft) DraftSlip(actions)
+                        if (at == index) reminder?.invoke()
+                        if (notice != null && at == index) Notice(notice)
+                    },
+                )
+            }
+        }
+        tornOut?.let { id ->
+            TornOutSlip(
+                Modifier.align(Alignment.BottomCenter),
+                id,
+                onUndo = {
+                    tornOut = null
+                    scope.launch {
+                        pages.restore(id)
+                        actions.onShow(id)
+                    }
+                },
+                onGone = { tornOut = null },
             )
         }
+    }
+}
+
+private const val UNDO_MS = 7_000L
+
+/** Shown for some seconds after a page was torn out. TalkBack users who need more time get it. */
+@Composable
+private fun TornOutSlip(modifier: Modifier, pageId: String, onUndo: () -> Unit, onGone: () -> Unit) {
+    val time = LocalAccessibilityManager.current?.calculateRecommendedTimeoutMillis(UNDO_MS, containsText = true, containsControls = true) ?: UNDO_MS
+    LaunchedEffect(pageId) {
+        delay(time)
+        onGone()
+    }
+    Row(
+        modifier
+            .padding(start = 34.dp, end = 22.dp, bottom = 72.dp)
+            .fillMaxWidth()
+            .raised()
+            .background(LocalDiaryColors.current.slip, ButtonShape)
+            .padding(start = 14.dp, top = 8.dp, end = 8.dp, bottom = 8.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.page_torn_out), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.page_torn_out_kept), color = LocalDiaryColors.current.quiet, style = MaterialTheme.typography.labelMedium)
+        }
+        RaisedButton(stringResource(R.string.undo), onUndo)
     }
 }
 
@@ -120,7 +196,8 @@ private fun OpenPage(
     pages: PageStore,
     reader: PhotoReader,
     actions: DiaryActions,
-    footer: @Composable () -> Unit,
+    onDelete: () -> Unit,
+    slider: @Composable () -> Unit,
     above: @Composable ColumnScope.() -> Unit,
 ) {
     val page by produceState<Pair<Memory, List<Answer>>?>(null, ref) { value = pages.read(ref.id)?.let { it to pages.answers(ref.id) } }
@@ -135,14 +212,17 @@ private fun OpenPage(
     val scope = rememberCoroutineScope()
 
     BookPage(
-        header = {
-            PageHeader(
-                onEdit = { page?.let { (memory) -> actions.onEdit(ref.id, memory) } },
-                onPaste = { paste(answerId = null) },
-                onDelete = { scope.launch { pages.tearOut(ref.id) } },
-            )
+        footer = {
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f).padding(start = 4.dp, end = 8.dp)) { slider() }
+                PageMenu(
+                    onEdit = { page?.let { (memory) -> actions.onEdit(ref.id, memory) } },
+                    onAsk = { actions.onAsk(ref.id) }.takeIf { page?.first?.photos.isNullOrEmpty().not() },
+                    onPaste = { paste(answerId = null) },
+                    onDelete = onDelete,
+                )
+            }
         },
-        footer = footer,
     ) {
         above()
         page?.let { (memory, answers) ->
@@ -189,7 +269,7 @@ private fun Notice(text: String) =
     )
 
 @Composable
-private fun EmptyDiary(hasDraft: Boolean, actions: DiaryActions, modifier: Modifier) = BookPage(modifier) {
+private fun EmptyDiary(hasDraft: Boolean, actions: DiaryActions) = BookPage {
     val style = MaterialTheme.typography.headlineSmall
     val lineGap = with(LocalDensity.current) { lineGap(style) }
     if (hasDraft) DraftSlip(actions)
@@ -208,72 +288,30 @@ private fun EmptyDiary(hasDraft: Boolean, actions: DiaryActions, modifier: Modif
     }
 }
 
+/** Everything that can be done with the page. It is out of the way of who only wants to read. */
 @Composable
-private fun PageHeader(onEdit: () -> Unit, onPaste: () -> Unit, onDelete: () -> Unit) {
-    var isMenuOpen by remember { mutableStateOf(false) }
-    var isAsking by rememberSaveable { mutableStateOf(false) }
-    Row(
-        Modifier.fillMaxWidth().padding(top = 8.dp),
-        horizontalArrangement = Arrangement.End,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RaisedButton(stringResource(R.string.edit), onEdit, icon = R.drawable.ic_write)
-        Box {
-            IconAction(R.drawable.ic_more, stringResource(R.string.more), { isMenuOpen = true })
-            DropdownMenu(isMenuOpen, { isMenuOpen = false }, containerColor = LocalDiaryColors.current.slip) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.paste_ai_answer), style = MaterialTheme.typography.bodyLarge) },
-                    leadingIcon = { Icon(painterResource(R.drawable.ic_ask), null) },
-                    onClick = {
-                        isMenuOpen = false
-                        onPaste()
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.delete), style = MaterialTheme.typography.bodyLarge) },
-                    leadingIcon = { Icon(painterResource(R.drawable.ic_torn_out), null) },
-                    onClick = {
-                        isMenuOpen = false
-                        isAsking = true
-                    },
-                )
-            }
+private fun PageMenu(onEdit: () -> Unit, onAsk: (() -> Unit)?, onPaste: () -> Unit, onDelete: () -> Unit) {
+    var isOpen by remember { mutableStateOf(false) }
+
+    @Composable
+    fun Item(@StringRes text: Int, @DrawableRes icon: Int, onClick: () -> Unit) = DropdownMenuItem(
+        text = { Text(stringResource(text), style = MaterialTheme.typography.bodyLarge) },
+        leadingIcon = { Icon(painterResource(icon), null) },
+        onClick = {
+            isOpen = false
+            onClick()
+        },
+    )
+    Box {
+        IconAction(R.drawable.ic_more, stringResource(R.string.more), { isOpen = true })
+        DropdownMenu(isOpen, { isOpen = false }, containerColor = LocalDiaryColors.current.slip) {
+            Item(R.string.edit, R.drawable.ic_write, onEdit)
+            if (onAsk != null) Item(R.string.ask_ai, R.drawable.ic_ask, onAsk)
+            Item(R.string.paste_ai_answer, R.drawable.ic_text, onPaste)
+            Item(R.string.delete, R.drawable.ic_torn_out, onDelete)
         }
     }
-    if (isAsking) {
-        PaperDialog(
-            title = stringResource(R.string.tear_out_title),
-            text = stringResource(R.string.tear_out_text),
-            onDismiss = { isAsking = false },
-            confirm = stringResource(R.string.delete),
-            onConfirm = {
-                isAsking = false
-                onDelete()
-            },
-        )
-    }
 }
-
-@Composable
-private fun PageTurner(index: Int, count: Int, turn: (step: Int) -> Unit) =
-    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-        TurnButton(R.drawable.ic_previous, R.string.previous_page, isShown = index > 0) { turn(-1) }
-        Text(
-            stringResource(R.string.page_number, index + 1, count),
-            Modifier.weight(1f),
-            color = LocalDiaryColors.current.quiet,
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.labelLarge,
-        )
-        TurnButton(R.drawable.ic_next, R.string.next_page, isShown = index < count - 1) { turn(1) }
-    }
-
-/** An empty place when there is no page on that side. */
-@Composable
-private fun TurnButton(icon: Int, label: Int, isShown: Boolean, onTurn: () -> Unit) =
-    Box(Modifier.padding(4.dp)) {
-        if (isShown) IconAction(icon, stringResource(label), onTurn) else Box(Modifier.padding(24.dp))
-    }
 
 /** Offers to go on with an unfinished memory. */
 @Composable

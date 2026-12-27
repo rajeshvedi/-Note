@@ -69,7 +69,7 @@ class ContentsTest {
         waitForText("November 2026")
         tap("Only a note")
 
-        waitForText("Page 1 of 2")
+        compose.waitForPage(1, 2)
         assertTrue(taps <= 2)
     }
 
@@ -83,7 +83,7 @@ class ContentsTest {
 
         chooseDay("15")
 
-        waitForText("Page 2 of 2")
+        compose.waitForPage(2, 2)
         assertTrue(taps <= 4)
         assertTrue(compose.onAllNodesWithText("nearest", substring = true).fetchSemanticsNodes().isEmpty())
     }
@@ -98,7 +98,7 @@ class ContentsTest {
 
         chooseDay("9")
 
-        waitForText("Page 1 of 2")
+        compose.waitForPage(1, 2)
         compose.onNodeWithText("No page on December 9, 2026. This is the nearest one.").assertIsDisplayed()
     }
 

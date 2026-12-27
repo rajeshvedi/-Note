@@ -1,11 +1,11 @@
 # पलNote: UI Requirements
 
-**Version:** 1.1\
+**Version:** 1.3\
 **Status:** Approved by the owner on 27 December 2026\
 **Date:** 27 December 2026\
 **Applies to:** Release 1 (Android)
 
-This document says how the screens look, connect and behave. The main document, `PalNote_Requirements_Document.md` version 1.4, says what the app must do and wins if the two disagree, except for the changes listed in section 15.
+This document says how the screens look, connect and behave. The main document, `PalNote_Requirements_Document.md`, says what the app must do and wins if the two disagree, except for the changes listed in section 15.
 
 Every `UI-` requirement here is for release 1. Items marked **Chosen** were decided by the owner one by one. The owner approved the rest together with this document.
 
@@ -22,7 +22,7 @@ Every `UI-` requirement here is for release 1. Items marked **Chosen** were deci
 | Page look | The background of every screen is the diary page itself. The note has faint writing lines |
 | New memory | Written on the diary page itself |
 | Saved AI answers | Folded box below the note |
-| Language | English by default. Hindi can be chosen on the welcome screen and in Settings |
+| Language | English by default. Hindi can be chosen on the first page after the cover and in Settings |
 | Appearance | Light mode by default. Dark mode can be chosen in Settings |
 | Images | At most 2 per page |
 | Owner of the diary | The app asks for the user's name, date of birth, gender and profile photo |
@@ -73,7 +73,7 @@ Every `UI-` requirement here is for release 1. Items marked **Chosen** were deci
 
 | ID | Requirement | Related |
 | --- | --- | --- |
-| UI-001 | Paper index tabs at the bottom of the page shall show Diary, Contents, Search and Settings, each with an icon and a text label. The open tab shall join the page. | FR-017, FR-060 |
+| UI-001 | Paper index tabs at the bottom of the page shall show Contents, Diary, Search and Settings, in this order with Write in the middle, each with an icon and a text label. The open tab shall join the page. | FR-017, FR-060 |
 | UI-002 | A round pen button labelled Write shall be in the middle of the tabs, on every screen that shows them. | FR-010 |
 | UI-003 | The tabs shall be hidden in the page editor, photo viewer, Ask AI, Backup, Welcome and Locked diary screens. | |
 | UI-004 | The Android back action shall return to the previous screen. In the editor it shall keep the draft. From the Diary it shall leave the app. | FR-110 |
@@ -83,13 +83,13 @@ Every `UI-` requirement here is for release 1. Items marked **Chosen** were deci
 
 | ID | Requirement | Related |
 | --- | --- | --- |
-| UI-010 | On a fresh start the app shall open on the page with the most recent page date. If the app was only in the background, it shall stay on the page the user was reading. **Chosen** (opening page) | FR-166 |
+| UI-010 | On a fresh start the app shall show the closed cover. Tapping Open diary shall open the page with the most recent page date. If the app was only in the background, it shall stay on the page the user was reading. **Chosen** (opening page) | FR-166 |
 | UI-011 | Pages shall run from oldest to newest. Turning back shows older pages. | FR-012, FR-016 |
 | UI-012 | One page shall be shown at a time, in both upright and sideways phone positions. | FR-012 |
 | UI-013 | Dragging the page sideways shall turn it like a real page. It stays fixed at the spine, bends like paper, shows its back and casts a soft shadow on the page below. It shall follow the finger, have no shine, and fall back if let go early. **Chosen** | FR-012 |
 | UI-014 | An up or down swipe shall scroll a long page and shall not turn it. | FR-012 |
 | UI-015 | A swipe from the screen edge shall remain the Android back gesture. Page turning shall start inside the page. | |
-| UI-016 | Previous page and Next page shall also be available as buttons or TalkBack actions, so that swiping is not the only way. | NFR-010 |
+| UI-016 | A slim slider at the foot of the page shall lead to any page. While it is moved, a card shall show the photo, title, date and number of the page it would open. TalkBack shall read the page number and offer Next page and Previous page. **Chosen** | NFR-010 |
 | UI-017 | If the phone has animations turned off, or cannot show the turn smoothly, pages shall slide instead. | FR-012 |
 | UI-018 | An empty diary shall show a blank page with an "Add your first memory" button. | FR-001 |
 | UI-019 | If an unfinished draft exists, the Diary shall offer Continue or Discard. Discard shall ask for confirmation. | FR-110 |
@@ -99,14 +99,15 @@ Every `UI-` requirement here is for release 1. Items marked **Chosen** were deci
 | ID | Requirement | Related |
 | --- | --- | --- |
 | UI-020 | The page shall be cream paper with faint writing lines under the note. In dark mode it shall be dark paper. | |
-| UI-021 | Content shall appear in this order: date, title, photos, note, AI answers, category and tags. The date shall be a large day number with weekday and month, as in a dated diary. Empty parts shall not leave a gap or a label. | FR-010 |
-| UI-022 | Photos shall look like prints held by photo corners, with a slight tilt, and shall be shown whole, not cropped. Two photos shall be placed one above the other, cover image first. | FR-011, FR-018 |
+| UI-021 | Content shall appear in this order: title, date, photos, note, AI answers, category and tags. The date shall be one small, quiet line. **Chosen** Empty parts shall not leave a gap or a label. | FR-010 |
+| UI-022 | Photos shall look like prints held by photo corners, with a slight tilt, and shall be shown whole, or as the user cropped them. Two photos shall be placed one above the other, cover image first. | FR-011, FR-018 |
 | UI-023 | Tapping a photo shall open it full screen with zoom and its details: date, size and file type. | FR-024 |
 | UI-024 | Saved AI answers shall appear on a folded paper slip clipped below the note, labelled "AI answer" and showing the question. Tapping shall open or fold the full answer, the date and the provider name if known. **Chosen** (folded box) | FR-031, FR-048 |
 | UI-025 | An open AI answer shall say that it may contain mistakes. | FR-050 |
-| UI-026 | Edit and a menu shall be at the top of the page, and Ask AI at the foot. The menu shall offer Paste AI answer and Delete. Ask AI shall appear only when the page has a photo. | FR-014, FR-040 |
-| UI-027 | Delete shall ask for confirmation and say that the page stays in Torn-out pages for 30 days. | FR-015, FR-111 |
-| UI-028 | Each page shall show its page number. Numbers follow date order, so they change when an older memory is added. | FR-016 |
+| UI-026 | Nothing shall be above the memory. One menu button beside the slider shall offer Edit, Ask AI, Paste AI answer and Delete. **Chosen** Ask AI shall also be at the end of the page. Ask AI shall appear only when the page has a photo. | FR-014, FR-040 |
+| UI-027 | Pulling the page with two fingers shall tear it along the spine and follow the fingers, with a light vibration. Let go early, it shall close again. Delete shall play the same tear. **Chosen** | FR-015 |
+| UI-119 | After a page is torn out, "Page torn out" with Undo shall be shown for 7 seconds, or longer if the phone's accessibility settings ask for it, and say that the page is kept for 30 days. | FR-015, FR-111 |
+| UI-028 | The card of the slider and Contents shall show page numbers. Numbers follow date order, so they change when an older memory is added. | FR-016 |
 
 ## 6. Add and edit a memory
 
@@ -121,6 +122,7 @@ Every `UI-` requirement here is for release 1. Items marked **Chosen** were deci
 | UI-036 | With 2 photos, the user shall be able to choose the cover, swap their order, or remove either one. | FR-011, FR-025 |
 | UI-037 | The editor shall show "Draft saved" quietly after saving by itself. | FR-110 |
 | UI-038 | Done shall add the page at its date and show it in the book. | FR-016 |
+| UI-120 | After photos are chosen or taken, each shall open on a crop page: the user drags the corners or sides, then taps Done or "Use the whole photo". A Crop button beside each photo in the editor shall open the page again. | FR-171 |
 | UI-039 | A file that is damaged, unsupported or over 50 MB shall show a message that names the file and the reason. Other chosen files shall be kept. | FR-026 |
 
 ## 7. Contents and Search
@@ -158,16 +160,16 @@ Every `UI-` requirement here is for release 1. Items marked **Chosen** were deci
 | ID | Requirement | Related |
 | --- | --- | --- |
 | UI-070 | After the cover, Welcome shall have four short pages: what पलNote does and how photos may be sent to AI or Google Drive, the owner's details, diary lock, and Google Drive backup. | FR-001, FR-007 |
-| UI-071 | The welcome cover shall open in English and show a small हिन्दी switch. Tapping it shall change the language at once. **Chosen** | FR-100, FR-101 |
-| UI-072 | Diary lock and backup shall each have a Skip option and say where to turn them on later. | FR-002, FR-006 |
+| UI-071 | The app shall open in English. The first page after the cover shall show a small हिन्दी switch, which changes the language at once. The cover itself shall have no language switch. **Chosen** (cover without the switch) | FR-100, FR-101 |
+| UI-072 | The diary lock page shall say that the lock is on and offer Next and Turn off. On a phone without a screen lock, the lock is off and the page shall offer Skip. Backup shall have a Skip option. Both shall say where to change this later. | FR-002, FR-006 |
 | UI-073 | The backup screen shall offer Restore my diary for users moving from another phone. | FR-077 |
 | UI-074 | The diary lock page shall say that unlocking the diary is separate from signing in to Google Drive. | FR-005 |
-| UI-075 | The Locked diary screen shall show only the closed cover, the owner's name and an Unlock strap. No other personal detail or diary content shall be visible, also in recent apps. | FR-126 |
-| UI-076 | The welcome screen shall look like the front cover of a closed diary, with a spine, stitched edge, pressed-in title and strap. **Chosen** | FR-001 |
-| UI-077 | Tapping Open diary, or unlocking, shall swing the cover open to the page behind it. The movement shall take less than 1 second. If animations are turned off, the page shall appear at once. | |
+| UI-075 | The Locked diary screen shall show only the closed cover, with the logo, the Open diary strap with a lock on its clasp, and the owner's name. The phone's fingerprint, face or PIN screen shall come only after a tap on the strap. No other personal detail or diary content shall be visible, also in recent apps. | FR-126 |
+| UI-076 | The cover shall look like the front of a closed diary, with a spine, stitched edge, pressed-in logo panel and strap. It shall not show a year. **Chosen** | FR-001 |
+| UI-077 | Tapping Open diary, and unlocking if the lock is on, shall swing the cover open to the page behind it. The movement shall take less than 1 second. If animations are turned off, the page shall appear at once. | |
 | UI-078 | A page titled "This diary belongs to" shall ask for the user's name, date of birth, gender and profile photo. **Chosen** (the four details) | |
 | UI-079 | All four details shall be optional and the page shall have a Skip option. Gender shall offer Female, Male, Other and Prefer not to say. A date of birth in the future shall not be accepted. | |
-| UI-116 | The name shall be shown on the diary cover exactly as typed, in Hindi or English. If there is no name, the cover shall show only पलNote. A long name shall wrap to a second line. | |
+| UI-116 | The owner's name shall be shown on the cover below the Open diary strap, centred in the space that remains. **Chosen** (place) It shall appear exactly as typed, in Hindi or English, and a long name shall wrap to a second line. If there is no name yet, as on the first launch, the space shall stay empty. | |
 | UI-117 | The profile photo shall come from the camera or gallery, be adjustable to fit the frame, and not count towards the limit of 2 photos on a page. | |
 | UI-118 | The details shall be stored on the phone, included in backup and export, and removed by Delete all diary data. They shall never be sent to an AI app. | |
 
@@ -196,17 +198,17 @@ The kit is a web (Bootstrap) kit and cannot be used directly in an Android app. 
 
 | Name | Used for | Light | Dark |
 | --- | --- | --- | --- |
-| Paper | Pages, buttons, fields | `#F1E9DA` | `#2E2724` |
-| Slip | Clipped paper, cards | `#F8F2E6` | `#38302C` |
-| Dark shadow | Lower right side | `#CDC1AC` | `#1A1513` |
-| Light shadow | Upper left side | `#FFFDF7` | `#423934` |
+| Paper | Pages, buttons, fields | `#F4EDE1` | `#2E2724` |
+| Slip | Clipped paper, cards | `#FAF5EB` | `#38302C` |
+| Dark shadow | Lower right side | `#D5CABA` | `#1A1513` |
+| Light shadow | Upper left side | `#FFFFFC` | `#423934` |
 | Ink | Headings and labels | `#3A2C33` | `#F3E9DA` |
 | Pen | The user's title and note | `#25356F` | `#CFDAFF` |
 | Quiet text | Dates, small labels | `#66555A` | `#C9B9AB` |
 | Primary | Main button, links, selected items | `#6A2C54` | `#EDB9D3` |
 | On primary | Text on the main button | `#FFF6E8` | `#3B1229` |
 | Error | Error text | `#A1261C` | `#FFB4A6` |
-| Writing line | Lines under the note | `#D3C7B4` | `#4A403A` |
+| Writing line | Lines under the note | `#DCD2C2` | `#4A403A` |
 | Cover | Diary cover | `#54273F` | `#371A2A` |
 | Gold | Cover title, pen button | `#E3BF7C` | `#E3BF7C` |
 | Highlighter | Words found by search | `#F7D667` | `#E9C45A` |

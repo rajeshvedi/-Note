@@ -6,6 +6,7 @@ import androidx.room3.ForeignKey
 import androidx.room3.Fts5
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
+import java.io.Serializable
 
 // Ids are UUIDs. Times are UTC milliseconds. Days are ISO dates without a time zone, such as 2026-12-27.
 
@@ -114,7 +115,18 @@ data class PagePhoto(
     val mediaFileId: String,
     val orderKey: String,
     @Embedded val sync: SyncFields,
+    @Embedded(prefix = "crop_") val crop: Crop? = null,
 )
+
+/** The part of a photo that a page shows. Each side is a part of the upright photo, from 0 to 1. */
+data class Crop(val left: Float, val top: Float, val right: Float, val bottom: Float) : Serializable {
+    val width get() = right - left
+    val height get() = bottom - top
+
+    init {
+        require(left >= 0 && top >= 0 && right <= 1 && bottom <= 1 && left < right && top < bottom) { "Not a part of a photo" }
+    }
+}
 
 @Entity(
     tableName = "ai_answers",
