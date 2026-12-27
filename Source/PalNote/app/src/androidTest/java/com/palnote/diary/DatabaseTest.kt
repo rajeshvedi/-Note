@@ -13,6 +13,7 @@ import com.palnote.diary.search.searchQuery
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -124,6 +125,19 @@ class DatabaseTest {
         assertFinds("twice)", "1")
         assertFinds("hello OR")
         assertEquals(null, searchQuery("\" * - ("))
+    }
+
+    @Test
+    fun aGivenKeyIsKeptAndCanBeRemoved() {
+        val keys = DiaryKeys(context, otherKeyFile, "test-other")
+        val given = ByteArray(16) { it.toByte() }
+        keys.save(given)
+        assertArrayEquals(given, DiaryKeys(context, otherKeyFile, "test-other").key())
+        keys.save(given.reversedArray())
+        assertArrayEquals(given.reversedArray(), keys.key())
+
+        keys.delete()
+        assertFalse(keys.exists)
     }
 
     private fun open(keys: DiaryKeys = DiaryKeys(context, keyFile, "test")) = DiaryDatabase.open(context, NAME, keys)

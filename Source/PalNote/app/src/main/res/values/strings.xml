@@ -172,6 +172,7 @@
     <string name="welcome_restore">You have used पलNote on another phone? Your diary can come back from there too.</string>
     <string name="backup_later">You can also set it up later in Settings.</string>
     <string name="privacy">Privacy</string>
+    <string name="privacy_policy">Privacy policy</string>
     <string name="delete_diary">Delete all diary data</string>
     <string name="delete_diary_title">Delete the whole diary?</string>
     <string name="delete_diary_text">Removes all pages, photos, answers and your details from this phone. A copy in Google Drive or in a file stays there until you delete it yourself.</string>

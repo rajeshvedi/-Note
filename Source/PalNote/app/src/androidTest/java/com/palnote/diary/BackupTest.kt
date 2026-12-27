@@ -300,6 +300,13 @@ class BackupTest {
         assertEquals(0, diary.photoFiles())
         assertFalse(diary.lock.isOn)
         assertFalse(isWelcomed(context))
+
+        compose.onNodeWithText("Open diary").performClick()
+        for ((page, button) in listOf("Next" to "Next", "This diary belongs to" to "Skip", "Turn on diary lock" to "Skip", "Set up Google Drive" to "Skip")) {
+            waitForText(page)
+            compose.onNodeWithText(button).performClick()
+        }
+        waitForText("Your diary is empty")
     }
 
     private class Exported(val bytes: ByteArray, val result: ExportResult)

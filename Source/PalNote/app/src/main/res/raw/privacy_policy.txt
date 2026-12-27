@@ -1,0 +1,38 @@
+पलNote is a diary that belongs to you. This page says what the app keeps, where it keeps it and when something leaves your phone. It was last changed on 27 December 2026.
+
+# What the app keeps
+The pages you write, with their dates, notes, tags and categories.
+The photos you add. They are kept as they are, so a photo can also hold the place and time where it was taken.
+Questions you ask an AI app, and the answers you save.
+Your name, date of birth, gender and profile photo, if you give them. All four can be left empty.
+Your choices, such as the language, and when the last backup was made.
+
+# Where it is kept
+In the app on your phone, encrypted. The people who make पलNote have no server and cannot see your diary. There are no advertisements in the app, and it does not count or follow what you do.
+Fingerprints and faces for the diary lock stay with Android. The app only learns whether the check passed.
+
+# When you ask an AI app
+Photos and a question go to ChatGPT, Gemini or another app only when you choose photos and tap Send. You see first exactly what is sent. The copies hold no place, time or other hidden details. Your name, date of birth, gender and profile photo are never sent.
+What the AI app does with them follows the privacy policy of that app.
+
+# When you use Google Drive
+Backup is off until you connect Google Drive. When you tap Back up now, your pages, photos, answers and your own details are copied to the folder PalNote in your own Google Drive. The app can see only the files it made there. It also reads your e-mail address, to show you which account is connected.
+You can encrypt the backup with a recovery key. Without that, everybody who can open your Google Drive can read it.
+The app uses what it receives from Google only for backup and restore, in line with the Google API Services User Data Policy, including its Limited Use rules. It is not sold, not used for advertisements and not given to anyone.
+
+# When you save the diary in a file
+The file goes where you choose. It is not encrypted. Everybody who has the file can read it.
+
+# What you can remove
+A deleted page is kept for 30 days in Torn-out pages, unless you delete it there yourself.
+Delete all diary data, on the page Privacy, removes the whole diary and your details from the phone. So does removing the app.
+Copies in Google Drive, in files and in AI apps stay until you delete them there.
+You can take back the app's access to Google Drive with Disconnect Google Drive.
+
+# What the app may ask for
+Internet, only for Google Drive.
+Fingerprint or face, only for the diary lock.
+The app never asks to see all your photos. It gets only the ones you choose.
+
+# Questions
+Write to the address on the page of पलNote in Google Play. If this policy changes, the new text comes with an update of the app.
