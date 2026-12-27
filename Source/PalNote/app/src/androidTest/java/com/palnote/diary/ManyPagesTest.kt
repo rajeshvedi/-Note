@@ -8,6 +8,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.palnote.diary.search.SearchFilters
+import com.palnote.diary.search.searchQuery
 import com.palnote.diary.ui.DiaryTheme
 import kotlin.time.measureTime
 import kotlinx.coroutines.runBlocking
@@ -20,6 +22,7 @@ import org.junit.runner.RunWith
 
 private const val PAGES = 10_000
 private const val MOST_MS = 2_000L
+private const val MOST_SEARCH_MS = 500L
 
 /** NFR-009 asks for this on a phone. The times are also written to the phone's log, without any diary content. */
 @RunWith(AndroidJUnit4::class)
@@ -33,7 +36,10 @@ class ManyPagesTest {
     @Before
     fun fillDiary() {
         diary.start()
-        runBlocking { diary.addManyPages(PAGES) }
+        runBlocking {
+            diary.addManyPages(PAGES)
+            diary.pages.cleanUp()
+        }
         diary.openAgain()
     }
 
@@ -56,6 +62,19 @@ class ManyPagesTest {
         Log.i("PalNoteSpeed", "Diary $diaryTime ms, Contents $contentsTime ms")
         assertTrue("Diary took $diaryTime ms", diaryTime < MOST_MS)
         assertTrue("Contents took $contentsTime ms", contentsTime < MOST_MS)
+    }
+
+    @Test
+    fun searchAnswersWithinHalfASecond() = runBlocking {
+        // The first word is on every page, the second on one.
+        for (words in listOf("नदी", "9876")) {
+            val found: Int
+            val time = measureTime { found = diary.pages.search(searchQuery(words), SearchFilters()).size }.inWholeMilliseconds
+
+            Log.i("PalNoteSpeed", "Search $time ms for $found pages")
+            assertTrue(found > 0)
+            assertTrue("Search took $time ms for $found pages", time < MOST_SEARCH_MS)
+        }
     }
 
     private fun waitForText(text: String) =

@@ -94,6 +94,23 @@ interface PageDao {
     )
     fun rows(): Flow<List<PageRow>>
 
+    /** Pages that contain [words] and pass every filter that is not null, the newest first. */
+    @Query(
+        "SELECT pages.id, pages.day, pages.title, substr(notes.content, 1, 80) AS firstWords, media_files.path AS coverPath " +
+            "FROM pages LEFT JOIN notes ON notes.pageId = pages.id AND notes.aiAnswerId IS NULL AND notes.deletedAt IS NULL " +
+            "LEFT JOIN page_photos ON page_photos.id = pages.coverPagePhotoId " +
+            "LEFT JOIN media_files ON media_files.id = page_photos.mediaFileId " +
+            "LEFT JOIN categories ON categories.id = pages.categoryId " +
+            "WHERE pages.isDraft = 0 AND pages.trashedAt IS NULL AND pages.deletedAt IS NULL " +
+            "AND (:words IS NULL OR pages.id IN (SELECT pageId FROM page_search WHERE page_search MATCH :words)) " +
+            "AND (:from IS NULL OR pages.day >= :from) AND (:until IS NULL OR pages.day <= :until) " +
+            "AND (:category IS NULL OR categories.name = :category) " +
+            "AND (:tag IS NULL OR pages.id IN (SELECT pageId FROM page_tags JOIN tags ON tags.id = page_tags.tagId " +
+            "WHERE tags.name = :tag AND page_tags.deletedAt IS NULL)) " +
+            "ORDER BY pages.day DESC, pages.orderKey DESC, pages.id DESC",
+    )
+    suspend fun find(words: String?, from: String?, until: String?, category: String?, tag: String?): List<PageRow>
+
     @Query("SELECT id FROM pages WHERE isDraft = 1 AND deletedAt IS NULL ORDER BY createdAt DESC LIMIT 1")
     fun draftId(): Flow<String?>
 
@@ -154,6 +171,12 @@ interface PageDao {
 
     @Query("DELETE FROM pages WHERE id = :pageId")
     suspend fun erasePage(pageId: String)
+
+    @Query("DELETE FROM page_search WHERE pageId = :pageId")
+    suspend fun eraseWords(pageId: String)
+
+    @Query("SELECT id FROM pages WHERE isDraft = 0 AND deletedAt IS NULL AND id NOT IN (SELECT pageId FROM page_search)")
+    suspend fun pagesWithoutWords(): List<String>
 
     @Query("SELECT pageId FROM page_search WHERE page_search MATCH :query")
     suspend fun search(query: String): List<String>

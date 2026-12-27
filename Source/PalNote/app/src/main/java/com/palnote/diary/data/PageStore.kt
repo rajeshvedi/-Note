@@ -5,6 +5,8 @@ import androidx.room3.withWriteTransaction
 import com.palnote.diary.BuildConfig
 import com.palnote.diary.media.PhotoStore
 import com.palnote.diary.media.StoredPhoto
+import com.palnote.diary.search.SearchFilters
+import com.palnote.diary.search.normalizeForSearch
 import java.time.LocalDate
 import java.util.Locale
 import java.util.UUID
@@ -39,6 +41,12 @@ class PageStore(
     fun rows(): Flow<List<PageRow>> = dao.rows()
     fun draftId(): Flow<String?> = dao.draftId()
     fun tornOut(): Flow<List<TornOutPage>> = dao.tornOut()
+
+    /** [words] as made by searchQuery, or null for every page that passes [filters]. */
+    suspend fun search(words: String?, filters: SearchFilters): List<PageRow> =
+        filters.run { dao.find(words, from?.toString(), until?.toString(), category, tag) }
+
+    suspend fun note(pageId: String): String = dao.note(pageId)?.content.orEmpty()
 
     suspend fun categories(): List<String> = dao.categories().map { it.name }
     suspend fun tags(): List<String> = dao.tags().map { it.name }
@@ -143,6 +151,12 @@ class PageStore(
         val yesterday = now() - TimeUnit.DAYS.toMillis(1)
         dao.unusedPhotos(before = yesterday).forEach { remove(it) }
         photos.deleteUnfinished(before = yesterday)
+        indexMissingPages()
+    }
+
+    /** For pages that came from an app version without search, or from a backup. */
+    private suspend fun indexMissingPages() = database.withWriteTransaction {
+        dao.pagesWithoutWords().forEach { id -> dao.find(id)?.let { writeWords(id, it.title, note(id)) } }
     }
 
     private suspend fun changePage(pageId: String, change: (Page) -> Page) = database.withWriteTransaction {
@@ -186,9 +200,16 @@ class PageStore(
             ),
         )
         writeNote(page.id, memory.note)
+        if (!page.isDraft) writeWords(page.id, memory.title, memory.note)
         val coverId = writePhotos(page.id, memory.photos)
         writeTags(page.id, memory.tags)
         dao.find(page.id)?.let { dao.save(it.copy(coverPagePhotoId = coverId)) }
+    }
+
+    /** What search looks in. A page without words has an empty entry, which shows that it was done. */
+    private suspend fun writeWords(pageId: String, title: String, note: String) {
+        dao.eraseWords(pageId)
+        dao.insert(PageSearch(pageId, normalizeForSearch("$title\n$note")))
     }
 
     private suspend fun writeNote(pageId: String, content: String) {

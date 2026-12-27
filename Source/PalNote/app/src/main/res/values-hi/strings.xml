@@ -10,6 +10,14 @@
     <string name="nearest_page">%1$s को कोई पन्ना नहीं है। यह सबसे पास वाला है।</string>
     <string name="search_empty">जब आपकी यादें यहाँ होंगी, तब आप उन्हें खोज सकेंगे</string>
 
+    <string name="search_hint">अपनी यादों में खोजें</string>
+    <string name="search_help">पूरे शब्द लिखें, हिन्दी या अंग्रेज़ी में</string>
+    <string name="nothing_found">कुछ नहीं मिला। वर्तनी जाँचें या कम शब्द लिखें।</string>
+    <string name="clear">मिटाएँ</string>
+    <string name="clear_filters">फ़िल्टर हटाएँ</string>
+    <string name="from_date">इस तारीख से</string>
+    <string name="until_date">इस तारीख तक</string>
+    <string name="tag">टैग</string>
     <string name="language">भाषा</string>
 
     <string name="appearance">रूप</string>
@@ -83,5 +91,9 @@
     <plurals name="days_left">
         <item quantity="one">%1$d दिन बाकी</item>
         <item quantity="other">%1$d दिन बाकी</item>
+    </plurals>
+    <plurals name="pages_found">
+        <item quantity="one">%1$d पन्ना मिला</item>
+        <item quantity="other">%1$d पन्ने मिले</item>
     </plurals>
 </resources>

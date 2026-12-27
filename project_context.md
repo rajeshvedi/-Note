@@ -26,6 +26,7 @@ Status is Planned, In progress or Done. Done means its check has passed.
 | FR-096, FR-100 to FR-106 | Foundation of the real app: encrypted database, four screens, Hindi and dark mode (phase 1) | In progress, waiting for the owner's check | `Source/PalNote/` | 27 Dec 2026 |
 | FR-010 to FR-026, FR-030, FR-092, FR-107, FR-110 to FR-112, FR-120 | Write, read, change, delete and restore a memory with photos; drafts; encrypted photos (phase 2) | Done | `Source/PalNote/` (`editor/`, `media/`, `book/`, `data/PageStore.kt`, `settings/TornOutPagesScreen.kt`) | 27 Dec 2026 |
 | FR-012, FR-017, FR-166 | Page turn, Contents, Go to date (phase 3) | In progress, phone test to do | `Source/PalNote/` (`book/`) | 27 Dec 2026 |
+| FR-060, FR-061, FR-064, FR-135, FR-136 | Search with filters and marked words (phase 4) | In progress, phone test to do | `Source/PalNote/` (`search/`) | 27 Dec 2026 |
 
 Add a row when a plan is approved.
 

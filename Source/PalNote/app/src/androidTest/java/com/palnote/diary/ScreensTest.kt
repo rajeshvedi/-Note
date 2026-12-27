@@ -1,7 +1,6 @@
 package com.palnote.diary
 
 import android.content.res.Configuration
-import android.graphics.Bitmap
 import android.view.ContextThemeWrapper
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -15,8 +14,8 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isSelectable
@@ -27,6 +26,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.rules.ActivityScenarioRule
@@ -142,6 +142,7 @@ class ScreensTest {
 
         checkContents()
 
+        checkSearch()
         checkTab(IndexTab.Settings, "Used")
         compose.onNodeWithText(text(R.string.torn_out_pages)).performScrollTo().performClick()
         waitFor(R.string.restore)
@@ -157,6 +158,19 @@ class ScreensTest {
         saveScreenshot("${version.name}-Go-to-date", compose.onNode(isDialog()))
         compose.onNode(hasText(text(R.string.done)) and hasAnyAncestor(isDialog())).performClick()
         waitFor(R.string.page_number, 2, 2)
+    }
+
+    private fun checkSearch() {
+        compose.onNode(hasText(text(IndexTab.Search.label)) and isSelectable()).performClick()
+        waitFor(R.string.category)
+        check("Used-Search")
+        compose.onNodeWithContentDescription(text(R.string.search_hint)).performTextInput("हिंदी cold")
+        compose.onNode(hasText(text(R.string.category)) and hasClickAction()).performClick()
+        saveScreenshot("${version.name}-Choose-category", compose.onNode(isDialog()))
+        compose.onNodeWithText("परिवार").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("परिवार", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitForIdle()
+        check("Search-results")
     }
 
     private fun inEveryVersion(check: () -> Unit) {
