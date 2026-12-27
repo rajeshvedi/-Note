@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="Source/Images/Final%20Logo/App%20icon%202/PalNote_play_store_icon_512.png" width="150" alt="The पलNote app icon: a gold loop with three photos on a plum diary cover">
+<img src="Source/Images/Readme/icon.png" width="150" alt="The पलNote app icon: a gold loop with three photos on a plum diary cover">
 
 # पलNote
 
 **You took a screenshot to use later. Now it is lost among 5,000 photos.**<br>
 **पलNote keeps it in a diary you can search, in Hindi or English.**
 
-<a href="https://github.com/rajeshvedi/-note/releases/latest/download/PalNote.apk"><img src="Source/Images/Readme/download.svg" width="300" alt="Download the app for Android"></a>
+<p><img src="Source/Images/Readme/download.svg" width="300" alt="Download coming soon, for Android 8.0 or newer"></p>
 
 Free · No ads · No account · Works without internet
 
@@ -62,13 +62,9 @@ Type "pickle", and there is Nani's recipe. Hindi words are found even if you spe
 
 Your pages and photos stay on your phone, encrypted. Nothing goes to me. A photo leaves the phone only when you send, share or back it up yourself.
 
-## Install it
+## Get the app
 
-You need a phone with Android 8.0 or newer.
-
-1. On your phone, tap **[Download the app](https://github.com/rajeshvedi/-note/releases/latest/download/PalNote.apk)**.
-2. Open the downloaded file. Android asks if you allow apps from this source. Allow it, and go back.
-3. Tap **Install**, then open पलNote and write your first page.
+The download is coming soon, right here on this page. You will need a phone with Android 8.0 or newer.
 
 ## Good to know
 
@@ -88,7 +84,7 @@ Do you have an idea, or did something go wrong? In the app, open **Settings → 
 
 The app is written in Kotlin with Jetpack Compose. The diary is kept in an encrypted SQLite database (Room and SQLCipher). There is no server.
 
-You need JDK 21 and the Android SDK. Then:
+The code is in [this branch](https://github.com/rajeshvedi/-note/tree/claude/round-1-owner-observations/Source/PalNote) and will move to the main branch soon. You need JDK 21 and the Android SDK. Then:
 
 ```bash
 cd Source/PalNote
@@ -99,12 +95,12 @@ The app is then in `app/build/outputs/apk/debug/app-debug.apk`.
 
 | Folder | What is in it |
 | --- | --- |
-| [`Source/PalNote`](Source/PalNote) | The app |
-| [`Source/poc`](Source/poc) | Small test app from the start of the project |
+| [`Source/PalNote`](https://github.com/rajeshvedi/-note/tree/claude/round-1-owner-observations/Source/PalNote) | The app |
+| [`Source/poc`](https://github.com/rajeshvedi/-note/tree/claude/round-1-owner-observations/Source/poc) | Small test app from the start of the project |
 | [`Requirements`](Requirements) | What the app does and how it looks |
 | [`Plans`](Plans) | Plans and pictures of each step |
 
-The pictures on this page show made-up memories with drawn photos. The fonts Kalam, Mukta and Tiro Devanagari Hindi are used under the [SIL Open Font License](Source/PalNote/licenses).
+The pictures on this page show made-up memories with drawn photos. The fonts Kalam, Mukta and Tiro Devanagari Hindi are used under the [SIL Open Font License](https://github.com/rajeshvedi/-note/tree/claude/round-1-owner-observations/Source/PalNote/licenses).
 
 </details>
 

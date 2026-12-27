@@ -49,7 +49,7 @@ Status is Planned, In progress or Done. Done means its check has passed.
 | FR-012, FR-016, FR-166 | Owner's observations, round 4: Contents without months, search icon, moving pages (database version 3), swiping between the screens | In progress, automatic tests passed on the build machine, not yet run on the phone | `Source/PalNote/` (`book/ContentsScreen.kt`, `book/RowDrag.kt`, `data/PageOrder.kt`, `ui/ScreenSwipe.kt`) | 27 Dec 2026 |
 | FR-172, FR-173 | Owner's observations, round 5: share a page, developer and address in About, feedback by mail | In progress, automatic tests passed on the build machine, not yet run on the phone | `Source/PalNote/` (`book/SharePage.kt`, `settings/Feedback.kt`, `settings/SettingsScreen.kt`) | 27 Dec 2026 |
 | FR-060, FR-172 | Owner's observations, round 6: buttons under the right thumb, search from Contents | In progress, automatic tests passed on the build machine, not yet run on the phone | `Source/PalNote/` (`book/DiaryPage.kt`, `book/ContentsScreen.kt`, `search/SearchScreen.kt`) | 27 Dec 2026 |
-| None | `README.md` for visitors on GitHub, with 7 new screenshots of version 1.5 and a download button. The button works only after a signed APK named `PalNote.apk` is in a GitHub release and the repository is public | In progress, waiting for the permanent key | `README.md`, `Source/Images/Readme/` | 27 Dec 2026 |
+| None | `README.md` for visitors on GitHub, with 7 new screenshots of version 1.5. It is on `main` and says "Download coming soon". The APK link follows when the permanent key is made and a signed `PalNote.apk` is in a GitHub release | In progress, download postponed | `README.md`, `Source/Images/Readme/` | 27 Dec 2026 |
 
 Add a row when a plan is approved.
 
@@ -79,6 +79,7 @@ Newest first. Only decisions the owner has made.
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 27 Dec 2026 | README directly on `main` now; the key and the APK download wait | Owner's instruction |
 | 27 Dec 2026 | Make a permanent signing key before the APK is offered on GitHub | Updates install over the app and keep each diary |
 | 27 Dec 2026 | README plan approved: for a wide audience, warm and simple, with the reason for the app (lost screenshots, no search, no backup), drawn sample pictures and a direct APK download | Owner's approval and instructions |
 | 27 Dec 2026 | Round 6 plan approved: Share moves to the end of the page beside Ask AI, the date to the left; the search icon in Contents opens Search, and Go to date leaves Contents | Owner's choice |
@@ -132,7 +133,7 @@ Still open: see "Open decisions" in the requirement document. The first AI assis
 1. Try by hand on the Galaxy A52: fingerprint, turning the phone, ChatGPT and Gemini, sharing into the diary, export and import, crop, slider and tearing a page.
 2. The owner creates the Google Cloud project (section 7 of `Plans/PalNote_Phases_4_to_9_Plan.md`), then the real Google Drive is tried.
 3. The owner merges the pull requests of phases 0 to 9 and of the observations in that order.
-   The pull request with the README comes last. Before it is merged: the owner makes the permanent key, a signed `PalNote.apk` goes into a GitHub release, and the owner makes the repository public.
+   The README is already on `main`. After the merge, change its developer links from the branch to `Source/`. Later: the owner makes the permanent key, a signed `PalNote.apk` goes into a GitHub release, the README gets its download link, and the owner makes the repository public.
 4. Record the result of each acceptance criterion. Then the owner's part of `Requirements/PalNote_Store_Page.md`. Publishing needs a separate go-ahead.
 
 Until backup has passed on the phone, only made-up memories belong in the app.
