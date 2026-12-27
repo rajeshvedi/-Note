@@ -43,7 +43,11 @@ class SettingsTest {
     @Before
     fun openInEnglishAndLight() {
         // Nobody is there to unlock the diary. It is locked again at the end.
-        runBlocking { lock.turn(on = false, TestCheck()) }
+        runBlocking {
+            lock.turn(on = false, TestCheck())
+            // On a phone with a screen lock the diary was already locked when the app started.
+            lock.unlock(TestCheck())
+        }
         setWelcomed(context, true)
         app = ActivityScenario.launch(MainActivity::class.java)
         app.onActivity {
