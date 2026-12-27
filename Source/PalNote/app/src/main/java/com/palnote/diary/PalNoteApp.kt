@@ -2,7 +2,9 @@ package com.palnote.diary
 
 import android.app.Application
 import com.palnote.diary.ai.deleteOldCleanCopies
+import com.palnote.diary.backup.BackupStatus
 import com.palnote.diary.backup.DiaryBackup
+import com.palnote.diary.backup.GoogleAccess
 import com.palnote.diary.data.DiaryDatabase
 import com.palnote.diary.data.PageStore
 import com.palnote.diary.data.photoKeys
@@ -26,7 +28,7 @@ class PalNoteApp : Application() {
 
     private val database by lazy { DiaryDatabase.open(this) }
 
-    val backup by lazy { DiaryBackup(pages, database, { readPreferences(this) }, { usePreferences(this, it) }) }
+    val backup by lazy { DiaryBackup(pages, database, { readPreferences(this) }, { usePreferences(this, it) }, BackupStatus(this), GoogleAccess(this)) }
 
     val lock by lazy { DiaryLock(this) }
 

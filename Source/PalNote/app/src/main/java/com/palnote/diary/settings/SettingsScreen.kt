@@ -2,9 +2,11 @@ package com.palnote.diary.settings
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,6 +37,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.palnote.diary.BuildConfig
 import com.palnote.diary.R
+import com.palnote.diary.backup.DiaryBackup
+import com.palnote.diary.backup.rememberNeedsBackup
 import com.palnote.diary.data.PageStore
 import com.palnote.diary.lock.DiaryLock
 import com.palnote.diary.media.PhotoReader
@@ -44,13 +49,14 @@ import com.palnote.diary.ui.LocalDiaryColors
 import com.palnote.diary.ui.PageTitle
 
 /** The pages that Settings opens. */
-enum class SettingsPage { Owner, Lock, Export, TornOut, Privacy }
+enum class SettingsPage { Owner, Lock, Backup, Export, TornOut, Privacy }
 
 @Composable
 fun SettingsScreen(
     pages: PageStore,
     reader: PhotoReader,
     lock: DiaryLock,
+    backup: DiaryBackup,
     onOpen: (SettingsPage) -> Unit,
     modifier: Modifier = Modifier,
 ) = BookPage(modifier) {
@@ -74,6 +80,10 @@ fun SettingsScreen(
     }
 
     SettingLink(R.string.diary_lock, R.drawable.ic_lock, stringResource(if (lock.isOn) R.string.on else R.string.off)) { onOpen(SettingsPage.Lock) }
+    val needsBackup = rememberNeedsBackup(backup)
+    SettingLink(R.string.backup_and_restore, R.drawable.ic_cloud, stringResource(R.string.not_backed_up).takeIf { needsBackup }, isUrgent = needsBackup) {
+        onOpen(SettingsPage.Backup)
+    }
     SettingLink(R.string.export_and_import, R.drawable.ic_file) { onOpen(SettingsPage.Export) }
     SettingLink(R.string.torn_out_pages, R.drawable.ic_torn_out) { onOpen(SettingsPage.TornOut) }
     SettingLink(R.string.privacy, R.drawable.ic_privacy) { onOpen(SettingsPage.Privacy) }
@@ -108,13 +118,14 @@ private fun OwnerRow(pages: PageStore, reader: PhotoReader, onOpen: () -> Unit) 
 }
 
 @Composable
-private fun SettingLink(@StringRes text: Int, @DrawableRes icon: Int, value: String? = null, onOpen: () -> Unit) =
+private fun SettingLink(@StringRes text: Int, @DrawableRes icon: Int, value: String? = null, isUrgent: Boolean = false, onOpen: () -> Unit) =
     Row(
         Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).heightIn(min = 56.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SettingTitle(text, icon, Modifier.weight(1f))
+        if (isUrgent) Box(Modifier.size(10.dp).background(LocalDiaryColors.current.error, CircleShape))
         if (value != null) Text(value, color = LocalDiaryColors.current.quiet, style = MaterialTheme.typography.labelLarge)
         OpenSign()
     }

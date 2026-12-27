@@ -13,6 +13,7 @@ import com.palnote.diary.media.PhotoProblem
 import com.palnote.diary.media.PhotoStore
 import java.io.ByteArrayOutputStream
 import java.io.EOFException
+import java.io.IOException
 import java.io.InputStream
 import java.util.UUID
 import java.util.zip.ZipException
@@ -97,6 +98,11 @@ class DiaryImport(private val database: DiaryDatabase, private val photos: Photo
                 photos.stage(staged).use { copy(content, it, MAX_PHOTO_BYTES) }
             } catch (e: PhotoException) {
                 throw BackupException(if (e.problem == PhotoProblem.NO_SPACE) BackupProblem.NO_SPACE else BackupProblem.DAMAGED, e)
+            } catch (e: IOException) {
+                // The network stopped halfway. The same photo can be taken again.
+                newPhotos -= hash
+                photos.discardStaged(staged)
+                throw e
             }
             // The copy on the phone is read again, so a photo that was written wrongly is noticed here.
             if (photos.stagedHash(staged) != hash) throw BackupException(BackupProblem.DAMAGED)

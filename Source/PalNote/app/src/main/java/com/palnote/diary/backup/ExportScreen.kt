@@ -102,10 +102,16 @@ fun Section(@StringRes title: Int, @StringRes text: Int) {
 /** What is going on, what came of it, and the questions in between. */
 @Composable
 fun ColumnScope.ProgressOfBackup(backup: DiaryBackup) {
-    BackHandler(enabled = backup.progress !is Progress.Running, onBack = backup::close)
+    BackHandler(enabled = backup.progress.isResult, onBack = backup::close)
     when (val progress = backup.progress) {
         Progress.None -> {}
-        is Progress.Running -> Running(progress, backup::cancel)
+        is Progress.Running -> Running(progress.task, progress.done, progress.total, backup::cancel)
+        is Progress.Asking -> Running(progress.task, 0, 0, backup::cancel)
+        // Only the page for Google Drive finds backups, and shows them itself.
+        is Progress.Found -> {}
+        is Progress.BackedUp -> progress.result.run {
+            Result(R.string.backed_up, pluralStringResource(R.plurals.pages, pageCount, pageCount), missing(missingCount), backup::close)
+        }
         is Progress.Checked -> ChoosePutBack(progress, backup)
         is Progress.Exported -> progress.result.run {
             Result(
@@ -118,7 +124,25 @@ fun ColumnScope.ProgressOfBackup(backup: DiaryBackup) {
         is Progress.PutBack -> progress.run {
             Result(R.string.put_back_done, pluralStringResource(R.plurals.pages, pageCount, pageCount), missing(missingCount), backup::close)
         }
-        is Progress.Failed -> Result(R.string.did_not_work, stringResource(progress.problem.message), null, backup::close)
+        is Progress.Failed -> {
+            Result(R.string.did_not_work, stringResource(progress.problem.message), null, backup::close)
+            val again = when (progress.task) {
+                Task.Connect -> backup::connect
+                Task.BackUp -> backup::backUp
+                Task.Find, Task.Download -> backup::find
+                else -> null
+            }
+            if (again != null) {
+                RaisedButton(
+                    stringResource(R.string.try_again),
+                    {
+                        backup.close()
+                        again()
+                    },
+                    Modifier.padding(top = 14.dp).padding(4.dp),
+                )
+            }
+        }
     }
 }
 
@@ -126,22 +150,25 @@ fun ColumnScope.ProgressOfBackup(backup: DiaryBackup) {
 private fun missing(count: Int) = if (count == 0) null else pluralStringResource(R.plurals.photos_missing, count, count)
 
 @Composable
-private fun Running(running: Progress.Running, onCancel: () -> Unit) {
+private fun Running(task: Task, done: Int, total: Int, onCancel: () -> Unit) {
     val colors = LocalDiaryColors.current
-    val title = when (running.task) {
+    val title = when (task) {
         Task.Export -> R.string.exporting
         Task.Import -> R.string.reading_backup
         Task.PutBack -> R.string.putting_back
+        Task.Connect, Task.Find -> R.string.asking_google
+        Task.BackUp -> R.string.backing_up
+        Task.Download -> R.string.downloading
     }
     Text(stringResource(title), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyLarge)
     val bar = Modifier.fillMaxWidth().padding(vertical = 16.dp)
-    if (running.total > 0) {
-        LinearProgressIndicator({ running.done.toFloat() / running.total }, bar, colors.primary, colors.writingLine)
+    if (total > 0) {
+        LinearProgressIndicator({ done.toFloat() / total }, bar, colors.primary, colors.writingLine)
     } else {
         LinearProgressIndicator(bar, colors.primary, colors.writingLine)
     }
     // The last step is quick and must not stop halfway.
-    if (running.task != Task.PutBack) RaisedButton(stringResource(R.string.cancel), onCancel, Modifier.padding(4.dp))
+    if (task != Task.PutBack) RaisedButton(stringResource(R.string.cancel), onCancel, Modifier.padding(4.dp))
 }
 
 @Composable
@@ -228,4 +255,8 @@ private val BackupProblem.message
         BackupProblem.NO_SPACE -> R.string.backup_no_space
         BackupProblem.CANNOT_WRITE -> R.string.backup_cannot_write
         BackupProblem.CANNOT_READ -> R.string.backup_cannot_read
+        BackupProblem.NO_NETWORK -> R.string.backup_no_network
+        BackupProblem.CLOUD_FULL -> R.string.backup_cloud_full
+        BackupProblem.SIGN_IN -> R.string.backup_sign_in
+        BackupProblem.WRONG_KEY -> R.string.backup_wrong_key
     }

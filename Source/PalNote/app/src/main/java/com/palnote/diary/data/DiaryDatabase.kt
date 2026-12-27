@@ -205,6 +205,9 @@ interface PageDao {
     suspend fun search(query: String): List<String>
 }
 
+/** A state of the diary. It changes with every page that is written, changed or deleted, but not with a draft. */
+data class DiaryMark(val pageCount: Int, val newestChange: Long?, val ownerChange: Long?)
+
 /** Everything in the diary that is not deleted for good. */
 class DiaryRecords(
     val pages: List<Page>,
@@ -240,6 +243,17 @@ interface BackupDao {
         eraseCategories()
         erasePhotos()
     }
+
+    @Query(
+        "SELECT (SELECT count(*) FROM pages WHERE isDraft = 0 AND deletedAt IS NULL) AS pageCount, " +
+            "(SELECT max(updatedAt) FROM pages WHERE isDraft = 0) AS newestChange, " +
+            "(SELECT max(updatedAt) FROM owner_profile) AS ownerChange",
+    )
+    fun mark(): Flow<DiaryMark>
+
+    /** The first page that was written or changed after [time], or null. */
+    @Query("SELECT min(updatedAt) FROM pages WHERE isDraft = 0 AND updatedAt > :time")
+    suspend fun firstChangeAfter(time: Long): Long?
 
     @Query("SELECT count(*) FROM pages WHERE isDraft = 0 AND deletedAt IS NULL")
     suspend fun pageCount(): Int

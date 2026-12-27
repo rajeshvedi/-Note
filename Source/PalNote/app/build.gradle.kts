@@ -48,6 +48,9 @@ dependencies {
     implementation("androidx.exifinterface:exifinterface:1.4.2")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
 
+    // Asks the user for access to Google Drive in Google's own window.
+    implementation("com.google.android.gms:play-services-auth:22.0.0")
+
     implementation("androidx.room3:room3-runtime:3.0.3")
     ksp("androidx.room3:room3-compiler:3.0.3")
     implementation("androidx.sqlite:sqlite:2.7.1")

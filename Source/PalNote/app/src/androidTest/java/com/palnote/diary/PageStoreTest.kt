@@ -6,6 +6,7 @@ import android.graphics.Color
 import androidx.room3.withWriteTransaction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.palnote.diary.backup.BackupStatus
 import com.palnote.diary.backup.DiaryBackup
 import com.palnote.diary.backup.Preferences
 import com.palnote.diary.data.DiaryDatabase
@@ -214,7 +215,13 @@ class TestDiary(private val context: Context, private val keys: String = "test")
     lateinit var pages: PageStore
     val lockName get() = name
     val lock by lazy { DiaryLock(context, name) }
-    val backup by lazy { DiaryBackup(pages, database, { Preferences("hi", isDark = true) }, { usedPreferences = it }) }
+    val drive = PretendDrive { time }
+    val status by lazy { BackupStatus(context, "$name-backup", files) }
+    val backup by lazy { backupWith(drive) }
+
+    fun backupWith(drive: PretendDrive) =
+        DiaryBackup(pages, database, { Preferences("hi", isDark = true) }, { usedPreferences = it }, status, drive, now = { time })
+
     var usedPreferences: Preferences? = null
         private set
     var time = 1_800_000_000_000
@@ -229,6 +236,7 @@ class TestDiary(private val context: Context, private val keys: String = "test")
     fun delete() {
         context.deleteDatabase("$name.db")
         context.deleteSharedPreferences(name)
+        context.deleteSharedPreferences("$name-backup")
         files.deleteRecursively()
     }
 

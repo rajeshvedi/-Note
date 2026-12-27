@@ -33,12 +33,31 @@ class DiaryKeys(
     fun databaseKey(): ByteArray =
         "x'${key().joinToString("") { "%02x".format(it) }}'".toByteArray()
 
-    @Synchronized
-    fun key(): ByteArray = if (file.exists()) decrypt(file.readBytes()) else create()
+    val exists get() = file.exists()
 
-    private fun create(): ByteArray {
+    @Synchronized
+    fun key(): ByteArray =
+        if (file.exists()) decrypt(file.readBytes()) else ByteArray(KEY_SIZE).also { SecureRandom().nextBytes(it) }.also(::save)
+
+    /** Keeps [key] from now on. */
+    @Synchronized
+    fun save(key: ByteArray) {
+        // Written under another name first, so a stop halfway cannot leave a damaged key file.
+        val temporary = File(file.path + ".new")
+        temporary.writeBytes(encrypt(key))
+        check(temporary.renameTo(file)) { "The diary key could not be saved" }
+    }
+
+    fun delete() {
+        file.delete()
+    }
+
+    private fun keystoreKey() =
+        KeyStore.getInstance(KEYSTORE).apply { load(null) }.getKey(keystoreAlias, null) as SecretKey?
+
+    private fun newKeystoreKey(): SecretKey {
         val purpose = KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
-        KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE).apply {
+        return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE).apply {
             init(
                 KeyGenParameterSpec.Builder(keystoreAlias, purpose)
                     .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
@@ -47,20 +66,10 @@ class DiaryKeys(
                     .build(),
             )
         }.generateKey()
-
-        val key = ByteArray(KEY_SIZE).also { SecureRandom().nextBytes(it) }
-        // Written under another name first, so a stop halfway cannot leave a damaged key file.
-        val temporary = File(file.path + ".new")
-        temporary.writeBytes(encrypt(key))
-        check(temporary.renameTo(file)) { "The diary key could not be saved" }
-        return key
     }
 
-    private fun keystoreKey() =
-        KeyStore.getInstance(KEYSTORE).apply { load(null) }.getKey(keystoreAlias, null) as SecretKey
-
     private fun encrypt(plain: ByteArray): ByteArray {
-        val cipher = Cipher.getInstance(CIPHER).apply { init(Cipher.ENCRYPT_MODE, keystoreKey()) }
+        val cipher = Cipher.getInstance(CIPHER).apply { init(Cipher.ENCRYPT_MODE, keystoreKey() ?: newKeystoreKey()) }
         return cipher.iv + cipher.doFinal(plain)
     }
 

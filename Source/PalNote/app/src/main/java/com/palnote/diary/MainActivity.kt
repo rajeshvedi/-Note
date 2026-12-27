@@ -42,8 +42,11 @@ import com.palnote.diary.ai.SharedActions
 import com.palnote.diary.ai.SharedItem
 import com.palnote.diary.ai.SharedScreen
 import com.palnote.diary.ai.sharedItem
+import com.palnote.diary.backup.BackupReminder
+import com.palnote.diary.backup.BackupScreen
 import com.palnote.diary.backup.DiaryBackup
 import com.palnote.diary.backup.ExportScreen
+import com.palnote.diary.backup.rememberNeedsBackup
 import com.palnote.diary.book.ContentsScreen
 import com.palnote.diary.book.DiaryActions
 import com.palnote.diary.book.DiaryScreen
@@ -157,12 +160,15 @@ fun Diary(
     val owner by remember(pages) { pages.owner() }.collectAsState(null)
     var isWelcomed by rememberSaveable { mutableStateOf(isWelcomed(context)) }
 
+    var startAt by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
+
     if (!isWelcomed) {
         WelcomeScreen(
             pages,
             lock,
             check,
-            onDone = {
+            onDone = { wantsBackup ->
+                startAt = SettingsPage.Backup.takeIf { wantsBackup }
                 setWelcomed(context, true)
                 isWelcomed = true
             },
@@ -185,6 +191,7 @@ fun Diary(
                 backup,
                 shared,
                 onSharedDone,
+                startAt,
                 onDeleted = {
                     lock.forget()
                     setWelcomed(context, false)
@@ -204,6 +211,7 @@ fun Book(
     backup: DiaryBackup,
     shared: SharedItem? = null,
     onSharedDone: () -> Unit = {},
+    startAt: SettingsPage? = null,
     onDeleted: () -> Unit = {},
 ) {
     val reader = remember(pages) { PhotoReader(pages.photos) }
@@ -217,7 +225,8 @@ fun Book(
     var photoId by rememberSaveable { mutableStateOf<String?>(null) }
     // The screen that a page was opened from, and to which Back returns.
     var openedFrom by rememberSaveable { mutableStateOf<IndexTab?>(null) }
-    var settingsPage by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
+    var settingsPage by rememberSaveable { mutableStateOf(startAt) }
+    val needsBackup = rememberNeedsBackup(backup)
     // The page whose photo the user asks an AI app about, and the answer that is being checked.
     var asking by rememberSaveable { mutableStateOf<String?>(null) }
     var answering by rememberSaveable { mutableStateOf<AnswerDraft?>(null) }
@@ -257,6 +266,7 @@ fun Book(
 
     suspend fun deleteEverything() {
         if (!lock.confirm(check, R.string.delete_diary_title)) return
+        backup.forget()
         pages.deleteEverything()
         settingsPage = null
         tab = IndexTab.Diary
@@ -356,19 +366,33 @@ fun Book(
                     when (opened) {
                         SettingsPage.Owner -> OwnerScreen(pages, reader, closeSettingsPage, page)
                         SettingsPage.Lock -> LockScreen(lock, check, closeSettingsPage, page)
+                        SettingsPage.Backup -> BackupScreen(backup, closeSettingsPage, page)
                         SettingsPage.Export -> ExportScreen(backup, closeSettingsPage, page)
                         SettingsPage.TornOut -> TornOutPagesScreen(pages, closeSettingsPage, page)
                         SettingsPage.Privacy -> PrivacyScreen(::deleteEverything, closeSettingsPage, page)
                     }
                 } else kept.SaveableStateProvider(tab) {
                     when (tab) {
-                        IndexTab.Diary -> DiaryScreen(pageId, draftId != null, pages, reader, actions, page, notice)
+                        IndexTab.Diary -> DiaryScreen(
+                            pageId,
+                            draftId != null,
+                            pages,
+                            reader,
+                            actions,
+                            page,
+                            notice,
+                            reminder = if (needsBackup) {
+                                { BackupReminder(backup) { settingsPage = SettingsPage.Backup } }
+                            } else {
+                                null
+                            },
+                        )
                         IndexTab.Contents -> ContentsScreen(pages, reader, { id, message -> openPage(id, tab, message) }, page)
                         IndexTab.Search -> SearchScreen(pages, { openPage(it, tab) }, page)
-                        IndexTab.Settings -> SettingsScreen(pages, reader, lock, { settingsPage = it }, page)
+                        IndexTab.Settings -> SettingsScreen(pages, reader, lock, backup, { settingsPage = it }, page)
                     }
                 }
-                IndexTabs(
+                if (opened != SettingsPage.Backup) IndexTabs(
                     tab,
                     onOpen = {
                         tab = it

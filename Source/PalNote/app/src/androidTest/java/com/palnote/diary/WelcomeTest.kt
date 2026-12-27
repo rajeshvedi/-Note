@@ -63,6 +63,8 @@ class WelcomeTest {
         tap("Skip")
         waitForText("Turn on diary lock")
         tap("Skip")
+        waitForText("Keep your diary safe")
+        tap("Skip")
 
         waitForText("Your diary is empty")
         assertTrue(isWelcomed(context))
@@ -82,7 +84,10 @@ class WelcomeTest {
         tap("Next")
         waitForText("Turn on diary lock")
         tap("Turn on diary lock")
+        tap("Set up Google Drive")
 
+        waitForText("Connect Google Drive")
+        compose.onNodeWithContentDescription("Back").performClick()
         waitForText("Your diary is empty")
         assertTrue(diary.lock.isOn)
         assertEquals(Owner("राजेश Chaturvedi", gender = Gender.NotSaid), runBlocking { diary.pages.owner().first() })
