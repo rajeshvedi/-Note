@@ -89,7 +89,7 @@ Every `UI-` requirement here is for release 1. Items marked **Chosen** were deci
 | UI-013 | Dragging the page sideways shall turn it like a real page. It stays fixed at the spine, bends like paper, shows its back and casts a soft shadow on the page below. It shall follow the finger, have no shine, and fall back if let go early. **Chosen** | FR-012 |
 | UI-014 | An up or down swipe shall scroll a long page and shall not turn it. | FR-012 |
 | UI-015 | A swipe from the screen edge shall remain the Android back gesture. Page turning shall start inside the page. | |
-| UI-016 | A slim slider at the foot of the page shall lead to any page. While it is moved, a card shall show the photo, title, date and number of the page it would open. TalkBack shall read the page number and offer Next page and Previous page. **Chosen** | NFR-010 |
+| UI-016 | A slim slider at the foot of the page shall lead to any page, with 1 at its left end and the number of pages at its right end. The number of the page shall always stand above the round pointer. While it is moved, that is the page it would open, and a card shall show the photo, title and date. TalkBack shall read the page number and offer Next page and Previous page. **Chosen** | NFR-010 |
 | UI-017 | If the phone has animations turned off, or cannot show the turn smoothly, pages shall slide instead. | FR-012 |
 | UI-018 | An empty diary shall show a blank page with an "Add your first memory" button. | FR-001 |
 | UI-019 | If an unfinished draft exists, the Diary shall offer Continue or Discard. Discard shall ask for confirmation. | FR-110 |
@@ -99,7 +99,7 @@ Every `UI-` requirement here is for release 1. Items marked **Chosen** were deci
 | ID | Requirement | Related |
 | --- | --- | --- |
 | UI-020 | The page shall be cream paper with faint writing lines under the note. In dark mode it shall be dark paper. | |
-| UI-021 | Content shall appear in this order: title, photos, note, AI answers, category and tags, date. The date shall be one small, quiet line, just above Ask AI. **Chosen** Empty parts shall not leave a gap or a label. | FR-010 |
+| UI-021 | Content shall appear in this order: title, photos, note, AI answers, category and tags, date. The date shall be one small, quiet line at the right, beside Ask AI if the page has it. **Chosen** Empty parts shall not leave a gap or a label. | FR-010 |
 | UI-022 | Photos shall look like prints held by photo corners, and shall be shown whole, or as the user cropped them. Each photo shall have its own tilt, which stays the same. **Chosen** Two photos shall stand side by side and lean apart, cover image first, so that the page stays short. In the editor they stay one above the other, because each has its own buttons. | FR-011, FR-018 |
 | UI-023 | Tapping a photo shall open it full screen with zoom and its details: date, size and file type. | FR-024 |
 | UI-024 | Saved AI answers shall appear on a folded paper slip clipped below the note, labelled "AI answer" and showing the question. Tapping shall open or fold the full answer, the date and the provider name if known. **Chosen** (folded box) | FR-031, FR-048 |
@@ -107,7 +107,7 @@ Every `UI-` requirement here is for release 1. Items marked **Chosen** were deci
 | UI-026 | Nothing shall be above the memory. One menu button beside the slider shall offer Edit, Paste AI answer and Delete. **Chosen** Ask AI shall be only at the end of the page, and shall appear only when the page has a photo. | FR-014, FR-040 |
 | UI-027 | Pulling the page with two fingers shall tear it along the spine and follow the fingers, with a light vibration. Let go early, it shall close again. Delete shall play the same tear. **Chosen** | FR-015 |
 | UI-119 | After a page is torn out, "Page torn out" with Undo shall be shown for 7 seconds, or longer if the phone's accessibility settings ask for it, and say that the page is kept for 30 days. | FR-015, FR-111 |
-| UI-028 | The card of the slider and Contents shall show page numbers. Numbers follow date order, so they change when an older memory is added. | FR-016 |
+| UI-028 | The slider and Contents shall show page numbers. Numbers follow date order, so they change when an older memory is added. | FR-016 |
 
 ## 6. Add and edit a memory
 

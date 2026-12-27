@@ -131,7 +131,7 @@ fun DiaryScreen(
                             PageSlider(
                                 at,
                                 all.size,
-                                card = { PageCard(all[it], it + 1, all.size, pages, reader) },
+                                card = { PageCard(all[it], pages, reader) },
                                 onOpen = { if (abs(it - at) == 1) turner.turnBy(it - at) else actions.onShow(all[it].id) },
                             )
                         }
@@ -213,7 +213,7 @@ private fun OpenPage(
 
     BookPage(
         footer = {
-            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 4.dp), verticalAlignment = Alignment.Bottom) {
                 Box(Modifier.weight(1f).padding(start = 4.dp, end = 8.dp)) { slider() }
                 PageMenu(
                     onEdit = { page?.let { (memory) -> actions.onEdit(ref.id, memory) } },
@@ -231,15 +231,11 @@ private fun OpenPage(
                     if (answer.text == null) QuestionSlip(answer, { paste(answer.id) }, delete)
                     else AnswerSlip(answer, { actions.onAnswer(AnswerDraft(ref.id, answer.id, text = null, method = null)) }, delete)
                 }
+            }, button = {
+                if (memory.photos.isNotEmpty()) {
+                    RaisedButton(stringResource(R.string.ask_ai), { actions.onAsk(ref.id) }, Modifier.padding(start = 4.dp), R.drawable.ic_ask)
+                }
             }, actions.onOpenPhoto)
-            if (memory.photos.isNotEmpty()) {
-                RaisedButton(
-                    stringResource(R.string.ask_ai),
-                    { actions.onAsk(ref.id) },
-                    Modifier.padding(start = 4.dp, top = 10.dp),
-                    R.drawable.ic_ask,
-                )
-            }
         }
     }
     if (hasNothingToPaste) {

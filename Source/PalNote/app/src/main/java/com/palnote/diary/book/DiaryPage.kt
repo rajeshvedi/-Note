@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.palnote.diary.data.Crop
 import com.palnote.diary.data.Memory
@@ -32,9 +33,18 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-/** One memory as it is read. Parts that are empty leave no gap. [answers] of AI apps stay apart from the note. */
+/**
+ * One memory as it is read. Parts that are empty leave no gap. [answers] of AI apps stay apart from the note. The date
+ * ends the page, in the corner beside the [button].
+ */
 @Composable
-fun DiaryPage(memory: Memory, reader: PhotoReader, answers: @Composable () -> Unit = {}, onOpenPhoto: (photoId: String, crop: Crop?) -> Unit) {
+fun DiaryPage(
+    memory: Memory,
+    reader: PhotoReader,
+    answers: @Composable () -> Unit = {},
+    button: @Composable () -> Unit = {},
+    onOpenPhoto: (photoId: String, crop: Crop?) -> Unit,
+) {
     val colors = LocalDiaryColors.current
     SelectionContainer {
         Column {
@@ -50,7 +60,10 @@ fun DiaryPage(memory: Memory, reader: PhotoReader, answers: @Composable () -> Un
     }
     answers()
     PageLabels(memory)
-    PageDate(memory.day, Modifier.padding(top = 20.dp))
+    Row(Modifier.fillMaxWidth().padding(top = 24.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        button()
+        PageDate(memory.day, Modifier.weight(1f), TextAlign.End)
+    }
 }
 
 /** Two photos share the width by their shapes, so that the page stays short. */
@@ -66,13 +79,14 @@ private fun PagePhotos(memory: Memory, reader: PhotoReader, onOpen: (photoId: St
 
 /** One quiet line, because the memory matters more than its date. */
 @Composable
-fun PageDate(day: LocalDate, modifier: Modifier = Modifier) {
+fun PageDate(day: LocalDate, modifier: Modifier = Modifier, textAlign: TextAlign? = null) {
     val locale = currentLocale()
     val spoken = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale).format(day)
     Text(
         DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale).format(day),
         modifier.semantics { contentDescription = spoken },
         color = LocalDiaryColors.current.quiet,
+        textAlign = textAlign,
         style = MaterialTheme.typography.labelMedium,
     )
 }

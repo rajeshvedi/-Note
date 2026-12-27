@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.captureToImage
@@ -269,7 +270,11 @@ class ScreensTest {
         compose.onAllNodesWithText(text(R.string.remove_photo)).onLast().performScrollTo()
         check("Answers")
         compose.onNode(hasText(text(R.string.ai_answer)) and hasClickAction()).performScrollTo().performClick()
-        compose.onNodeWithText(text(R.string.ask_ai)).performScrollTo().performClick()
+        val button = compose.onNodeWithText(text(R.string.ask_ai)).performScrollTo().fetchSemanticsNode().boundsInRoot
+        val date = compose.onNode(hasContentDescription("2026", substring = true)).fetchSemanticsNode().boundsInRoot
+        assertTrue("the date beside Ask AI", date.left > button.right && date.center.y in button.top..button.bottom)
+        check("Page-end")
+        compose.onNodeWithText(text(R.string.ask_ai)).performClick()
         waitFor(R.string.choose_photo)
         compose.onNodeWithContentDescription(text(R.string.your_question)).performTextInput("यह कौन सी नदी है? Which river is this?")
         check("Ask", hasTabs = false)
@@ -394,8 +399,10 @@ class ScreensTest {
             down(centerRight - Offset(12f, 0f))
             repeat(8) { moveBy(Offset(-width / 8f, 0f), delayMillis = 40) }
         }
-        compose.waitUntil("the card", 5_000) { compose.onAllNodesWithText("1 / 2").fetchSemanticsNodes().isNotEmpty() }
         compose.waitUntil("the title on the card", 5_000) { compose.onAllNodesWithText("Old page").fetchSemanticsNodes().isNotEmpty() }
+        // The first page at the left end, and the page that would open above the pointer.
+        compose.onAllNodesWithText("1").assertCountEquals(2)
+        compose.onAllNodesWithText("2").assertCountEquals(1)
         check("Slider")
         compose.onNode(isAtPage(2)).performTouchInput { up() }
         waitForPage(1)
