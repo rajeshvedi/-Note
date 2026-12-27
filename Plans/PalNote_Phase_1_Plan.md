@@ -36,7 +36,7 @@ An app the owner can install. It opens on an empty diary page with the approved 
 
 ## 4. Files
 
-All in `Source/PalNote/`, except the last two rows. App ID: `com.palnote.diary`. It can still be changed until the app is published.
+All in `Source/PalNote/`, except the last row. App ID: `com.palnote.diary`. It can still be changed until the app is published.
 
 | Files | Purpose |
 | --- | --- |
@@ -65,7 +65,6 @@ All in `Source/PalNote/`, except the last two rows. App ID: `com.palnote.diary`.
 | `app/src/androidTest/java/com/palnote/diary/SettingsTest.kt` | Switching language and mode, tap limits, nothing lost |
 | `app/src/androidTest/java/com/palnote/diary/ScreensTest.kt` | Every screen in four versions and at 200% text size, with screenshots |
 | **Outside `Source/PalNote/`** | |
-| `.github/workflows/android.yml` | Build and test on GitHub, see section 6 |
 | `Skills/palnote-data-and-search/SKILL.md` | Add one search rule: remove invisible joining characters. Found in the last test |
 
 ## 5. Database
@@ -85,14 +84,23 @@ Backup tables are added in phase 8, and separate books and synchronization logs 
 
 ## 6. Where the tests run
 
-My cloud emulator is too slow and crashes, so I propose to run the tests on GitHub, where your code already is.
+The owner decided on 27 December 2026 not to use a cloud emulator. I build the app in my own workspace. It is tested on the owner's computer or phone.
 
-- After each push, GitHub builds the app, starts an Android emulator with [hardware support](https://github.blog/changelog/2024-04-02-github-actions-hardware-accelerated-android-virtualization-now-available/) and runs all tests.
-- It takes screenshots of every screen, so I can finally look at the app.
-- A free GitHub account includes [$12 of use per month](https://docs.github.com/en/billing/concepts/product-billing/github-actions) for private repositories, about 2,000 minutes. Without a payment method, GitHub stops at that limit and charges nothing. If a payment method is saved, the owner should check the spending limit.
-- It uses only GitHub's own actions, with read access to the code. No password or key is stored there.
+| Choice | Load on the computer | Good for | Limits |
+| --- | --- | --- | --- |
+| **Google's Android Emulator without Android Studio (recommended)** | About 2 GB to download, about 10 GB of free disk. Google advises [16 GB of memory](https://developer.android.com/studio/run/emulator) | All automatic tests, screenshots, PIN, Hindi and dark phone settings | Speed and feel differ from a real phone |
+| Galaxy A52 with a USB cable | Almost none | Speed, feel, fingerprint, camera, AI apps | The phone must be connected and unlocked. Tests that change phone settings are left out |
+| Genymotion | Similar | Same as Google's emulator | Also asks for [16 GB of memory](https://docs.genymotion.com/desktop/Get_started/Requirements/), and needs an account |
 
-If this cannot be used, the other way is Android Studio on the owner's computer.
+BlueStacks, LDPlayer and similar game players are not suggested. They run their own changed Android, so a result there does not prove that the app works on a normal phone.
+
+**Setup of Google's emulator**
+
+1. I put the emulator and one Android 14 phone image in a folder the owner chooses, outside the project folder, for example `E:\Android`.
+2. If needed, the owner turns on **Windows Hypervisor Platform** in "Turn Windows features on or off" and restarts the computer. This makes the emulator fast.
+3. The emulator uses a small screen and 2 GB of memory to stay light. It runs only during tests.
+
+This needs the owner's permission for me to run commands on the computer. Windows or the Claude app asks for it.
 
 ## 7. Libraries
 
@@ -118,7 +126,7 @@ These are the current stable versions. If two of them do not work together, I us
 | Hindi search rules work through Room | Automatic |
 | Nothing is cut off at 200% text size, in English and Hindi, light and dark | Screenshots, looked at one by one |
 | Every tap target is at least 48 dp and is named for TalkBack | Automatic |
-| Works on Android 8 and Android 16 | Automatic, on both versions |
+| Works on Android 14 | Automatic. Android 8 and 16 are tested before release, in phase 9 |
 | Looks and feels right, and Hindi letters are clear | The owner, on the Galaxy A52 |
 
 ## 9. Risks
@@ -128,7 +136,7 @@ These are the current stable versions. If two of them do not work together, I us
 | Room 3, SQLCipher and Hindi search do not work together | Tested first. Otherwise use SQLCipher directly, after the owner agrees |
 | Soft shadows are slow on older phones | Draw them once and reuse them |
 | Hindi words are not natural | The owner or a Hindi reader checks the text file |
-| I cannot add the GitHub test file or read its results | Ask the owner for the one missing permission, or use Android Studio |
+| The owner's computer is too weak for an emulator | Test on the Galaxy A52 by USB cable |
 
 ## 10. GitHub
 
