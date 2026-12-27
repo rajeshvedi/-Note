@@ -25,6 +25,7 @@ Status is Planned, In progress or Done. Done means its check has passed.
 | FR-003, FR-004, FR-096, FR-126, FR-135, FR-136 | Search, encryption and lock test, throwaway (phase 0, stages 3 and 4) | In progress, phone test skipped | `Source/poc/` | 27 Dec 2026 |
 | FR-096, FR-100 to FR-106 | Foundation of the real app: encrypted database, four screens, Hindi and dark mode (phase 1) | In progress, waiting for the owner's check | `Source/PalNote/` | 27 Dec 2026 |
 | FR-010 to FR-026, FR-030, FR-092, FR-107, FR-110 to FR-112, FR-120 | Write, read, change, delete and restore a memory with photos; drafts; encrypted photos (phase 2) | Done | `Source/PalNote/` (`editor/`, `media/`, `book/`, `data/PageStore.kt`, `settings/TornOutPagesScreen.kt`) | 27 Dec 2026 |
+| FR-012, FR-017, FR-166 | Page turn, Contents, Go to date (phase 3) | In progress | `Source/PalNote/` (`book/`) | 27 Dec 2026 |
 
 Add a row when a plan is approved.
 
@@ -50,6 +51,7 @@ Newest first. Only decisions the owner has made.
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 27 Dec 2026 | Code all remaining phases (3 to 9) and test them on the phone all at once | Owner's instruction |
 | 27 Dec 2026 | Phase 2 plan approved, with the libraries ExifInterface and Lifecycle ViewModel Compose | Owner's approval |
 | 27 Dec 2026 | Phase 1 plan approved. Tests run on the owner's Galaxy A52 by USB cable, not on a cloud emulator | Owner's choice |
 | 27 Dec 2026 | Move to phase 1 without the lock and speed test on a phone. Check speed in phase 4 and the lock in phase 5 | Owner's choice |
@@ -87,7 +89,8 @@ Still open: see "Open decisions" in the requirement document. The first AI assis
 ## 6. Next step
 
 1. The owner tries the app and merges the pull requests of phases 0, 1 and 2, in that order.
-2. The owner approves `Plans/PalNote_Phase_3_Plan.md`: page turn, Contents and Go to date.
+2. Build phase 3 (`Plans/PalNote_Phase_3_Plan.md`), then phases 4 to 9 (`Plans/PalNote_Phases_4_to_9_Plan.md`). The owner decides on the points in its section 3.
+3. Test everything on the Galaxy A52 at the end.
 
 Still to be tried on a phone: search speed (phase 4), lock (phase 5) and Google Drive (before phase 8).
 

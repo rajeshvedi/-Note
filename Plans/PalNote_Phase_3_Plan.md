@@ -1,6 +1,6 @@
 # पलNote: phase 3 plan, the diary book
 
-**Status:** Waiting for the owner's approval
+**Status:** Approved by the owner on 27 December 2026
 **Date:** 27 December 2026
 **Based on:** `Plans/PalNote_Implementation_Plan.md`, phase 3. Requirements 1.8. UI requirements 1.1.
 
