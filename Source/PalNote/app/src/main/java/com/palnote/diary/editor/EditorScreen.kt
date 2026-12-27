@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -41,9 +44,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.palnote.diary.R
 import com.palnote.diary.book.PageDate
 import com.palnote.diary.book.PageLabels
+import com.palnote.diary.data.Crop
 import com.palnote.diary.data.MAX_PHOTOS
 import com.palnote.diary.data.Memory
 import com.palnote.diary.data.PageStore
+import com.palnote.diary.media.CropScreen
 import com.palnote.diary.media.PhotoNotAdded
 import com.palnote.diary.media.PhotoProblem
 import com.palnote.diary.media.PhotoReader
@@ -52,6 +57,7 @@ import com.palnote.diary.media.PhotoView
 import com.palnote.diary.media.deleteCameraPhoto
 import com.palnote.diary.media.isFromCamera
 import com.palnote.diary.media.rememberPhotoSources
+import com.palnote.diary.media.tilts
 import com.palnote.diary.ui.BookPage
 import com.palnote.diary.ui.IconAction
 import com.palnote.diary.ui.LocalDiaryColors
@@ -71,7 +77,7 @@ fun EditorScreen(
     reader: PhotoReader,
     newPhotos: List<Uri>,
     onPhotosTaken: () -> Unit,
-    onOpenPhoto: (String) -> Unit,
+    onOpenPhoto: (photoId: String, crop: Crop?) -> Unit,
     onDone: (pageId: String) -> Unit,
     onLeft: () -> Unit,
     modifier: Modifier = Modifier,
@@ -99,6 +105,14 @@ fun EditorScreen(
     }
     BackHandler { editor.leave(onLeft) }
 
+    val cropping = editor.cropping
+    if (cropping != null && memory != null) {
+        key(cropping.id) {
+            CropScreen(cropping, memory.crops[cropping.id], reader, onDone = { editor.crop(cropping, it) }, onBack = editor::stopCrop, modifier)
+        }
+        return
+    }
+
     BookPage(
         modifier.imePadding(),
         header = { EditorHeader(editor, onDone, onLeft) },
@@ -106,11 +120,14 @@ fun EditorScreen(
         scroll = scroll,
     ) {
         if (memory != null) {
-            PageDate(memory.day, Modifier.clickable(role = Role.Button) { openDetail = Detail.Date })
             PaperField(editor.title, stringResource(R.string.title_hint), MaterialTheme.typography.headlineMedium)
             EditorPhotos(memory, editor, reader, onOpenPhoto, onAdd = { isChoosingPhoto = true })
             NoteField(editor, scroll, startHere = memory.photos.isEmpty() && newPhotos.isEmpty())
             PageLabels(memory)
+            PageDate(
+                memory.day,
+                Modifier.fillMaxWidth().clickable(role = Role.Button) { openDetail = Detail.Date }.heightIn(min = 48.dp).wrapContentHeight(),
+            )
         }
     }
 
@@ -152,15 +169,25 @@ private fun EditorPhotos(
     memory: Memory,
     editor: EditorState,
     reader: PhotoReader,
-    onOpenPhoto: (String) -> Unit,
+    onOpenPhoto: (photoId: String, crop: Crop?) -> Unit,
     onAdd: () -> Unit,
 ) = Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val tilts = tilts(memory.photos.map { it.id })
     memory.photos.forEachIndexed { index, photo ->
-        PhotoView(photo, index, reader, onOpen = { onOpenPhoto(photo.id) })
+        val crop = memory.crops[photo.id]
+        PhotoView(
+            photo,
+            crop,
+            tilts[index],
+            reader,
+            onOpen = { onOpenPhoto(photo.id, crop) },
+            maxHeight = if (memory.photos.size > 1) 220.dp else 440.dp,
+        )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            RaisedButton(stringResource(R.string.crop), { editor.startCrop(photo) }, icon = R.drawable.ic_crop)
             RaisedButton(
                 stringResource(R.string.remove_photo),
-                { editor.change { it.copy(photos = it.photos - photo) } },
+                { editor.change { it.copy(photos = it.photos - photo, crops = it.crops - photo.id) } },
                 icon = R.drawable.ic_close,
             )
             if (index > 0) {
@@ -193,7 +220,7 @@ private fun NoteField(editor: EditorState, scroll: ScrollState, startHere: Boole
     LaunchedEffect(Unit) {
         if (startHere && !hasStarted && editor.note.text.isEmpty()) {
             focus.requestFocus()
-            // Focus moves the whole field into view, but the page starts with its date.
+            // Focus moves the whole field into view, but the page starts with its title.
             withFrameNanos {}
             scroll.scrollTo(0)
         }

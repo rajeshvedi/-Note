@@ -14,9 +14,19 @@ android {
         applicationId = "com.palnote.diary"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 6
+        versionName = "1.5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            // -PownPhone signs with this computer's test key, so the build installs over a test build.
+            if (providers.gradleProperty("ownPhone").isPresent) signingConfig = signingConfigs.getByName("debug")
+        }
     }
 
     buildFeatures {

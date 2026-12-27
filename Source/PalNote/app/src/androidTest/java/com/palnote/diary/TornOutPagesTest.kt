@@ -59,6 +59,18 @@ class TornOutPagesTest {
     }
 
     @Test
+    fun undoBringsThePageBackAtOnce() {
+        tearOut()
+        waitForText("Page torn out")
+
+        tap("Undo")
+
+        waitForText("Trip")
+        assertTrue(runBlocking { diary.pages.tornOut().first().isEmpty() })
+        assertTrue(compose.onAllNodesWithText("Undo").fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
     fun deletingForGoodAsksFirst() {
         tearOut()
         tap("Settings")
@@ -76,8 +88,6 @@ class TornOutPagesTest {
 
     private fun tearOut() {
         compose.onNodeWithContentDescription("More").performClick()
-        tap("Delete")
-        waitForText("Delete this page?")
         tap("Delete")
         waitForText("Your diary is empty")
     }

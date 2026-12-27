@@ -6,6 +6,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -27,10 +28,13 @@ import com.palnote.diary.media.PhotoReader
 import com.palnote.diary.media.PhotoStore
 import com.palnote.diary.ui.BookPage
 import com.palnote.diary.ui.DiaryTheme
+import com.palnote.diary.ui.IndexTab
+import com.palnote.diary.ui.rememberScreenSwipe
 import java.io.File
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -47,6 +51,8 @@ class PageTurnTest {
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private var open by mutableIntStateOf(1)
+    private var left: IndexTab? = null
+    private var torn by mutableStateOf<Int?>(null)
 
     @Test
     fun aDragPastTheMiddleTurnsAPageBothWays() {
@@ -80,15 +86,17 @@ class PageTurnTest {
     }
 
     @Test
-    fun theFirstAndLastPageDoNotTurnFurther() {
+    fun afterTheLastAndBeforeTheFirstPageComeTheOtherScreens() {
         open = 0
         showPages()
         drag(from = 0.1f, to = 0.9f)
         assertOpen(0)
+        assertEquals(IndexTab.Contents, left)
 
         open = PAGES - 1
         drag(from = 0.95f, to = 0.1f)
         assertOpen(PAGES - 1)
+        assertEquals(IndexTab.Search, left)
     }
 
     @Test
@@ -137,6 +145,88 @@ class PageTurnTest {
         assertOpen(2)
     }
 
+    @Test
+    fun twoFingersTearThePageOut() {
+        showPages()
+        val before = compose.onRoot().captureToImage().asAndroidBitmap()
+
+        pullWithTwoFingers(steps = 5)
+        // The picture of the page is made beside the screen's own work.
+        compose.waitUntil("the page comes off", 5_000) { !before.sameAs(compose.onRoot().captureToImage().asAndroidBitmap()) }
+        savePicture("tear", compose.onRoot().captureToImage().asAndroidBitmap())
+        assertNull("Still in the hand", torn)
+        pullWithTwoFingers(steps = 6)
+        letGo()
+
+        compose.waitUntil("page 1 is torn out", 5_000) { torn == 1 }
+        assertEquals(1, open)
+    }
+
+    @Test
+    fun lettingGoEarlyClosesTheTear() {
+        showPages()
+        val before = compose.onRoot().captureToImage().asAndroidBitmap()
+
+        pullWithTwoFingers(steps = 3)
+        letGo()
+
+        compose.waitUntil("the page is closed again", 5_000) { before.sameAs(compose.onRoot().captureToImage().asAndroidBitmap()) }
+        assertNull(torn)
+        drag(from = 0.95f, to = 0.15f)
+        assertOpen(2)
+    }
+
+    @Test
+    fun fingersThatMoveApartDoNotTear() {
+        showPages()
+        waitUntilDrawn()
+
+        compose.onRoot().performTouchInput {
+            down(0, center - Offset(40f, 0f))
+            down(1, center + Offset(40f, 0f))
+            repeat(10) {
+                updatePointerBy(0, Offset(-width * 0.03f, 0f))
+                updatePointerBy(1, Offset(width * 0.03f, 0f))
+                move()
+            }
+        }
+        letGo()
+
+        compose.waitForIdle()
+        assertNull(torn)
+        assertOpen(1)
+    }
+
+    @Test
+    fun deletePlaysTheSameTear() {
+        showPages()
+        waitUntilDrawn()
+
+        compose.onNodeWithText("Tear").performClick()
+
+        compose.waitUntil("page 1 is torn out", 5_000) { torn == 1 }
+    }
+
+    private fun pullWithTwoFingers(steps: Int) {
+        compose.onRoot().performTouchInput {
+            if (currentPosition(0) == null) {
+                down(0, Offset(width * 0.30f, height * 0.30f))
+                down(1, Offset(width * 0.45f, height * 0.35f))
+            }
+            repeat(steps) {
+                updatePointerBy(0, Offset(width * 0.05f, height * 0.01f))
+                updatePointerBy(1, Offset(width * 0.05f, height * 0.01f))
+                move(delayMillis = 40)
+            }
+        }
+        compose.waitForIdle()
+    }
+
+    private fun letGo() = compose.onRoot().performTouchInput {
+        up(0)
+        up(1)
+    }
+
     /** The stitches at the spine are there. */
     private fun Bitmap.sameLeftEdgeAs(other: Bitmap) =
         (0 until width / 12).all { x -> (height / 3 until height / 2).all { y -> getPixel(x, y) == other.getPixel(x, y) } }
@@ -145,18 +235,19 @@ class PageTurnTest {
         val reader = PhotoReader(PhotoStore(File(context.cacheDir, "turn"), File(context.cacheDir, "turn")) { ByteArray(32) })
         compose.setContent {
             DiaryTheme {
-                PageTurn(open, PAGES, { it }, { open = it }, bends = bends) { at, turn ->
+                PageTurn(open, PAGES, { it }, { open = it }, onTorn = { torn = it }, rememberScreenSwipe(IndexTab.Diary) { left = it }, bends = bends) { at, turner ->
                     BookPage(
                         header = { Text("Top of page $at") },
                         footer = {
                             Column {
-                                Button({ turn(1) }) { Text("Next") }
-                                Button({ turn(-1) }) { Text("Previous") }
+                                Button({ turner.turnBy(1) }) { Text("Next") }
+                                Button({ turner.turnBy(-1) }) { Text("Previous") }
+                                Button({ turner.tearOut() }) { Text("Tear") }
                             }
                         },
                     ) {
                         Text("Start $at")
-                        DiaryPage(Memory(LocalDate.of(2026, 12, 20 + at), "माँ के साथ $at", "नदी के किनारे हम सब बैठे थे। ".repeat(60)), reader) {}
+                        DiaryPage(Memory(LocalDate.of(2026, 12, 20 + at), "माँ के साथ $at", "नदी के किनारे हम सब बैठे थे। ".repeat(60)), reader) { _, _ -> }
                     }
                 }
             }

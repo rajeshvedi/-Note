@@ -28,7 +28,7 @@ private fun style(font: FontFamily, size: TextUnit, weight: FontWeight = FontWei
     )
 
 /** For the owner's name on the cover. */
-val CoverName = style(FontFamily(Font(R.font.yatra_one_regular)), 30.sp)
+val CoverName = style(FontFamily(Font(R.font.tiro_devanagari_hindi_italic)), 32.sp)
 
 val DiaryTypography = Typography(
     displaySmall = style(Handwriting, 44.sp),

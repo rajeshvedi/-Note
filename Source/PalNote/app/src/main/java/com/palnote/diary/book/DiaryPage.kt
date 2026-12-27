@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -17,9 +18,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.palnote.diary.data.Crop
 import com.palnote.diary.data.Memory
 import com.palnote.diary.media.PhotoReader
 import com.palnote.diary.media.PhotoView
+import com.palnote.diary.media.shape
+import com.palnote.diary.media.tilts
 import com.palnote.diary.ui.ButtonShape
 import com.palnote.diary.ui.LocalDiaryColors
 import com.palnote.diary.ui.currentLocale
@@ -28,19 +32,25 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-/** One memory as it is read. Parts that are empty leave no gap. [answers] of AI apps stay apart from the note. */
+/**
+ * One memory as it is read. Parts that are empty leave no gap. [answers] of AI apps stay apart from the note. The date
+ * and the [buttons] end the page. The buttons are at the right, where the thumb is.
+ */
 @Composable
-fun DiaryPage(memory: Memory, reader: PhotoReader, answers: @Composable () -> Unit = {}, onOpenPhoto: (String) -> Unit) {
+fun DiaryPage(
+    memory: Memory,
+    reader: PhotoReader,
+    answers: @Composable () -> Unit = {},
+    buttons: @Composable () -> Unit = {},
+    onOpenPhoto: (photoId: String, crop: Crop?) -> Unit,
+) {
     val colors = LocalDiaryColors.current
-    PageDate(memory.day)
     SelectionContainer {
         Column {
             if (memory.title.isNotBlank()) {
                 Text(memory.title, color = colors.pen, style = MaterialTheme.typography.headlineMedium)
             }
-            memory.photos.forEachIndexed { index, photo ->
-                PhotoView(photo, index, reader, onOpen = { onOpenPhoto(photo.id) })
-            }
+            PagePhotos(memory, reader, onOpenPhoto)
             if (memory.note.isNotBlank()) {
                 val style = MaterialTheme.typography.headlineSmall
                 Text(memory.note, Modifier.fillMaxWidth().writingLines(style), color = colors.pen, style = style)
@@ -49,25 +59,34 @@ fun DiaryPage(memory: Memory, reader: PhotoReader, answers: @Composable () -> Un
     }
     answers()
     PageLabels(memory)
+    Row(Modifier.fillMaxWidth().padding(top = 24.dp, end = 4.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        PageDate(memory.day, Modifier.weight(1f))
+        buttons()
+    }
 }
 
-/** A large day number with the weekday and month, as in a dated diary. */
+/** Two photos share the width by their shapes, so that the page stays short. */
+@Composable
+private fun PagePhotos(memory: Memory, reader: PhotoReader, onOpen: (photoId: String, crop: Crop?) -> Unit) =
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        val tilts = tilts(memory.photos.map { it.id })
+        memory.photos.forEachIndexed { index, photo ->
+            val crop = memory.crops[photo.id]
+            PhotoView(photo, crop, tilts[index], reader, { onOpen(photo.id, crop) }, Modifier.weight(photo.shape(crop).coerceIn(0.7f, 1.4f)))
+        }
+    }
+
+/** One quiet line, because the memory matters more than its date. */
 @Composable
 fun PageDate(day: LocalDate, modifier: Modifier = Modifier) {
     val locale = currentLocale()
-    val colors = LocalDiaryColors.current
     val spoken = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale).format(day)
-    FlowRow(
-        modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = spoken },
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(day.dayOfMonth.toString(), color = colors.primary, style = MaterialTheme.typography.displaySmall)
-        Column {
-            Text(DateTimeFormatter.ofPattern("EEEE", locale).format(day), color = colors.ink, style = MaterialTheme.typography.labelLarge)
-            Text(DateTimeFormatter.ofPattern("LLLL yyyy", locale).format(day), color = colors.quiet, style = MaterialTheme.typography.labelLarge)
-        }
-    }
+    Text(
+        DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale).format(day),
+        modifier.semantics { contentDescription = spoken },
+        color = LocalDiaryColors.current.quiet,
+        style = MaterialTheme.typography.labelMedium,
+    )
 }
 
 /** Category and tags as small paper labels. */

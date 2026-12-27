@@ -45,7 +45,7 @@ The AI apps are not part of पलNote. You need the app you want to ask.
 
 | Picture | Google's rule | State |
 | --- | --- | --- |
-| App icon | 512 × 512, PNG, at most 1 MB | `Source/Images/Final Logo/PalNote_play_store_icon_512.png` |
+| App icon | 512 × 512, PNG, at most 1 MB | `Source/Images/Final Logo/App icon 2/PalNote_play_store_icon_512.png` |
 | Feature graphic | 1024 × 500, JPEG or PNG without transparency | To be made |
 | Phone screenshots | 2 to 8, each side 320 to 3,840 px, 9:16 | To be taken with made-up memories: cover, a page, Contents, Search, Ask AI, dark mode |
 
@@ -55,8 +55,8 @@ Google's own words decide. Check them again on the day of publishing.
 
 | Question | Proposed answer | Reason |
 | --- | --- | --- |
-| Does the app collect data? | No | The developer receives nothing. A backup goes straight to the user's own Google Drive, which Google does not count if the app's maker never gets the data |
-| Does the app share data? | No | A photo goes to an AI app only after the user taps Send, which Google does not count as sharing |
+| Does the app collect data? | No | The app itself sends the developer nothing. Feedback is a mail that the user writes and sends in their own mail app. A backup goes straight to the user's own Google Drive, which Google does not count if the app's maker never gets the data |
+| Does the app share data? | No | A photo goes to an AI app only after the user taps Send, and a page to another app only after the user picks that app. Google does not count this as sharing |
 | Is data encrypted on the way? | Yes | Google Drive is reached by HTTPS only |
 | Can users ask for deletion? | Yes, in the app | Settings, Privacy, Delete all diary data |
 
@@ -67,7 +67,7 @@ Other answers: category Lifestyle, no advertisements, no login needed for review
 1. Open a Google Play developer account. A personal account opened after 13 November 2023 needs a closed test with at least 12 testers for 14 days without a break.
 2. Make the upload key and keep a copy outside the project folder. It must never be put in this project or on GitHub.
 3. Put the privacy policy on a public web page. Its texts are `Source/PalNote/app/src/main/res/raw/privacy_policy.txt` and `raw-hi/privacy_policy.txt`.
-4. Choose the public contact e-mail address. The policy refers to it.
+4. Give the public contact e-mail address. The app and the policy name Rajesh.Vedi@gmail.com.
 5. In the Google Cloud project, add the SHA-1 of the key that Google Play signs with, and publish the consent screen.
 6. Let a Hindi reader check the Hindi texts.
 

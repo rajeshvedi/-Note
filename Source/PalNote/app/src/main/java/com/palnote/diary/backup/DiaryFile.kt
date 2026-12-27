@@ -2,6 +2,7 @@ package com.palnote.diary.backup
 
 import com.palnote.diary.data.AiAnswer
 import com.palnote.diary.data.Category
+import com.palnote.diary.data.Crop
 import com.palnote.diary.data.DiaryRecords
 import com.palnote.diary.data.Gender
 import com.palnote.diary.data.MAX_PHOTOS
@@ -13,6 +14,7 @@ import com.palnote.diary.data.PagePhoto
 import com.palnote.diary.data.PageTag
 import com.palnote.diary.data.SyncFields
 import com.palnote.diary.data.Tag
+import com.palnote.diary.data.orderKey
 import java.io.IOException
 import java.security.MessageDigest
 import java.time.DateTimeException
@@ -98,7 +100,8 @@ fun DiaryData.toBytes(): ByteArray = records.run {
                 "width" to it.width, "height" to it.height, "capturedAt" to it.capturedAt)
         })
         .put("pagePhotos", array(pagePhotos) {
-            json(it.sync, "id" to it.id, "pageId" to it.pageId, "mediaFileId" to it.mediaFileId, "orderKey" to it.orderKey)
+            json(it.sync, "id" to it.id, "pageId" to it.pageId, "mediaFileId" to it.mediaFileId, "orderKey" to it.orderKey,
+                "crop" to it.crop?.run { JSONArray(listOf(left, top, right, bottom).map(Float::toDouble)) })
         })
         .put("answers", array(answers) {
             json(it.sync, "id" to it.id, "pageId" to it.pageId, "mediaFileId" to it.mediaFileId, "providerLabel" to it.providerLabel,
@@ -115,7 +118,7 @@ fun readData(bytes: ByteArray): DiaryData = parsed {
     val json = JSONObject(String(bytes))
     val records = DiaryRecords(
         pages = json.getJSONArray("pages").objects {
-            Page(getString("id"), getString("title"), LocalDate.parse(getString("day")).toString(), getString("orderKey"), text("categoryId"),
+            Page(getString("id"), getString("title"), LocalDate.parse(getString("day")).toString(), pageOrderKey(), text("categoryId"),
                 text("coverPagePhotoId"), getBoolean("isDraft"), text("draftOfPageId"), number("trashedAt"), sync())
         },
         notes = json.getJSONArray("notes").objects {
@@ -130,7 +133,7 @@ fun readData(bytes: ByteArray): DiaryData = parsed {
                 number("capturedAt"), sync())
         },
         pagePhotos = json.getJSONArray("pagePhotos").objects {
-            PagePhoto(getString("id"), getString("pageId"), getString("mediaFileId"), getString("orderKey"), sync())
+            PagePhoto(getString("id"), getString("pageId"), getString("mediaFileId"), getString("orderKey"), sync(), crop())
         },
         answers = json.getJSONArray("answers").objects {
             AiAnswer(getString("id"), getString("pageId"), text("mediaFileId"), text("providerLabel"), getString("question"), text("answer"),
@@ -167,11 +170,20 @@ private fun json(sync: SyncFields, vararg fields: Pair<String, Any?>) = JSONObje
     put("deviceId", sync.lastModifiedDeviceId)
 }
 
+/** Backups of versions before 1.3 have only a time, without a space. */
+private fun JSONObject.pageOrderKey() = getString("orderKey").let { if (' ' in it) it else orderKey(getString("day"), it, getString("id")) }
+
 private fun JSONObject.sync() = SyncFields(getLong("createdAt"), getLong("updatedAt"), getLong("revision"), getString("deviceId"))
 
 private fun JSONObject.text(name: String) = if (has(name)) getString(name) else null
 
 private fun JSONObject.number(name: String) = if (has(name)) getLong(name) else null
+
+/** Files from before photos could be cropped have none. */
+private fun JSONObject.crop() = optJSONArray("crop")?.run {
+    fun side(at: Int) = getDouble(at).toFloat()
+    Crop(side(0), side(1), side(2), side(3))
+}
 
 private fun JSONObject.size(name: String) = getInt(name).also { require(it > 0) }
 

@@ -50,13 +50,12 @@ class ManyPagesTest {
     fun diaryAndContentsOpenWithinTwoSeconds() {
         val diaryTime = measureTime {
             compose.setContent { DiaryTheme { Book(diary.pages, diary.lock, TestCheck(), diary.backup) } }
-            waitForText("Page $PAGES of $PAGES")
+            compose.waitForPage(PAGES, PAGES)
             waitForText("Page title ${PAGES - 1}")
         }.inWholeMilliseconds
         val contentsTime = measureTime {
             compose.onNode(hasText("Contents") and isSelectable()).performClick()
-            waitForText("Go to date")
-            waitForText("Page title ${PAGES - 1}")
+            waitForText("Page title 1")
         }.inWholeMilliseconds
 
         Log.i("PalNoteSpeed", "Diary $diaryTime ms, Contents $contentsTime ms")

@@ -1,14 +1,19 @@
 package com.palnote.diary.data
 
 import android.content.Context
+import androidx.room3.AutoMigration
 import androidx.room3.Dao
 import androidx.room3.Database
+import androidx.room3.Embedded
 import androidx.room3.Insert
 import androidx.room3.Query
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import androidx.room3.Transaction
 import androidx.room3.Upsert
+import androidx.room3.migration.AutoMigrationSpec
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 import kotlinx.coroutines.flow.Flow
 import net.zetetic.database.sqlcipher.driver.SQLCipherDriver
 
@@ -17,7 +22,9 @@ import net.zetetic.database.sqlcipher.driver.SQLCipherDriver
         Page::class, Note::class, Category::class, Tag::class, PageTag::class, MediaFile::class, PagePhoto::class,
         AiAnswer::class, OwnerProfile::class, Device::class, PageSearch::class,
     ],
-    version = 1,
+    version = 3,
+    // 2 has the crop of a photo. In 3 the user can move pages.
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3, spec = PagesCanMove::class)],
 )
 abstract class DiaryDatabase : RoomDatabase() {
 
@@ -35,11 +42,24 @@ abstract class DiaryDatabase : RoomDatabase() {
     }
 }
 
+/** Until version 2 the pages were always in the order of their days. */
+class PagesCanMove : AutoMigrationSpec {
+    override suspend fun onPostMigrate(connection: SQLiteConnection) =
+        connection.execSQL("UPDATE pages SET orderKey = day || ' ' || orderKey || ' ' || id")
+}
+
 /** Enough to show the diary in order. [updatedAt] changes when the page has to be read again. */
 data class PageRef(val id: String, val day: String, val updatedAt: Long)
 
 /** A page as it is listed. [firstWords] stand in for a title that is empty. */
-data class PageRow(val id: String, val day: String, val title: String, val firstWords: String?, val coverPath: String?)
+data class PageRow(
+    val id: String,
+    val day: String,
+    val title: String,
+    val firstWords: String?,
+    val coverPath: String?,
+    @Embedded(prefix = "crop_") val coverCrop: Crop?,
+)
 
 data class TornOutPage(val id: String, val trashedAt: Long)
 
@@ -99,27 +119,29 @@ interface PageDao {
     @Query("SELECT * FROM pages WHERE id = :id AND deletedAt IS NULL")
     suspend fun find(id: String): Page?
 
-    /** Pages of the diary, the oldest first. */
+    /** Pages of the diary, as they follow each other in the book. */
     @Query(
         "SELECT id, day, updatedAt FROM pages WHERE isDraft = 0 AND trashedAt IS NULL AND deletedAt IS NULL " +
-            "ORDER BY day, orderKey, id",
+            "ORDER BY orderKey, id",
     )
     fun pages(): Flow<List<PageRef>>
 
     /** The same pages in the same order as [pages], with what a list shows of them. */
     @Query(
-        "SELECT pages.id, pages.day, pages.title, substr(notes.content, 1, 80) AS firstWords, media_files.path AS coverPath " +
+        "SELECT pages.id, pages.day, pages.title, substr(notes.content, 1, 80) AS firstWords, media_files.path AS coverPath, " +
+            "page_photos.crop_left, page_photos.crop_top, page_photos.crop_right, page_photos.crop_bottom " +
             "FROM pages LEFT JOIN notes ON notes.pageId = pages.id AND notes.aiAnswerId IS NULL AND notes.deletedAt IS NULL " +
             "LEFT JOIN page_photos ON page_photos.id = pages.coverPagePhotoId " +
             "LEFT JOIN media_files ON media_files.id = page_photos.mediaFileId " +
             "WHERE pages.isDraft = 0 AND pages.trashedAt IS NULL AND pages.deletedAt IS NULL " +
-            "ORDER BY pages.day, pages.orderKey, pages.id",
+            "ORDER BY pages.orderKey, pages.id",
     )
     fun rows(): Flow<List<PageRow>>
 
     /** Pages that contain [words] and pass every filter that is not null, the newest first. */
     @Query(
-        "SELECT pages.id, pages.day, pages.title, substr(notes.content, 1, 80) AS firstWords, media_files.path AS coverPath " +
+        "SELECT pages.id, pages.day, pages.title, substr(notes.content, 1, 80) AS firstWords, media_files.path AS coverPath, " +
+            "page_photos.crop_left, page_photos.crop_top, page_photos.crop_right, page_photos.crop_bottom " +
             "FROM pages LEFT JOIN notes ON notes.pageId = pages.id AND notes.aiAnswerId IS NULL AND notes.deletedAt IS NULL " +
             "LEFT JOIN page_photos ON page_photos.id = pages.coverPagePhotoId " +
             "LEFT JOIN media_files ON media_files.id = page_photos.mediaFileId " +

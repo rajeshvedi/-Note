@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -51,16 +52,18 @@ import com.palnote.diary.book.ContentsScreen
 import com.palnote.diary.book.DiaryActions
 import com.palnote.diary.book.DiaryScreen
 import com.palnote.diary.book.DraftDialog
+import com.palnote.diary.data.Crop
 import com.palnote.diary.data.MediaFile
 import com.palnote.diary.data.Memory
 import com.palnote.diary.data.PageStore
 import com.palnote.diary.editor.EditorScreen
 import com.palnote.diary.editor.NoAppDialog
 import com.palnote.diary.editor.WriteMenu
+import com.palnote.diary.lock.ClosedDiary
 import com.palnote.diary.lock.DiaryLock
-import com.palnote.diary.lock.LockedScreen
 import com.palnote.diary.lock.OwnerCheck
 import com.palnote.diary.lock.rememberOwnerCheck
+import com.palnote.diary.media.LocalPhotoVisit
 import com.palnote.diary.media.PhotoReader
 import com.palnote.diary.media.PhotoViewer
 import com.palnote.diary.media.rememberPhotoSources
@@ -79,6 +82,8 @@ import com.palnote.diary.ui.DiaryTheme
 import com.palnote.diary.ui.IndexTab
 import com.palnote.diary.ui.IndexTabs
 import com.palnote.diary.ui.LocalDiaryColors
+import com.palnote.diary.ui.Screens
+import com.palnote.diary.ui.rememberScreenSwipe
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
@@ -144,7 +149,7 @@ class MainActivity : AppCompatActivity() {
     }
 }
 
-/** The welcome pages at the first start, the closed cover while the diary is locked, or else the open book. */
+/** The welcome pages at the first start, the closed cover at every later start and while the diary is locked, or else the open book. */
 @Composable
 fun Diary(
     pages: PageStore,
@@ -160,6 +165,8 @@ fun Diary(
     val owner by remember(pages) { pages.owner() }.collectAsState(null)
     var isWelcomed by rememberSaveable { mutableStateOf(isWelcomed(context)) }
     var startAt by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
+    // Closed again when the app was closed. Turning the phone or a visit to the camera leaves it open.
+    var isOpened by rememberSaveable { mutableStateOf(false) }
 
     if (!isWelcomed) {
         WelcomeScreen(
@@ -169,6 +176,8 @@ fun Diary(
             onDone = { wantsBackup ->
                 startAt = SettingsPage.Backup.takeIf { wantsBackup }
                 setWelcomed(context, true)
+                lock.openNew()
+                isOpened = true
                 isWelcomed = true
             },
         )
@@ -180,25 +189,29 @@ fun Diary(
         }
         return
     }
-    OpeningCover(isClosed = lock.isLocked, cover = { LockedScreen(owner?.name, lock, check) }) {
+    // Something shared from another app is why the user came, so it does not wait behind the cover.
+    LaunchedEffect(shared != null) { if (shared != null) isOpened = true }
+    OpeningCover(isClosed = lock.isLocked || !isOpened && shared == null, cover = { ClosedDiary(owner?.name, lock, check, onOpen = { isOpened = true }) }) {
         // What the user was doing is still there after unlocking.
         kept.SaveableStateProvider("book") {
-            Book(
-                pages,
-                lock,
-                check,
-                backup,
-                shared,
-                onSharedDone,
-                startAt,
-                onDeleted = {
-                    lock.forget()
-                    // The next diary opens at its first page, not where this one was left.
-                    kept.removeState("book")
-                    setWelcomed(context, false)
-                    isWelcomed = false
-                },
-            )
+            CompositionLocalProvider(LocalPhotoVisit provides lock::expectVisit) {
+                Book(
+                    pages,
+                    lock,
+                    check,
+                    backup,
+                    shared,
+                    onSharedDone,
+                    startAt,
+                    onDeleted = {
+                        lock.forget()
+                        // The next diary opens at its first page, not where this one was left.
+                        kept.removeState("book")
+                        setWelcomed(context, false)
+                        isWelcomed = false
+                    },
+                )
+            }
         }
     }
 }
@@ -221,11 +234,11 @@ fun Book(
     val draftId by remember(pages) { pages.draftId() }.collectAsState(null)
     var tab by rememberSaveable { mutableStateOf(IndexTab.Diary) }
     var pageId by rememberSaveable { mutableStateOf<String?>(null) }
-    var notice by rememberSaveable { mutableStateOf<String?>(null) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
-    var photoId by rememberSaveable { mutableStateOf<String?>(null) }
+    var openPhoto by rememberSaveable { mutableStateOf<Pair<String, Crop?>?>(null) }
     // The screen that a page was opened from, and to which Back returns.
     var openedFrom by rememberSaveable { mutableStateOf<IndexTab?>(null) }
+    var isTypingSearch by rememberSaveable { mutableStateOf(false) }
     var settingsPage by rememberSaveable { mutableStateOf(startAt) }
     val needsBackup = rememberNeedsBackup(backup)
     // The page whose photo the user asks an AI app about, and the answer that is being checked.
@@ -252,13 +265,10 @@ fun Book(
     val write = { unlessDraft { isWriteMenuOpen = true } }
     val discardDraft: () -> Unit = { draftId?.let { scope.launch { pages.discardDraft(it) } } }
     val actions = DiaryActions(
-        onShow = {
-            pageId = it
-            notice = null
-        },
+        onShow = { pageId = it },
         onWrite = write,
         onEdit = { id, memory -> unlessDraft { startDraft(memory, id) } },
-        onOpenPhoto = { photoId = it },
+        onOpenPhoto = { id, crop -> openPhoto = id to crop },
         onAsk = { asking = it },
         onAnswer = { answering = it },
         onContinueDraft = { editing = draftId },
@@ -275,11 +285,16 @@ fun Book(
         onDeleted()
     }
 
-    fun openPage(id: String, from: IndexTab, message: String? = null) {
+    fun openPage(id: String, from: IndexTab) {
         pageId = id
-        notice = message
         openedFrom = from
         tab = IndexTab.Diary
+    }
+
+    fun searchFrom(from: IndexTab) {
+        openedFrom = from
+        isTypingSearch = true
+        tab = IndexTab.Search
     }
 
     fun showInDiary(id: String) {
@@ -312,6 +327,13 @@ fun Book(
         openedFrom = null
     }
     BackHandler(enabled = settingsPage != null) { settingsPage = null }
+
+    val openTab = { to: IndexTab ->
+        tab = to
+        openedFrom = null
+        settingsPage = null
+    }
+    val swipe = rememberScreenSwipe(tab, openTab)
 
     Box(Modifier.fillMaxSize().background(LocalDiaryColors.current.cover).safeDrawingPadding()) {
         Column(Modifier.padding(top = 8.dp, end = 10.dp)) {
@@ -351,7 +373,7 @@ fun Book(
                     reader,
                     newPhotos,
                     onPhotosTaken = { newPhotos = emptyList() },
-                    onOpenPhoto = { photoId = it },
+                    onOpenPhoto = { id, crop -> openPhoto = id to crop },
                     onDone = {
                         editing = null
                         showInDiary(it)
@@ -372,39 +394,36 @@ fun Book(
                         SettingsPage.TornOut -> TornOutPagesScreen(pages, closeSettingsPage, page)
                         SettingsPage.Privacy -> PrivacyScreen(::deleteEverything, closeSettingsPage, page)
                     }
-                } else kept.SaveableStateProvider(tab) {
-                    when (tab) {
-                        IndexTab.Diary -> DiaryScreen(
-                            pageId,
-                            draftId != null,
-                            pages,
-                            reader,
-                            actions,
-                            page,
-                            notice,
-                            reminder = if (needsBackup) {
-                                { BackupReminder(backup) { settingsPage = SettingsPage.Backup } }
-                            } else {
-                                null
-                            },
-                        )
-                        IndexTab.Contents -> ContentsScreen(pages, reader, { id, message -> openPage(id, tab, message) }, page)
-                        IndexTab.Search -> SearchScreen(pages, { openPage(it, tab) }, page)
-                        IndexTab.Settings -> SettingsScreen(pages, reader, lock, backup, { settingsPage = it }, page)
+                } else Screens(tab, swipe, page) { shown ->
+                    kept.SaveableStateProvider(shown) {
+                        when (shown) {
+                            IndexTab.Diary -> DiaryScreen(
+                                pageId,
+                                draftId != null,
+                                pages,
+                                reader,
+                                actions,
+                                swipe,
+                                reminder = if (needsBackup) {
+                                    { BackupReminder(backup) { settingsPage = SettingsPage.Backup } }
+                                } else {
+                                    null
+                                },
+                            )
+                            IndexTab.Contents -> ContentsScreen(pages, reader, { openPage(it, shown) }, onSearch = { searchFrom(shown) })
+                            IndexTab.Search -> SearchScreen(pages, { openPage(it, shown) }, isTyping = isTypingSearch, onTyping = { isTypingSearch = false })
+                            IndexTab.Settings -> SettingsScreen(pages, reader, lock, backup, { settingsPage = it })
+                        }
                     }
                 }
                 if (opened != SettingsPage.Backup) IndexTabs(
                     tab,
-                    onOpen = {
-                        tab = it
-                        openedFrom = null
-                        settingsPage = null
-                    },
+                    openTab,
                     onWrite = write,
                 )
             }
         }
-        if (shared == null) photoId?.let { id -> OpenPhoto(id, pages, reader) { photoId = null } }
+        if (shared == null) openPhoto?.let { (id, crop) -> OpenPhoto(id, crop, pages, reader) { openPhoto = null } }
     }
 
     if (isWriteMenuOpen) WriteMenu(sources, { isWriteMenuOpen = false }, onText = { startDraft(Memory(LocalDate.now())) })
@@ -415,10 +434,10 @@ fun Book(
 private val UriSaver = listSaver<List<Uri>, String>(save = { uris -> uris.map { it.toString() } }, restore = { it.map(Uri::parse) })
 
 @Composable
-private fun OpenPhoto(id: String, pages: PageStore, reader: PhotoReader, onClose: () -> Unit) {
+private fun OpenPhoto(id: String, crop: Crop?, pages: PageStore, reader: PhotoReader, onClose: () -> Unit) {
     val photo by produceState<MediaFile?>(null, id) { value = pages.photo(id) }
     BackHandler(onBack = onClose)
     Surface(Modifier.fillMaxSize(), color = LocalDiaryColors.current.cover) {
-        photo?.let { PhotoViewer(it, reader, onClose) }
+        photo?.let { PhotoViewer(it, crop, reader, onClose) }
     }
 }

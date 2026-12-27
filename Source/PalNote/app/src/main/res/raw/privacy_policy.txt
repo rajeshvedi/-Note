@@ -15,6 +15,12 @@ Fingerprints and faces for the diary lock stay with Android. The app only learns
 Photos and a question go to ChatGPT, Gemini or another app only when you choose photos and tap Send. You see first exactly what is sent. The copies hold no place, time or other hidden details. Your name, date of birth, gender and profile photo are never sent.
 What the AI app does with them follows the privacy policy of that app.
 
+# When you share a page
+The photos, title and note of a page go to the app you pick, only after you tap the share icon and choose who gets them. Your name is added below them, if you gave one. The copies of the photos hold no place, time or other hidden details. Questions and answers are not shared.
+
+# When you send feedback
+The app opens a new mail in your own mail app. It names the version of पलNote, your phone model and the Android version, and you can delete that line. Nothing from your diary is added, and nothing is sent until you send the mail. The developer then sees your e-mail address and what you wrote.
+
 # When you use Google Drive
 Backup is off until you connect Google Drive. When you tap Back up now, your pages, photos, answers and your own details are copied to the folder PalNote in your own Google Drive. The app can see only the files it made there. It also reads your e-mail address, to show you which account is connected.
 You can encrypt the backup with a recovery key. Without that, everybody who can open your Google Drive can read it.
@@ -35,4 +41,4 @@ Fingerprint or face, only for the diary lock.
 The app never asks to see all your photos. It gets only the ones you choose.
 
 # Questions
-Write to the address on the page of पलNote in Google Play. If this policy changes, the new text comes with an update of the app.
+Tap Feedback or a problem in Settings, or write to Rajesh.Vedi@gmail.com. If this policy changes, the new text comes with an update of the app.

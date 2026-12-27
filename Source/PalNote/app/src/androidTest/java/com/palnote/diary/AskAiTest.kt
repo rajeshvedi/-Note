@@ -26,6 +26,7 @@ import com.palnote.diary.ai.makeCleanCopy
 import com.palnote.diary.ai.sharedItem
 import com.palnote.diary.ai.shortened
 import com.palnote.diary.data.CaptureMethod
+import com.palnote.diary.data.Crop
 import com.palnote.diary.data.Memory
 import com.palnote.diary.media.PhotoReader
 import com.palnote.diary.owner.isWelcomed
@@ -84,7 +85,7 @@ class AskAiTest {
         file.delete()
         val photo = pages.keep(pages.photos.add(original.inputStream()))
 
-        val copy = makeCleanCopy(context, photo, PhotoReader(pages.photos))
+        val copy = makeCleanCopy(context, photo, crop = null, PhotoReader(pages.photos))
 
         val details = ExifInterface(copy)
         assertNull(details.latLong)
@@ -92,7 +93,10 @@ class AskAiTest {
         assertEquals("The copy is turned the right way up", 300, details.getAttributeInt(ExifInterface.TAG_IMAGE_WIDTH, 0))
         assertTrue(pages.photos.open(photo.path).use { it.readBytes() }.contentEquals(original))
         assertEquals("image/jpeg", context.contentResolver.getType(linkTo(context, copy)))
-        copy.delete()
+
+        val part = makeCleanCopy(context, photo, Crop(0f, 0f, 0.5f, 0.25f), PhotoReader(pages.photos))
+        assertEquals("Only the part that the page shows", 150 to 100, ExifInterface(part).run { getAttributeInt(ExifInterface.TAG_IMAGE_WIDTH, 0) to getAttributeInt(ExifInterface.TAG_IMAGE_LENGTH, 0) })
+        part.delete()
         Unit
     }
 
@@ -298,6 +302,10 @@ class AskAiTest {
     private fun showDiary(shared: SharedItem? = null, check: TestCheck = TestCheck()) {
         val item = mutableStateOf(shared)
         compose.setContent { DiaryTheme { Diary(pages, diary.lock, check, diary.backup, item.value) { item.value = null } } }
+        if (shared == null) {
+            waitForText("Open diary")
+            compose.onNodeWithText("Open diary").performScrollTo().performClick()
+        }
     }
 
     private fun isShown(text: String) = compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()

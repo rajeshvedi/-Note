@@ -5,12 +5,13 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.palnote.diary.lock.DiaryLock
 import com.palnote.diary.owner.isWelcomed
 import com.palnote.diary.owner.setWelcomed
 import com.palnote.diary.settings.ENGLISH
@@ -18,9 +19,9 @@ import com.palnote.diary.settings.HINDI
 import com.palnote.diary.settings.setDarkMode
 import com.palnote.diary.settings.setLanguage
 import com.palnote.diary.settings.startAppearance
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -36,10 +37,17 @@ class SettingsTest {
     private var taps = 0
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val wasWelcomed = isWelcomed(context)
+    private val lock = (context.applicationContext as PalNoteApp).lock
+    private val wasLocked = lock.isOn
 
     @Before
     fun openInEnglishAndLight() {
-        assumeFalse("The diary lock is on, so the test cannot open the app", DiaryLock(context).isOn)
+        // Nobody is there to unlock the diary. It is locked again at the end.
+        runBlocking {
+            lock.turn(on = false, TestCheck())
+            // On a phone with a screen lock the diary was already locked when the app started.
+            lock.unlock(TestCheck())
+        }
         setWelcomed(context, true)
         app = ActivityScenario.launch(MainActivity::class.java)
         app.onActivity {
@@ -47,6 +55,7 @@ class SettingsTest {
             setDarkMode(it, false)
         }
         waitFor(ENGLISH, dark = false)
+        openCover("Open diary")
     }
 
     @After
@@ -54,6 +63,7 @@ class SettingsTest {
         openInEnglishAndLight()
         app.close()
         setWelcomed(context, wasWelcomed)
+        runBlocking { lock.turn(wasLocked, TestCheck()) }
     }
 
     @Test
@@ -98,6 +108,7 @@ class SettingsTest {
         app = ActivityScenario.launch(MainActivity::class.java)
 
         waitFor(HINDI, dark = true)
+        openCover("डायरी खोलें")
         compose.onNodeWithText("डायरी").assertIsSelected()
     }
 
@@ -108,6 +119,12 @@ class SettingsTest {
         app.onActivity { it.onBackPressedDispatcher.onBackPressed() }
 
         compose.onNodeWithText("Diary").assertIsSelected()
+    }
+
+    private fun openCover(label: String) {
+        compose.waitUntil("the cover", 5_000) { compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(label).performScrollTo().performClick()
+        compose.waitForIdle()
     }
 
     private fun tap(text: String) {

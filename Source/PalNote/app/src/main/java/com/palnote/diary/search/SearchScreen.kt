@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +29,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -60,8 +63,15 @@ import java.time.format.FormatStyle
 /** [pages] is null when nothing was asked for. [input] is what they were found with. */
 private class Results(val input: String, val pages: List<PageRow>?)
 
+/** With [isTyping] the keyboard opens at once. [onTyping] is told when it did, so that it does so only once. */
 @Composable
-fun SearchScreen(pages: PageStore, onOpen: (pageId: String) -> Unit, modifier: Modifier = Modifier) {
+fun SearchScreen(
+    pages: PageStore,
+    onOpen: (pageId: String) -> Unit,
+    modifier: Modifier = Modifier,
+    isTyping: Boolean = false,
+    onTyping: () -> Unit = {},
+) {
     val refs by remember(pages) { pages.pages() }.collectAsState(null)
     val field = rememberTextFieldState()
     var filters by rememberSaveable(stateSaver = SearchFilters.Saver) { mutableStateOf(SearchFilters()) }
@@ -78,7 +88,7 @@ fun SearchScreen(pages: PageStore, onOpen: (pageId: String) -> Unit, modifier: M
             null -> {}
             true -> Text(stringResource(R.string.search_empty), style = MaterialTheme.typography.bodyLarge)
             false -> {
-                SearchField(field)
+                SearchField(field, isTyping, onTyping)
                 LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 24.dp)) {
                     item { FilterBar(filters, pages, onChange = { filters = it }) }
                     results?.let { shown ->
@@ -92,8 +102,15 @@ fun SearchScreen(pages: PageStore, onOpen: (pageId: String) -> Unit, modifier: M
 }
 
 @Composable
-private fun SearchField(field: TextFieldState) {
+private fun SearchField(field: TextFieldState, isTyping: Boolean, onTyping: () -> Unit) {
     val keyboard = LocalSoftwareKeyboardController.current
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(isTyping) {
+        if (!isTyping) return@LaunchedEffect
+        focus.requestFocus()
+        keyboard?.show()
+        onTyping()
+    }
     Row(
         Modifier.padding(4.dp).fillMaxWidth().pressedIn().padding(start = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -102,7 +119,7 @@ private fun SearchField(field: TextFieldState) {
             field,
             stringResource(R.string.search_hint),
             MaterialTheme.typography.bodyLarge,
-            Modifier.weight(1f).heightIn(min = 52.dp),
+            Modifier.weight(1f).heightIn(min = 52.dp).focusRequester(focus),
             TextFieldLineLimits.SingleLine,
             KeyboardOptions(imeAction = ImeAction.Search),
             onKeyboardAction = { keyboard?.hide() },

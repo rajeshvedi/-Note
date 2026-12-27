@@ -13,6 +13,7 @@ import androidx.activity.result.contract.ActivityResultContracts.PickMultipleVis
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.activity.result.contract.ActivityResultContracts.TakePicture
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import com.palnote.diary.data.MediaFile
@@ -29,6 +30,9 @@ private const val MOST_AT_ONCE = 20
 
 class PhotoSources(val camera: () -> Unit, val gallery: () -> Unit, val file: () -> Unit)
 
+/** Called when the user goes to the camera, gallery or files for a photo. */
+val LocalPhotoVisit = staticCompositionLocalOf<() -> Unit> { {} }
+
 /**
  * Asks the phone's own apps for photos, so पलNote needs no permission. [onPhotos] is not called when the user
  * goes back without choosing. [onNoApp] is called when the phone has no app for it.
@@ -43,9 +47,11 @@ fun rememberPhotoSources(onPhotos: (List<Uri>) -> Unit, onNoApp: () -> Unit): Ph
     val gallery = rememberLauncherForActivityResult(PickMultipleVisualMedia(MOST_AT_ONCE), onChosen)
     val file = rememberLauncherForActivityResult(OpenMultipleDocuments(), onChosen)
 
+    val onVisit = LocalPhotoVisit.current
     fun start(launch: () -> Unit) =
         try {
             launch()
+            onVisit()
         } catch (_: ActivityNotFoundException) {
             onNoApp()
         }

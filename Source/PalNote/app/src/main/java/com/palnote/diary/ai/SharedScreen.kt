@@ -97,7 +97,7 @@ fun SharedScreen(
         ContentsScreen(
             pages,
             reader,
-            onOpen = { pageId, _ ->
+            onOpen = { pageId ->
                 if (isAnswer) answerFor(pageId, answerId = null) else adder.addTo(pageId, item, actions.onAdded)
             },
             modifier,

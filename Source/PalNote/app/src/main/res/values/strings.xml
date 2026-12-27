@@ -9,7 +9,6 @@
     <string name="diary_empty">Your diary is empty</string>
     <string name="contents_empty">Your memories will be listed here</string>
     <string name="go_to_date">Go to date</string>
-    <string name="nearest_page">No page on %1$s. This is the nearest one.</string>
     <string name="search_empty">Search will work when you have memories</string>
 
     <string name="search_hint">Search your memories</string>
@@ -21,9 +20,9 @@
     <string name="until_date">Until</string>
     <string name="tag">Tag</string>
     <string name="diary_lock">Diary lock</string>
-    <string name="unlock">Unlock</string>
+    <string name="cover_motto">Every moment has a story</string>
+    <string name="lock_is_on">The lock is already on. The phone asks when you tap Open diary. You can turn it off here or later in Settings.</string>
     <string name="unlock_title">Open your diary</string>
-    <string name="diary_locked">The diary is locked</string>
     <string name="lock_turn_on">Turn on diary lock</string>
     <string name="lock_turn_off">Turn off diary lock</string>
     <string name="lock_text">Your diary opens with your fingerprint, face or the phone’s own screen lock. पलNote never sees or stores them.</string>
@@ -188,6 +187,12 @@
     <string name="about">About</string>
     <string name="version">पलNote, version %1$s</string>
 
+    <string name="developer">Developer: %1$s</string>
+    <string name="feedback">Feedback or a problem</string>
+    <string name="feedback_subject">पलNote feedback</string>
+    <string name="feedback_question">What do you like, or what went wrong?</string>
+    <string name="no_mail_app">No mail app found</string>
+    <string name="no_mail_app_text">The address %1$s is copied. You can write to it from any mail account.</string>
     <string name="write">Write</string>
     <string name="add_first_memory">Add your first memory</string>
     <string name="camera">Camera</string>
@@ -203,9 +208,15 @@
     <string name="delete">Delete</string>
     <string name="previous_page">Previous page</string>
     <string name="next_page">Next page</string>
+    <string name="page_torn_out">Page torn out</string>
+    <string name="page_torn_out_kept">Kept for 30 days in Settings</string>
+    <string name="undo">Undo</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="share_page">Share this page</string>
+    <string name="regards">Regards,</string>
+    <string name="share_failed">A photo of this page could not be read, so nothing was shared.</string>
     <string name="page_number">Page %1$d of %2$d</string>
-    <string name="tear_out_title">Delete this page?</string>
-    <string name="tear_out_text">It stays in Torn-out pages for 30 days. You can bring it back from Settings.</string>
 
     <string name="draft_title">You have an unfinished memory</string>
     <string name="draft_text">Continue writing, or discard it? A discarded memory cannot be brought back.</string>
@@ -221,6 +232,10 @@
     <string name="adding_photo">Adding the photo…</string>
     <string name="photo">Photo</string>
     <string name="open_photo">Open the photo</string>
+    <string name="crop">Crop</string>
+    <string name="crop_title">Crop photo</string>
+    <string name="crop_text">Drag the corners to keep only the part you want.</string>
+    <string name="whole_photo">Use the whole photo</string>
     <string name="remove_photo">Remove</string>
     <string name="use_as_cover">Use as cover</string>
     <string name="photo_not_shown">This photo cannot be shown</string>

@@ -1,5 +1,6 @@
 package com.palnote.diary.lock
 
+import android.app.KeyguardManager
 import android.content.Context
 import android.os.SystemClock
 import androidx.activity.compose.LocalActivity
@@ -19,6 +20,8 @@ import com.palnote.diary.R
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
 
+private const val SHORT_VISIT_MS = 2 * 60_000L
+
 enum class LockAfter(@StringRes val label: Int, val millis: Long) {
     Immediately(R.string.lock_immediately, 0),
     OneMinute(R.string.lock_after_1, 60_000),
@@ -30,13 +33,19 @@ private const val LOCK_AFTER = "lockAfter"
 
 /**
  * Whether the diary is locked. There is one for the whole app, so the diary is always locked again after the app
- * was closed. [now] counts from the start of the phone, because the user can change the clock.
+ * was closed. It is on until the user turns it off, if the phone has a screen lock: that is [isOnAtFirst]. [now] counts
+ * from the start of the phone, because the user can change the clock.
  */
-class DiaryLock(context: Context, name: String = "lock", private val now: () -> Long = SystemClock::elapsedRealtime) {
+class DiaryLock(
+    context: Context,
+    name: String = "lock",
+    private val isOnAtFirst: Boolean = context.getSystemService(KeyguardManager::class.java).isDeviceSecure,
+    private val now: () -> Long = SystemClock::elapsedRealtime,
+) {
 
     private val preferences = context.getSharedPreferences(name, Context.MODE_PRIVATE)
 
-    var isOn by mutableStateOf(preferences.getBoolean(IS_ON, false))
+    var isOn by mutableStateOf(preferences.getBoolean(IS_ON, isOnAtFirst))
         private set
     var lockAfter by mutableStateOf(LockAfter.entries[preferences.getInt(LOCK_AFTER, 0)])
         private set
@@ -46,10 +55,16 @@ class DiaryLock(context: Context, name: String = "lock", private val now: () -> 
     /** The phone's own question covers the app, which is not the same as leaving it. */
     private var isAsking = false
     private var leftAt: Long? = null
+    private var isVisitExpected = false
 
     fun choose(after: LockAfter) {
         lockAfter = after
         preferences.edit { putInt(LOCK_AFTER, after.ordinal) }
+    }
+
+    /** The camera or gallery is opened from the diary, so a short visit there does not lock it. */
+    fun expectVisit() {
+        isVisitExpected = true
     }
 
     fun left() {
@@ -61,10 +76,16 @@ class DiaryLock(context: Context, name: String = "lock", private val now: () -> 
     fun returned() {
         lockIfTimeIsUp()
         leftAt = null
+        isVisitExpected = false
     }
 
     suspend fun unlock(check: OwnerCheck) {
         if (ask(check, R.string.unlock_title)) isLocked = false
+    }
+
+    /** For a diary that was just begun. Its owner is still there. */
+    fun openNew() {
+        isLocked = false
     }
 
     /** Turning the lock on is also checked, so that nobody locks a diary that this phone cannot open. */
@@ -77,9 +98,9 @@ class DiaryLock(context: Context, name: String = "lock", private val now: () -> 
     /** Asks only when the diary is locked with the phone's screen lock. */
     suspend fun confirm(check: OwnerCheck, title: Int) = !isOn || ask(check, title)
 
-    /** After the diary was deleted there is nothing left to lock. */
+    /** After the diary was deleted there is nothing left to lock. The next one starts like a new app. */
     fun forget() {
-        isOn = false
+        isOn = isOnAtFirst
         isLocked = false
         lockAfter = LockAfter.Immediately
         preferences.edit(commit = true) { clear() }
@@ -87,7 +108,8 @@ class DiaryLock(context: Context, name: String = "lock", private val now: () -> 
 
     private fun lockIfTimeIsUp() {
         val left = leftAt ?: return
-        if (isOn && now() - left >= lockAfter.millis) isLocked = true
+        val allowed = if (isVisitExpected) maxOf(lockAfter.millis, SHORT_VISIT_MS) else lockAfter.millis
+        if (isOn && now() - left >= allowed) isLocked = true
     }
 
     private suspend fun ask(check: OwnerCheck, title: Int): Boolean {

@@ -37,8 +37,8 @@ import androidx.compose.ui.unit.sp
 import com.palnote.diary.R
 
 enum class IndexTab(@StringRes val label: Int, @DrawableRes val icon: Int, val color: (DiaryColors) -> Color) {
-    Diary(R.string.diary, R.drawable.ic_diary, DiaryColors::diaryTab),
     Contents(R.string.contents, R.drawable.ic_contents, DiaryColors::contentsTab),
+    Diary(R.string.diary, R.drawable.ic_diary, DiaryColors::diaryTab),
     Search(R.string.search, R.drawable.ic_search, DiaryColors::searchTab),
     Settings(R.string.settings, R.drawable.ic_settings, DiaryColors::settingsTab),
 }

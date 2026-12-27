@@ -18,6 +18,7 @@ import com.palnote.diary.ui.DiaryTheme
 import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -67,11 +68,29 @@ class DiaryLockTest {
     }
 
     @Test
+    fun aShortVisitToTheCameraDoesNotLock() {
+        val lock = lockThatIsOn()
+        lock.open()
+
+        lock.expectVisit()
+        lock.leaveFor(60_000)
+        assertFalse(lock.isLocked)
+
+        lock.expectVisit()
+        lock.leaveFor(120_000)
+        assertTrue("A long one does", lock.isLocked)
+
+        lock.open()
+        lock.leaveFor(1)
+        assertTrue("The next time it is not a visit", lock.isLocked)
+    }
+
+    @Test
     fun itIsLockedAgainAfterTheAppWasClosed() {
         val lock = lockThatIsOn()
         lock.choose(LockAfter.FiveMinutes)
 
-        val opened = DiaryLock(context, diary.lockName) { time }
+        val opened = DiaryLock(context, diary.lockName, isOnAtFirst = false) { time }
 
         assertTrue(opened.isLocked)
         assertTrue(opened.lockAfter == LockAfter.FiveMinutes)
@@ -91,7 +110,7 @@ class DiaryLockTest {
 
     @Test
     fun aDiaryWithoutLockIsNeverLocked() {
-        val lock = DiaryLock(context, diary.lockName) { time }
+        val lock = DiaryLock(context, diary.lockName, isOnAtFirst = false) { time }
 
         lock.leaveFor(1_000_000)
 
@@ -107,21 +126,28 @@ class DiaryLockTest {
         val lock = lockThatIsOn()
         lock.leaveFor(1)
         check.answer = false
+        val asked = check.asked
         compose.setContent { DiaryTheme { Diary(diary.pages, lock, check, diary.backup) } }
 
         waitForText("राजेश")
-        waitForText("The diary is locked")
+        waitForText("Open diary")
         for (hidden in listOf("Secret", "1980", "Diary", "Settings")) assertFalse(hidden, isShown(hidden))
 
+        assertEquals("It asks only after the tap", 0, check.asked - asked)
+        tapOpen()
+        assertFalse(isShown("Secret"))
+        assertEquals(1, check.asked - asked)
+
         check.answer = true
-        compose.onNodeWithText("Unlock").performScrollTo().performClick()
+        tapOpen()
         waitForText("Secret")
     }
 
     @Test
     fun itIsTurnedOnAndOffInSettings() {
-        val lock = DiaryLock(context, diary.lockName) { time }
+        val lock = DiaryLock(context, diary.lockName, isOnAtFirst = false) { time }
         compose.setContent { DiaryTheme { Diary(diary.pages, lock, check, diary.backup) } }
+        tapOpen()
         waitForText("Settings")
         compose.onNodeWithText("Settings").performClick()
         waitForText("Diary lock")
@@ -142,8 +168,9 @@ class DiaryLockTest {
     @Test
     fun aPhoneWithoutScreenLockIsExplained() {
         check.possible = false
-        val lock = DiaryLock(context, diary.lockName) { time }
+        val lock = DiaryLock(context, diary.lockName, isOnAtFirst = false) { time }
         compose.setContent { DiaryTheme { Diary(diary.pages, lock, check, diary.backup) } }
+        tapOpen()
         waitForText("Settings")
         compose.onNodeWithText("Settings").performClick()
         waitForText("Diary lock")
@@ -155,7 +182,42 @@ class DiaryLockTest {
         assertFalse(lock.isOn)
     }
 
-    private fun lockThatIsOn() = DiaryLock(context, diary.lockName) { time }.also { runBlocking { it.turn(on = true, check) } }
+    @Test
+    fun aNewDiaryIsLockedFromTheStartAndCanBeOpenedForGood() {
+        val lock = DiaryLock(context, diary.lockName, isOnAtFirst = true) { time }
+        assertTrue(lock.isOn)
+        assertTrue(lock.isLocked)
+        lock.openNew()
+        assertFalse(lock.isLocked)
+        lock.leaveFor(1)
+        assertTrue(lock.isLocked)
+
+        lock.open()
+        runBlocking { lock.turn(on = false, check) }
+
+        assertFalse(DiaryLock(context, diary.lockName, isOnAtFirst = true) { time }.isLocked)
+    }
+
+    @Test
+    fun theCoverIsShownEvenWithoutTheLock() {
+        runBlocking { diary.pages.publish(diary.pages.startDraft(Memory(LocalDate.now(), "Trip"))) }
+        compose.setContent { DiaryTheme { Diary(diary.pages, diary.lock, check, diary.backup) } }
+        waitForText("Open diary")
+        assertFalse(isShown("Trip"))
+
+        tapOpen()
+
+        waitForText("Trip")
+        assertEquals(0, check.asked)
+    }
+
+    private fun tapOpen() {
+        waitForText("Open diary")
+        compose.onNodeWithText("Open diary").performScrollTo().performClick()
+        compose.waitForIdle()
+    }
+
+    private fun lockThatIsOn() = DiaryLock(context, diary.lockName, isOnAtFirst = false) { time }.also { runBlocking { it.turn(on = true, check) } }
 
     private fun DiaryLock.open() = runBlocking { unlock(check) }
 

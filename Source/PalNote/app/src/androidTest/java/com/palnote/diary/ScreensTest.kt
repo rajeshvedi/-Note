@@ -8,21 +8,26 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -32,8 +37,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.rules.ActivityScenarioRule
@@ -48,11 +55,14 @@ import com.palnote.diary.ai.SharedScreen
 import com.palnote.diary.backup.ChosenFile
 import com.palnote.diary.backup.ExportScreen
 import com.palnote.diary.data.CaptureMethod
+import com.palnote.diary.data.Crop
 import com.palnote.diary.data.Gender
 import com.palnote.diary.data.Memory
 import com.palnote.diary.data.Owner
-import com.palnote.diary.lock.LockedScreen
+import com.palnote.diary.lock.ClosedDiary
+import com.palnote.diary.lock.DiaryLock
 import com.palnote.diary.media.PhotoReader
+import com.palnote.diary.owner.WelcomeScreen
 import com.palnote.diary.owner.isWelcomed
 import com.palnote.diary.owner.setWelcomed
 import com.palnote.diary.settings.ENGLISH
@@ -97,7 +107,10 @@ class ScreensTest {
     fun openDiary() = diary.start()
 
     @After
-    fun deleteDiary() = diary.delete()
+    fun deleteDiary() {
+        diary.delete()
+        appContext.deleteSharedPreferences("${diary.lockName}-locked")
+    }
 
     @Test
     fun everyScreenOfAnEmptyDiary() = inEveryVersion {
@@ -127,7 +140,7 @@ class ScreensTest {
         val owner = pages.keep(pages.photos.add(testPhoto(4, 600, 600).inputStream()))
         pages.saveOwner(Owner("माँ की राधिका", LocalDate.of(1980, 5, 4), Gender.Female, owner.id))
         val old = pages.publish(pages.startDraft(Memory(LocalDate.of(2025, 1, 5), "Old page")))
-        val river = pages.publish(pages.startDraft(Memory(LocalDate.of(2026, 9, 28), "माँ के साथ नदी पर", note, "परिवार", listOf("नदी", "Summer trip"), listOf(wide, tall))))
+        val river = pages.publish(pages.startDraft(Memory(LocalDate.of(2026, 9, 28), "माँ के साथ नदी पर", note, "परिवार", listOf("नदी", "Summer trip"), listOf(wide, tall), mapOf(tall.id to Crop(0.1f, 0.1f, 0.9f, 0.6f)))))
         val asked = pages.ask(river, wide.id, "यह कौन सी नदी है?", "ChatGPT")
         pages.saveAnswer(river, asked, "यह नर्मदा नदी है।", CaptureMethod.Paste)
         pages.ask(river, tall.id, "How old is this bridge?", "Gemini")
@@ -136,20 +149,30 @@ class ScreensTest {
     }
 
     private fun checkDiaryWithMemories() {
-        waitFor(R.string.page_number, 2, 2)
+        waitForPage(2)
         waitForPhotos(2)
+        val (first, second) = compose.onAllNodes(hasContentDescription(text(R.string.photo)) and isPicture, useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot }
+        assertTrue("two photos side by side", first.center.x < second.left && first.center.y in second.top..second.bottom)
         check("Page")
-        tapDescription(R.string.previous_page)
-        waitFor(R.string.page_number, 1, 2)
-        tapDescription(R.string.next_page)
-        waitForPhotos(2)
+        checkSlider()
+        checkTear()
 
         checkAskAi()
 
+        tapDescription(R.string.more)
+        waitFor(R.string.edit)
+        saveScreenshot("${version.name}-More", compose.onNode(isPopup()))
+        compose.onNode(hasText(text(R.string.ask_ai)) and hasAnyAncestor(isPopup())).assertDoesNotExist()
         compose.onNode(hasText(text(R.string.edit)) and hasClickAction()).performClick()
         waitFor(R.string.use_as_cover)
         waitForPhotos(2)
         check("Editor")
+        compose.onAllNodesWithText(text(R.string.crop)).onLast().performScrollTo().performClick()
+        waitFor(R.string.crop_title)
+        waitForPhotos(1)
+        check("Crop", hasTabs = false)
+        compose.onNodeWithText(text(R.string.done)).performClick()
+        waitFor(R.string.use_as_cover)
         compose.onNodeWithContentDescription(text(R.string.note_hint)).performScrollTo()
         check("Editor-end")
         compose.onNode(hasText(text(R.string.tags)) and hasClickAction()).performClick()
@@ -227,7 +250,16 @@ class ScreensTest {
             waitFor(R.string.set_up_backup)
             check("Welcome-backup", hasTabs = false)
 
-            show { LockedScreen("राजेश Chaturvedi", diary.lock, TestCheck(answer = false)) }
+            show { WelcomeScreen(diary.pages, DiaryLock(appContext, "${diary.lockName}-locked", isOnAtFirst = true), TestCheck(), onDone = {}) }
+            compose.onNodeWithText(text(R.string.open_diary)).performScrollTo().performClick()
+            repeat(2) {
+                waitFor(R.string.next)
+                compose.onNodeWithText(text(R.string.next)).performClick()
+            }
+            waitFor(R.string.lock_is_on)
+            check("Welcome-lock-on", hasTabs = false)
+
+            show { ClosedDiary("राजेश Chaturvedi", DiaryLock(appContext, "${diary.lockName}-locked", isOnAtFirst = true), TestCheck(answer = false), onOpen = {}) }
             check("Locked", hasTabs = false)
         }
         setWelcomed(appContext, wasWelcomed)
@@ -238,7 +270,11 @@ class ScreensTest {
         compose.onAllNodesWithText(text(R.string.remove_photo)).onLast().performScrollTo()
         check("Answers")
         compose.onNode(hasText(text(R.string.ai_answer)) and hasClickAction()).performScrollTo().performClick()
-        compose.onNodeWithText(text(R.string.ask_ai)).performScrollTo().performClick()
+        val button = compose.onNodeWithText(text(R.string.ask_ai)).performScrollTo().fetchSemanticsNode().boundsInRoot
+        val date = compose.onNode(hasContentDescription("2026", substring = true)).fetchSemanticsNode().boundsInRoot
+        assertTrue("the date beside Ask AI", date.right <= button.left && date.center.y in button.top..button.bottom)
+        check("Page-end")
+        compose.onNodeWithText(text(R.string.ask_ai)).performClick()
         waitFor(R.string.choose_photo)
         compose.onNodeWithContentDescription(text(R.string.your_question)).performTextInput("यह कौन सी नदी है? Which river is this?")
         check("Ask", hasTabs = false)
@@ -266,6 +302,11 @@ class ScreensTest {
             show { Page { SharedScreen(SharedItem("Shared words", emptyList()), false, diary.pages, PhotoReader(diary.pages.photos), actions) } }
             waitFor(R.string.answer_to, question)
             check("Shared", hasTabs = false)
+            compose.onNodeWithText(text(R.string.on_existing_page)).performScrollTo().performClick()
+            compose.waitUntil("the pages", 5_000) { compose.onAllNodesWithText("River").fetchSemanticsNodes().isNotEmpty() }
+            check("Choose-page", hasTabs = false)
+            tapDescription(R.string.go_to_date)
+            saveScreenshot("${version.name}-Go-to-date", compose.onNode(isDialog()))
             show { Page { LockedSharedScreen(SharedItem("Shared words", emptyList()), diary.pages, {}, {}) } }
             check("Shared-locked", hasTabs = false)
         }
@@ -330,6 +371,7 @@ class ScreensTest {
             waitFor(R.string.key_is_kept)
             check("Recovery-key", hasTabs = false)
             tapDescription(R.string.back)
+            waitFor(R.string.restore_my_diary)
             compose.onNodeWithText(text(R.string.restore_my_diary)).performScrollTo().performClick()
             waitFor(R.string.choose_backup)
             check("Drive-choose", hasTabs = false)
@@ -345,12 +387,50 @@ class ScreensTest {
 
     private fun checkContents() {
         compose.onNode(hasText(text(IndexTab.Contents.label)) and isSelectable()).performClick()
-        waitFor(R.string.go_to_date)
+        compose.waitUntil("the pages", 5_000) { compose.onAllNodesWithText("Old page").fetchSemanticsNodes().isNotEmpty() }
         check("Used-Contents")
-        compose.onNodeWithText(text(R.string.go_to_date)).performClick()
-        saveScreenshot("${version.name}-Go-to-date", compose.onNode(isDialog()))
-        compose.onNode(hasText(text(R.string.done)) and hasAnyAncestor(isDialog())).performClick()
-        waitFor(R.string.page_number, 2, 2)
+        tapDescription(R.string.search_hint)
+        waitFor(R.string.search_help)
+        check("Search-typing")
+        compose.onNode(hasText(text(IndexTab.Contents.label)) and isSelectable()).performClick()
+        compose.waitUntil("the pages", 5_000) { compose.onAllNodesWithText("Old page").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("माँ", substring = true).performClick()
+        waitForPage(2)
+    }
+
+    private fun waitForPage(number: Int) = compose.waitUntil("page $number", 5_000) { compose.onAllNodes(isAtPage(number)).fetchSemanticsNodes().isNotEmpty() }
+
+    private fun isAtPage(number: Int) = hasStateDescription(text(R.string.page_number, number, 2))
+
+    @OptIn(ExperimentalTestApi::class)
+    private fun checkSlider() {
+        compose.onNode(isAtPage(2)).performTouchInput {
+            down(centerRight - Offset(12f, 0f))
+            repeat(8) { moveBy(Offset(-width / 8f, 0f), delayMillis = 40) }
+        }
+        compose.waitUntil("the title on the card", 5_000) { compose.onAllNodesWithText("Old page").fetchSemanticsNodes().isNotEmpty() }
+        // The first page at the left end, and the page that would open above the pointer.
+        compose.onAllNodesWithText("1").assertCountEquals(2)
+        compose.onAllNodesWithText("2").assertCountEquals(1)
+        check("Slider")
+        compose.onNode(isAtPage(2)).performTouchInput { up() }
+        waitForPage(1)
+        compose.onNode(isAtPage(1)).performCustomAccessibilityActionWithLabel(text(R.string.next_page))
+        waitForPage(2)
+        waitForPhotos(2)
+    }
+
+    private fun checkTear() {
+        tapDescription(R.string.more)
+        waitFor(R.string.delete)
+        compose.onNode(hasText(text(R.string.delete)) and hasAnyAncestor(isPopup())).performClick()
+        waitFor(R.string.page_torn_out)
+        // One page is left, and it needs no slider.
+        compose.waitUntil("the page is gone", 5_000) { compose.onAllNodes(isAtPage(2)).fetchSemanticsNodes().isEmpty() }
+        check("Torn")
+        compose.onNodeWithText(text(R.string.undo)).performClick()
+        waitForPage(2)
+        waitForPhotos(2)
     }
 
     private fun checkSearch() {
@@ -396,7 +476,7 @@ class ScreensTest {
         if (tab == IndexTab.Diary) waitFor(R.string.add_first_memory)
         check("$name-$tab")
         if (tab == IndexTab.Settings) {
-            compose.onNodeWithText(text(R.string.version, BuildConfig.VERSION_NAME)).performScrollTo()
+            compose.onNodeWithText(text(R.string.feedback)).performScrollTo()
             saveScreenshot("${version.name}-$name-$tab-end")
         }
     }

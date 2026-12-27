@@ -38,7 +38,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.palnote.diary.R
+import com.palnote.diary.data.Crop
 import com.palnote.diary.data.MediaFile
+import com.palnote.diary.data.Memory
 import com.palnote.diary.data.PageStore
 import com.palnote.diary.media.PREVIEW_SIZE
 import com.palnote.diary.media.PhotoReader
@@ -55,8 +57,6 @@ import com.palnote.diary.ui.RaisedButton
 import com.palnote.diary.ui.pressedIn
 import com.palnote.diary.ui.raised
 import java.io.File
-import java.io.IOException
-import java.security.GeneralSecurityException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -74,7 +74,9 @@ fun AskScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val question = rememberTextFieldState()
-    val photos by produceState(emptyList<MediaFile>(), pageId) { value = pages.read(pageId)?.photos.orEmpty() }
+    val memory by produceState<Memory?>(null, pageId) { value = pages.read(pageId) }
+    val photos = memory?.photos.orEmpty()
+    val crops = memory?.crops.orEmpty()
     var chosen by rememberSaveable { mutableIntStateOf(0) }
     var copyName by rememberSaveable { mutableStateOf<String?>(null) }
     var isPreparing by remember { mutableStateOf(false) }
@@ -85,7 +87,7 @@ fun AskScreen(
 
     fun prepare(photo: MediaFile) = scope.launch {
         isPreparing = true
-        copyName = withContext(Dispatchers.IO) { makeCopyOrNull { makeCleanCopy(context, photo, reader) } }?.name
+        copyName = withContext(Dispatchers.IO) { makeCopyOrNull { makeCleanCopy(context, photo, crops[photo.id], reader) } }?.name
         cannotSend = copyName == null
         isPreparing = false
     }
@@ -122,7 +124,7 @@ fun AskScreen(
             },
         ) {
             PageTitle(stringResource(R.string.ask_ai))
-            if (photos.size > 1) ChoosePhoto(photos, chosen, reader) { chosen = it }
+            if (photos.size > 1) ChoosePhoto(photos, crops, chosen, reader) { chosen = it }
             Column(Modifier.padding(4.dp).fillMaxWidth().pressedIn().padding(14.dp)) {
                 PaperField(
                     question,
@@ -168,17 +170,14 @@ fun AskScreen(
     }
 }
 
-private fun makeCopyOrNull(make: () -> File): File? =
-    try {
-        make()
-    } catch (_: IOException) {
-        null
-    } catch (_: GeneralSecurityException) {
-        null
-    }
-
 @Composable
-private fun ChoosePhoto(photos: List<MediaFile>, chosen: Int, reader: PhotoReader, onChoose: (Int) -> Unit) {
+private fun ChoosePhoto(
+    photos: List<MediaFile>,
+    crops: Map<String, Crop>,
+    chosen: Int,
+    reader: PhotoReader,
+    onChoose: (Int) -> Unit,
+) {
     val colors = LocalDiaryColors.current
     val description = stringResource(R.string.photo)
     Text(stringResource(R.string.choose_photo), style = MaterialTheme.typography.titleMedium)
@@ -193,7 +192,7 @@ private fun ChoosePhoto(photos: List<MediaFile>, chosen: Int, reader: PhotoReade
                     .semantics { contentDescription = "$description ${index + 1}" }
                     .padding(8.dp),
             ) {
-                SmallPhoto(photo.path, reader, Modifier.fillMaxWidth().aspectRatio(1.3f))
+                SmallPhoto(photo.path, reader, Modifier.fillMaxWidth().aspectRatio(1.3f), crops[photo.id])
                 Text(if (isChosen) "✓ ${index + 1}" else "${index + 1}", color = if (isChosen) colors.primary else colors.ink, style = MaterialTheme.typography.labelLarge)
             }
         }
