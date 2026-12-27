@@ -14,6 +14,7 @@ import com.palnote.diary.data.PagePhoto
 import com.palnote.diary.data.PageTag
 import com.palnote.diary.data.SyncFields
 import com.palnote.diary.data.Tag
+import com.palnote.diary.data.orderKey
 import java.io.IOException
 import java.security.MessageDigest
 import java.time.DateTimeException
@@ -117,7 +118,7 @@ fun readData(bytes: ByteArray): DiaryData = parsed {
     val json = JSONObject(String(bytes))
     val records = DiaryRecords(
         pages = json.getJSONArray("pages").objects {
-            Page(getString("id"), getString("title"), LocalDate.parse(getString("day")).toString(), getString("orderKey"), text("categoryId"),
+            Page(getString("id"), getString("title"), LocalDate.parse(getString("day")).toString(), pageOrderKey(), text("categoryId"),
                 text("coverPagePhotoId"), getBoolean("isDraft"), text("draftOfPageId"), number("trashedAt"), sync())
         },
         notes = json.getJSONArray("notes").objects {
@@ -168,6 +169,9 @@ private fun json(sync: SyncFields, vararg fields: Pair<String, Any?>) = JSONObje
     put("revision", sync.revision)
     put("deviceId", sync.lastModifiedDeviceId)
 }
+
+/** Backups of versions before 1.3 have only a time, without a space. */
+private fun JSONObject.pageOrderKey() = getString("orderKey").let { if (' ' in it) it else orderKey(getString("day"), it, getString("id")) }
 
 private fun JSONObject.sync() = SyncFields(getLong("createdAt"), getLong("updatedAt"), getLong("revision"), getString("deviceId"))
 

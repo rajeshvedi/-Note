@@ -31,6 +31,7 @@ import org.junit.runner.RunWith
 
 /** What the first version of the database had, see app/schemas. */
 private const val FIRST_VERSION = "5e28010d1d85b157e22a3a62e8696c01"
+private const val SECOND_VERSION = "fd6a9346c9d8316a00beab1291eb058a"
 
 @RunWith(AndroidJUnit4::class)
 class CropTest {
@@ -122,20 +123,44 @@ class CropTest {
     fun anOlderDiaryIsOpened() = runBlocking {
         val photo = photo()
         val id = pages.addPage(Memory(DAY, "Trip", "To the river", photos = listOf(photo)))
-        diary.database.useWriterConnection { connection ->
-            val back = listOf("left", "top", "right", "bottom").map { "ALTER TABLE page_photos DROP COLUMN crop_$it" } +
-                "UPDATE room_master_table SET identity_hash = '$FIRST_VERSION'" + "PRAGMA user_version = 1"
-            for (sql in back) connection.usePrepared(sql) { it.step() }
-        }
+        val earlier = pages.addPage(Memory(DAY.minusDays(1), "Before the trip"))
+        goBackTo(1, FIRST_VERSION, listOf("left", "top", "right", "bottom").map { "ALTER TABLE page_photos DROP COLUMN crop_$it" })
 
         diary.openAgain()
 
+        assertEquals(listOf(earlier, id), pages.pages().first().map { it.id })
+        pages.move(id, after = null, before = earlier)
+        assertEquals(listOf(id, earlier), pages.pages().first().map { it.id })
         val memory = pages.read(id)
         assertEquals("Trip" to "To the river", memory?.run { title to note })
         assertEquals(listOf(photo), memory?.photos)
         assertEquals(emptyMap<String, Crop>(), memory?.crops)
         pages.change(id, memory!!.copy(crops = mapOf(photo.id to middle)))
         assertEquals(middle, pages.read(id)?.crops?.get(photo.id))
+    }
+
+    /** Before version 1.3 pages were in the order of their days, and could not be moved. */
+    @Test
+    fun aDiaryFromBeforePagesCouldBeMovedIsOpened() = runBlocking {
+        val photo = photo()
+        val id = pages.addPage(Memory(DAY, "Trip", photos = listOf(photo), crops = mapOf(photo.id to middle)))
+        val earlier = pages.addPage(Memory(DAY.minusDays(1), "Before the trip"))
+        goBackTo(2, SECOND_VERSION)
+
+        diary.openAgain()
+
+        assertEquals(listOf(earlier, id), pages.pages().first().map { it.id })
+        assertEquals(middle, pages.read(id)?.crops?.get(photo.id))
+        val between = pages.addPage(Memory(DAY.minusDays(1), "In the evening"))
+        assertEquals(id, pages.pages().first().last().id)
+        pages.move(id, after = null, before = earlier)
+        assertEquals(listOf(id, earlier, between), pages.pages().first().map { it.id })
+    }
+
+    private suspend fun goBackTo(version: Int, hash: String, more: List<String> = emptyList()) = diary.database.useWriterConnection { connection ->
+        val back = more + "DROP INDEX index_pages_orderKey" + "UPDATE pages SET orderKey = '000001798300000'" +
+            "UPDATE room_master_table SET identity_hash = '$hash'" + "PRAGMA user_version = $version"
+        for (sql in back) connection.usePrepared(sql) { it.step() }
     }
 
     private suspend fun photo() = pages.keep(pages.photos.add(testPhoto(1).inputStream()))

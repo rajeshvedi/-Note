@@ -59,6 +59,7 @@ import com.palnote.diary.ui.LocalDiaryColors
 import com.palnote.diary.ui.MainButton
 import com.palnote.diary.ui.PaperDialog
 import com.palnote.diary.ui.RaisedButton
+import com.palnote.diary.ui.ScreenSwipe
 import com.palnote.diary.ui.lineGap
 import com.palnote.diary.ui.raised
 import com.palnote.diary.ui.writingLines
@@ -80,7 +81,10 @@ class DiaryActions(
     val onDiscardDraft: () -> Unit,
 )
 
-/** The diary, open at [pageId] or at the newest page. [notice] is shown on that page until it is turned, and [reminder] on every page. */
+/**
+ * The diary, open at [pageId] or at the last page. [notice] is shown on that page until it is turned, and
+ * [reminder] on every page. After the last page a drag goes on with [swipe].
+ */
 @Composable
 fun DiaryScreen(
     pageId: String?,
@@ -88,6 +92,7 @@ fun DiaryScreen(
     pages: PageStore,
     reader: PhotoReader,
     actions: DiaryActions,
+    swipe: ScreenSwipe,
     modifier: Modifier = Modifier,
     notice: String? = null,
     reminder: (@Composable () -> Unit)? = null,
@@ -119,6 +124,7 @@ fun DiaryScreen(
                     tornOut = id
                     scope.launch { pages.tearOut(id) }
                 },
+                beyond = swipe,
             ) { at, turner ->
                 OpenPage(
                     all[at],

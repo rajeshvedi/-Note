@@ -201,6 +201,8 @@
     <string name="page_torn_out">पन्ना फाड़ दिया गया</string>
     <string name="page_torn_out_kept">30 दिन तक सेटिंग्स में रहेगा</string>
     <string name="undo">वापस लाएँ</string>
+    <string name="move_up">ऊपर ले जाएँ</string>
+    <string name="move_down">नीचे ले जाएँ</string>
     <string name="page_number">पन्ना %1$d / %2$d</string>
 
     <string name="draft_title">आपकी एक याद अधूरी है</string>

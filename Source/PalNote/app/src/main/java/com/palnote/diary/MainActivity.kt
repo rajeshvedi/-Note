@@ -82,6 +82,8 @@ import com.palnote.diary.ui.DiaryTheme
 import com.palnote.diary.ui.IndexTab
 import com.palnote.diary.ui.IndexTabs
 import com.palnote.diary.ui.LocalDiaryColors
+import com.palnote.diary.ui.Screens
+import com.palnote.diary.ui.rememberScreenSwipe
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
@@ -324,6 +326,13 @@ fun Book(
     }
     BackHandler(enabled = settingsPage != null) { settingsPage = null }
 
+    val openTab = { to: IndexTab ->
+        tab = to
+        openedFrom = null
+        settingsPage = null
+    }
+    val swipe = rememberScreenSwipe(tab, openTab)
+
     Box(Modifier.fillMaxSize().background(LocalDiaryColors.current.cover).safeDrawingPadding()) {
         Column(Modifier.padding(top = 8.dp, end = 10.dp)) {
             val page = Modifier.weight(1f)
@@ -383,34 +392,32 @@ fun Book(
                         SettingsPage.TornOut -> TornOutPagesScreen(pages, closeSettingsPage, page)
                         SettingsPage.Privacy -> PrivacyScreen(::deleteEverything, closeSettingsPage, page)
                     }
-                } else kept.SaveableStateProvider(tab) {
-                    when (tab) {
-                        IndexTab.Diary -> DiaryScreen(
-                            pageId,
-                            draftId != null,
-                            pages,
-                            reader,
-                            actions,
-                            page,
-                            notice,
-                            reminder = if (needsBackup) {
-                                { BackupReminder(backup) { settingsPage = SettingsPage.Backup } }
-                            } else {
-                                null
-                            },
-                        )
-                        IndexTab.Contents -> ContentsScreen(pages, reader, { id, message -> openPage(id, tab, message) }, page)
-                        IndexTab.Search -> SearchScreen(pages, { openPage(it, tab) }, page)
-                        IndexTab.Settings -> SettingsScreen(pages, reader, lock, backup, { settingsPage = it }, page)
+                } else Screens(tab, swipe, page) { shown ->
+                    kept.SaveableStateProvider(shown) {
+                        when (shown) {
+                            IndexTab.Diary -> DiaryScreen(
+                                pageId,
+                                draftId != null,
+                                pages,
+                                reader,
+                                actions,
+                                swipe,
+                                notice = notice,
+                                reminder = if (needsBackup) {
+                                    { BackupReminder(backup) { settingsPage = SettingsPage.Backup } }
+                                } else {
+                                    null
+                                },
+                            )
+                            IndexTab.Contents -> ContentsScreen(pages, reader, { id, message -> openPage(id, shown, message) })
+                            IndexTab.Search -> SearchScreen(pages, { openPage(it, shown) })
+                            IndexTab.Settings -> SettingsScreen(pages, reader, lock, backup, { settingsPage = it })
+                        }
                     }
                 }
                 if (opened != SettingsPage.Backup) IndexTabs(
                     tab,
-                    onOpen = {
-                        tab = it
-                        openedFrom = null
-                        settingsPage = null
-                    },
+                    openTab,
                     onWrite = write,
                 )
             }

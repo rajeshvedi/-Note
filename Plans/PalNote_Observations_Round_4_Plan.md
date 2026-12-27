@@ -1,6 +1,6 @@
 # पलNote: plan for the owner's observations, round 4 (Contents and swiping)
 
-Version 1.1, 27 December 2026. Status: waiting for the owner's approval. No code is changed yet.
+Version 1.1, 27 December 2026. Status: approved by the owner on 27 December 2026, with page 1 at the top.
 
 ## Goal
 

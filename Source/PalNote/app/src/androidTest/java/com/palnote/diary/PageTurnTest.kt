@@ -28,6 +28,8 @@ import com.palnote.diary.media.PhotoReader
 import com.palnote.diary.media.PhotoStore
 import com.palnote.diary.ui.BookPage
 import com.palnote.diary.ui.DiaryTheme
+import com.palnote.diary.ui.IndexTab
+import com.palnote.diary.ui.rememberScreenSwipe
 import java.io.File
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
@@ -49,6 +51,7 @@ class PageTurnTest {
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private var open by mutableIntStateOf(1)
+    private var left: IndexTab? = null
     private var torn by mutableStateOf<Int?>(null)
 
     @Test
@@ -83,15 +86,17 @@ class PageTurnTest {
     }
 
     @Test
-    fun theFirstAndLastPageDoNotTurnFurther() {
+    fun afterTheLastAndBeforeTheFirstPageComeTheOtherScreens() {
         open = 0
         showPages()
         drag(from = 0.1f, to = 0.9f)
         assertOpen(0)
+        assertEquals(IndexTab.Contents, left)
 
         open = PAGES - 1
         drag(from = 0.95f, to = 0.1f)
         assertOpen(PAGES - 1)
+        assertEquals(IndexTab.Search, left)
     }
 
     @Test
@@ -230,7 +235,7 @@ class PageTurnTest {
         val reader = PhotoReader(PhotoStore(File(context.cacheDir, "turn"), File(context.cacheDir, "turn")) { ByteArray(32) })
         compose.setContent {
             DiaryTheme {
-                PageTurn(open, PAGES, { it }, { open = it }, onTorn = { torn = it }, bends = bends) { at, turner ->
+                PageTurn(open, PAGES, { it }, { open = it }, onTorn = { torn = it }, rememberScreenSwipe(IndexTab.Diary) { left = it }, bends = bends) { at, turner ->
                     BookPage(
                         header = { Text("Top of page $at") },
                         footer = {

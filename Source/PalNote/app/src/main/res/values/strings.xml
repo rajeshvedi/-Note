@@ -206,6 +206,8 @@
     <string name="page_torn_out">Page torn out</string>
     <string name="page_torn_out_kept">Kept for 30 days in Settings</string>
     <string name="undo">Undo</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
     <string name="page_number">Page %1$d of %2$d</string>
 
     <string name="draft_title">You have an unfinished memory</string>

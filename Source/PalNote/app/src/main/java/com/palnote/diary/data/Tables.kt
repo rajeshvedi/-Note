@@ -21,12 +21,12 @@ data class SyncFields(
 
 /**
  * [trashedAt] means the page is in Torn-out pages and can be restored. A page that is being changed stays as it
- * was: the changes are in a draft, whose [draftOfPageId] is the page.
+ * was: the changes are in a draft, whose [draftOfPageId] is the page. [orderKey] is the place in the book, see PageOrder.kt.
  */
 @Entity(
     tableName = "pages",
     foreignKeys = [ForeignKey(entity = Category::class, parentColumns = ["id"], childColumns = ["categoryId"])],
-    indices = [Index("day", "orderKey"), Index("categoryId")],
+    indices = [Index("day", "orderKey"), Index("orderKey"), Index("categoryId")],
 )
 data class Page(
     @PrimaryKey val id: String,

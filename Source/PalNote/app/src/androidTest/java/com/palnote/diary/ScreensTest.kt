@@ -382,9 +382,9 @@ class ScreensTest {
 
     private fun checkContents() {
         compose.onNode(hasText(text(IndexTab.Contents.label)) and isSelectable()).performClick()
-        waitFor(R.string.go_to_date)
+        compose.waitUntil("the pages", 5_000) { compose.onAllNodesWithText("Old page").fetchSemanticsNodes().isNotEmpty() }
         check("Used-Contents")
-        compose.onNodeWithText(text(R.string.go_to_date)).performClick()
+        tapDescription(R.string.go_to_date)
         saveScreenshot("${version.name}-Go-to-date", compose.onNode(isDialog()))
         compose.onNode(hasText(text(R.string.done)) and hasAnyAncestor(isDialog())).performClick()
         waitForPage(2)

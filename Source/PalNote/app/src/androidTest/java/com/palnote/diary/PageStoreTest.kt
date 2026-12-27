@@ -30,6 +30,7 @@ import java.io.File
 import java.time.LocalDate
 import java.util.UUID
 import java.util.concurrent.TimeUnit
+import kotlin.random.Random
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -54,6 +55,45 @@ class PageStoreTest {
 
     @After
     fun delete() = diary.delete()
+
+    @Test
+    fun aMovedPageStaysWhereItWasPut() = runBlocking {
+        val (a, b, c) = (1..3).map { pages.addPage(Memory(day.withDayOfMonth(it), "Page $it")) }
+
+        pages.move(c, after = null, before = a)
+        assertEquals(listOf(c, a, b), order())
+        pages.move(a, after = b, before = null)
+        assertEquals(listOf(c, b, a), order())
+        // Its words change, but not its day.
+        pages.change(c, pages.read(c)!!.copy(title = "New title"))
+        pages.publish(pages.startDraft(pages.read(a)!!.copy(note = "New note"), a))
+        diary.openAgain()
+        assertEquals(listOf(c, b, a), order())
+
+        val new = pages.addPage(Memory(day.withDayOfMonth(20)))
+        assertEquals(listOf(c, b, a, new), order())
+        pages.change(c, pages.read(c)!!.copy(day = day.withDayOfMonth(10)))
+        assertEquals("It goes where its new day fits", listOf(b, a, c, new), order())
+        assertEquals(day.withDayOfMonth(1), pages.read(a)?.day)
+    }
+
+    @Test
+    fun thereIsAlwaysAPlaceBetweenTwoPages() = runBlocking {
+        val all = (1..4).map { pages.addPage(Memory(day, "Page $it")) }
+        var expected = order()
+        assertEquals(all.toSet(), expected.toSet())
+        val random = Random(7)
+        repeat(300) {
+            val id = expected.random(random)
+            val others = expected - id
+            val at = random.nextInt(others.size + 1)
+            pages.move(id, others.getOrNull(at - 1), others.getOrNull(at))
+            expected = others.take(at) + id + others.drop(at)
+            assertEquals(expected, order())
+        }
+    }
+
+    private suspend fun order() = pages.pages().first().map { it.id }
 
     @Test
     fun aPageWithTwoPhotosIsKeptAfterOpeningAgain() = runBlocking {

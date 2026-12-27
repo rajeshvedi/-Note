@@ -7,6 +7,7 @@ import com.palnote.diary.data.DiaryRecords
 import com.palnote.diary.data.MediaFile
 import com.palnote.diary.data.OwnerProfile
 import com.palnote.diary.data.Page
+import com.palnote.diary.data.keyBetween
 import com.palnote.diary.media.MAX_PHOTO_BYTES
 import com.palnote.diary.media.PhotoException
 import com.palnote.diary.media.PhotoProblem
@@ -215,6 +216,8 @@ class DiaryImport(private val database: DiaryDatabase, private val photos: Photo
                 listOf(
                     page.copy(
                         id = id,
+                        // Both versions of a page follow each other.
+                        orderKey = if (isCopy) keyBetween(page.orderKey, null, id) else page.orderKey,
                         categoryId = page.categoryId?.let { categoryIds.getValue(it) },
                         coverPagePhotoId = page.coverPagePhotoId?.let(::newId),
                         isDraft = page.isDraft && !becomesPage,

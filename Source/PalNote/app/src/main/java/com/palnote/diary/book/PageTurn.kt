@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.palnote.diary.ui.LocalDiaryColors
 import com.palnote.diary.ui.PageEdges
+import com.palnote.diary.ui.ScreenSwipe
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -84,7 +85,8 @@ internal class Turn(val isForward: Boolean) {
 /**
  * Shows page [index] of [count] and turns it when it is dragged sideways. The pages on both sides are prepared, so
  * that a turn can start at once. During a turn only a picture of the page moves. Two fingers tear the page out. Then
- * [onTorn] must remove it, and until that is done the page below it is shown.
+ * [onTorn] must remove it, and until that is done the page below it is shown. Before the first page and after the last
+ * one, the drag belongs to [beyond].
  */
 @Composable
 fun PageTurn(
@@ -93,6 +95,7 @@ fun PageTurn(
     keyOf: (Int) -> Any,
     onTurned: (Int) -> Unit,
     onTorn: (Int) -> Unit,
+    beyond: ScreenSwipe,
     modifier: Modifier = Modifier,
     bends: Boolean = canBendPages(LocalContext.current),
     page: @Composable (index: Int, turner: PageTurner) -> Unit,
@@ -106,7 +109,7 @@ fun PageTurn(
     val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current
     val turner = remember {
-        PageTurner(scope, { current }, { total }, { keys(it) }, { show(it) }, { remove(it) }, bends, density) {
+        PageTurner(scope, { current }, { total }, { keys(it) }, { show(it) }, { remove(it) }, beyond, bends, density) {
             haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
         }
     }
@@ -162,6 +165,7 @@ class PageTurner internal constructor(
     private val keyOf: (Int) -> Any,
     private val onTurned: (Int) -> Unit,
     private val onTorn: (Int) -> Unit,
+    private val beyond: ScreenSwipe,
     private val bends: Boolean,
     private val density: Density,
     private val onTick: () -> Unit,
@@ -176,6 +180,7 @@ class PageTurner internal constructor(
     private var dragged by mutableFloatStateOf(0f)
     private var starting: Job? = null
     private var isDragging = false
+    private var isLeaving = false
 
     /** During a turn forward, the open page is only its moving picture, and the next one lies below. */
     internal fun isSeen(at: Int, pageKey: Any): Boolean {
@@ -187,21 +192,36 @@ class PageTurner internal constructor(
 
     internal fun startDrag() {
         isDragging = turn == null && tear == null
+        isLeaving = false
         dragged = 0f
     }
 
     internal fun dragBy(delta: Float) {
-        if (!isDragging) return
+        if (!isDragging || delta == 0f) return
+        if (turn == null && !isLeaving && !hasPage(isForward = delta < 0)) {
+            isLeaving = true
+            beyond.startDrag()
+        }
+        if (isLeaving) {
+            beyond.dragBy(delta)
+            return
+        }
         dragged += delta
         val turn = turn
         if (turn == null) {
-            if (delta != 0f) start(isForward = delta < 0)
+            start(isForward = delta < 0)
         } else if (turn.picture != null) {
             scope.launch { turn.turned.snapTo(draggedTo(turn)) }
         }
     }
 
     internal fun letGo(velocity: Float) {
+        if (isLeaving) {
+            isDragging = false
+            isLeaving = false
+            beyond.letGo(velocity)
+            return
+        }
         val turn = turn
         if (!isDragging || turn == null) return
         isDragging = false
@@ -287,9 +307,11 @@ class PageTurner internal constructor(
         }
     }
 
+    private fun hasPage(isForward: Boolean) = if (isForward) index() < count() - 1 else index() > 0
+
     private fun start(isForward: Boolean): Turn? {
+        if (!hasPage(isForward)) return null
         val sheet = if (isForward) index() else index() - 1
-        if (sheet < 0 || (isForward && index() == count() - 1)) return null
         // A page that was never drawn has no picture yet.
         val layer = layers[sheet]?.takeIf { it.size.width > 0 && it.size.height > 0 } ?: return null
         val new = Turn(isForward)

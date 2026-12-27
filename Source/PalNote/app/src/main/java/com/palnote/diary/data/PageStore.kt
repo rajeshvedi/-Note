@@ -258,6 +258,11 @@ class PageStore(
 
     suspend fun tearOut(pageId: String) = changePage(pageId) { it.copy(trashedAt = now()) }
 
+    /** Puts a page between two others, or at the start or end of the book. Its day stays. */
+    suspend fun move(pageId: String, after: String?, before: String?) = changePage(pageId) {
+        it.copy(orderKey = keyBetween(after?.let { id -> dao.find(id) }?.orderKey, before?.let { id -> dao.find(id) }?.orderKey, pageId))
+    }
+
     suspend fun restore(pageId: String) = changePage(pageId) { it.copy(trashedAt = null) }
 
     suspend fun deleteForGood(pageIds: List<String>) {
@@ -283,7 +288,7 @@ class PageStore(
         dao.pagesWithoutWords().forEach { id -> dao.find(id)?.let { writeWords(id, it.title, note(id)) } }
     }
 
-    private suspend fun changePage(pageId: String, change: (Page) -> Page) = database.withWriteTransaction {
+    private suspend fun changePage(pageId: String, change: suspend (Page) -> Page) = database.withWriteTransaction {
         dao.find(pageId)?.let { page -> dao.save(change(page).let { it.copy(sync = changed(it.sync)) }) }
     }
 
@@ -317,10 +322,13 @@ class PageStore(
 
     private suspend fun write(page: Page, memory: Memory) {
         require(memory.photos.size <= MAX_PHOTOS) { "A page has at most $MAX_PHOTOS photos" }
+        val day = memory.day.toString()
         dao.save(
             page.copy(
                 title = memory.title,
-                day = memory.day.toString(),
+                day = day,
+                // A page that was moved stays there until it gets another day.
+                orderKey = if (page.day == day) page.orderKey else orderKey(day, now(), page.id),
                 categoryId = memory.category?.let { categoryId(it) },
                 sync = changed(page.sync),
             ),
@@ -390,7 +398,7 @@ class PageStore(
         id = id,
         title = "",
         day = "",
-        orderKey = "%015d".format(Locale.ROOT, now()),
+        orderKey = "",
         categoryId = null,
         coverPagePhotoId = null,
         isDraft = isDraft,

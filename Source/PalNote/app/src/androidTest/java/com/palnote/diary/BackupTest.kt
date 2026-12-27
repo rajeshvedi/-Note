@@ -11,6 +11,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.palnote.diary.backup.BackupException
 import com.palnote.diary.backup.BackupProblem
 import com.palnote.diary.backup.ChosenFile
+import com.palnote.diary.backup.DiaryData
 import com.palnote.diary.backup.DiaryExport
 import com.palnote.diary.backup.DiaryImport
 import com.palnote.diary.backup.ExportResult
@@ -18,6 +19,8 @@ import com.palnote.diary.backup.ExportScreen
 import com.palnote.diary.backup.Preferences
 import com.palnote.diary.backup.Progress
 import com.palnote.diary.backup.PutBack
+import com.palnote.diary.backup.readData
+import com.palnote.diary.backup.toBytes
 import com.palnote.diary.data.CaptureMethod
 import com.palnote.diary.data.Gender
 import com.palnote.diary.data.Memory
@@ -105,6 +108,17 @@ class BackupTest {
 
         assertEquals(before, contentOf(diary))
         assertEquals(3, diary.photoFiles())
+    }
+
+    @Test
+    fun theOrderOfThePagesIsKeptAndOldBackupsAreInTheOrderOfTheirDays() = runBlocking {
+        val (first, second) = (1..2).map { diary.pages.addPage(Memory(LocalDate.of(2026, 12, it), "Page $it")) }
+        diary.pages.move(second, after = null, before = first)
+        putBack(other, export(), PutBack.Replace)
+        assertEquals(listOf(second, first), other.pages.pages().first().map { it.id })
+
+        val old = String(DiaryData(diary.database.backup().everything(), "en", false).toBytes()).replace(Regex("\"orderKey\":\"[^\"]*\""), "\"orderKey\":\"000001798300000\"")
+        assertEquals(listOf(first, second), readData(old.toByteArray()).records.pages.sortedBy { it.orderKey }.map { it.id })
     }
 
     @Test

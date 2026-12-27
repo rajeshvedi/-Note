@@ -6,7 +6,7 @@ This file records where the project stands. Requirements are in `Requirements/Pa
 
 ## 1. Current status
 
-The implementation plan for release 1 is approved. The requirement document is version 1.9 and the UI requirements are version 1.4.
+The implementation plan for release 1 is approved. The requirement document is version 1.10 and the UI requirements are version 1.5.
 
 Phase 0, stage 1 (AI handoff) is finished and passed, with a fallback for Gemini. Stage 2 (Google Drive) passes with a pretend Drive. The owner skipped the phone test, so the real Google Drive is unproven and must be tried before phase 8. The test app in `Source/poc/` is written and its automatic tests pass on an Android 11 emulator. The owner tried it on a phone: the photo reaches ChatGPT and Gemini, and answers can come back. Gemini does not take the question by itself, ChatGPT shares only a web link, and answers are too long. Stages 3 and 4 (Hindi search, encryption and lock) pass their automatic tests; the lock and speed have not been tried on a phone.
 
@@ -19,6 +19,8 @@ Phases 3 to 9 are written: page turning and Contents, search, cover with owner's
 Version 1.1, the owner's observations of round 1, was installed on the owner's Galaxy A52 on 27 December 2026 over version 1.0. Of 138 automatic tests 133 passed, 4 failed and 1 was skipped. The 4 were all of `SettingsTest`: the diary lock is now on from the start, and the test did not open the locked diary. The test is corrected. The app started in 1.5 s; with 10,000 pages the Diary took 1.0 s, Contents 0.9 s and search 0.4 s. A copy of the database from before the update is on the phone, in the app's private folder `files/before-1.1`.
 
 Version 1.2, the owner's observations of rounds 2 and 3, is written. It was installed on the Galaxy A52 on 27 December 2026 and starts in 1.6 s. The 81 tests of the changed screens passed on the phone, with the 4 corrected settings tests. Two of them failed the first time and passed the second: `googleDrive` in `ScreensTest` did not wait for the screen, which is corrected but not yet run again on the phone; the cause for `aPastedAnswerIsCheckedAndStaysApartFromTheNote` in `AskAiTest` is unknown.
+
+Version 1.3, the owner's observations of round 4, is written: Contents as one list with a search icon, moving a page by dragging its row, and swiping between the screens. All 145 automatic tests that run on the build machine passed, and the pictures of Contents in both languages and modes were checked. It is not installed on the phone. The owner has suspended phone tests until all his observations are built; then everything is tested together.
 
 ## 2. Features
 
@@ -40,6 +42,7 @@ Status is Planned, In progress or Done. Done means its check has passed.
 | FR-165 | Privacy policy in both languages, store page text, release build without a signing key (phase 9) | In progress, automatic tests passed on the phone, check by hand to do | `Source/PalNote/` (`res/raw`), `Requirements/PalNote_Store_Page.md` | 27 Dec 2026 |
 | FR-002, FR-012, FR-015, FR-101, FR-171 | Owner's observations, round 1: cover at every start, lock on by default, crop, page slider, tearing a page with Undo, one menu, lighter paper, title before date | In progress, automatic tests passed on the phone, check by hand to do | `Source/PalNote/` (`owner/Cover.kt`, `lock/`, `media/CropScreen.kt`, `book/PageSlider.kt`, `book/PageTear.kt`) | 27 Dec 2026 |
 | FR-010, FR-011, FR-040, FR-101 | Owner's observations, rounds 2 and 3: italic font for the name, Ask AI only on the page, date beside it, photos at their own angle and two side by side, page numbers on the slider | In progress, automatic tests passed on the phone, check by hand to do | `Source/PalNote/` (`book/DiaryPage.kt`, `book/PageSlider.kt`, `media/PhotoView.kt`, `ui/Type.kt`) | 27 Dec 2026 |
+| FR-012, FR-016, FR-166 | Owner's observations, round 4: Contents without months, search icon, moving pages (database version 3), swiping between the screens | In progress, automatic tests passed on the build machine, not yet on the phone | `Source/PalNote/` (`book/ContentsScreen.kt`, `book/RowDrag.kt`, `data/PageOrder.kt`, `ui/ScreenSwipe.kt`) | 27 Dec 2026 |
 
 Add a row when a plan is approved.
 
@@ -67,6 +70,8 @@ Newest first. Only decisions the owner has made.
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 27 Dec 2026 | No tests on the phone until all observations are built; then all are tested together | Owner's instruction |
+| 27 Dec 2026 | Round 4 plan approved: Contents as one list with page 1 at the top, pages moved by dragging, swiping between the screens | Owner's approval |
 | 27 Dec 2026 | Round 3 plan approved: date at the right beside Ask AI, 1 and the number of pages at the ends of the slider, page number always above the pointer | Owner's choice |
 | 27 Dec 2026 | Round 2 plan approved: Tiro Devanagari Hindi Italic for the owner's name (font B), Ask AI not in the menu, date at the end of the page, tilted photos, two side by side | Owner's choice |
 | 27 Dec 2026 | New app icon with a smaller loop and a larger name (`Source/Images/Final Logo/App icon 2/`). The logo on the cover stays | Owner's request and approval |
@@ -110,7 +115,7 @@ Still open: see "Open decisions" in the requirement document. The first AI assis
 
 ## 6. Next step
 
-0. The owner looks at version 1.2 on the phone and says whether the observations are solved.
+0. The owner approves the round 5 plan (`Plans/PalNote_Observations_Round_5_Plan.md`: share icon, About, feedback) and sends his further observations. When all are built: copy the database on the phone, install, run all tests on the Galaxy A52.
 1. Try by hand on the Galaxy A52: fingerprint, turning the phone, ChatGPT and Gemini, sharing into the diary, export and import, crop, slider and tearing a page.
 2. The owner creates the Google Cloud project (section 7 of `Plans/PalNote_Phases_4_to_9_Plan.md`), then the real Google Drive is tried.
 3. The owner merges the pull requests of phases 0 to 9 and of the observations in that order.

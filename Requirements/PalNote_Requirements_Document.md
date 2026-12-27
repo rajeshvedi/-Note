@@ -3,7 +3,7 @@
 **Product:** पलNote\
 **Tagline:** Every Moment Has a Story.\
 **Document type:** Combined functional and technical requirements\
-**Version:** 1.9\
+**Version:** 1.10\
 **Status:** Approved by the product owner on 27 December 2026\
 **Platform:** Android only\
 **Date:** 27 December 2026
@@ -305,9 +305,10 @@ they do is the same.
            instead of asking first. A deleted page moves to
            Trash (FR-111).
 
-  FR-016   Pages shall be ordered by date. The user shall be    P1
-           able to change the order of pages within the same
-           date.
+  FR-016   New pages shall be placed where their date fits. The P1
+           user shall be able to move a page to any other place
+           in the book. Its date shall stay, and it shall stay
+           in its place until its date is changed.
 
   FR-017   The application shall support browsing pages by date P0
            and timeline.
@@ -328,7 +329,8 @@ they do is the same.
            this cannot be undone.
 
   FR-166   On a fresh start the application shall open on the   P0
-           diary book, at the page with the most recent page
+           diary book, at its last page. Until the user moves
+           pages, that is the page with the most recent page
            date. On return from the background it shall stay on
            the page the user was reading. If app lock is
            enabled, the user unlocks first.
@@ -1829,6 +1831,10 @@ test results or later work.
                               added (crop). Changed FR-002 (lock on from
                               the start), FR-012 (slider), FR-015 (tear out
                               and Undo) and FR-101 (language switch)
+
+  1.10     27 December 2026   The owner's fourth observations: changed
+                              FR-016 (pages can be moved) and FR-166 (the
+                              app opens at the last page)
   -----------------------------------------------------------------------
 
 ------------------------------------------------------------------------

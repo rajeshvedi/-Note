@@ -1,6 +1,6 @@
 # पलNote: UI Requirements
 
-**Version:** 1.4\
+**Version:** 1.5\
 **Status:** Approved by the owner on 27 December 2026\
 **Date:** 27 December 2026\
 **Applies to:** Release 1 (Android)
@@ -58,7 +58,7 @@ Every `UI-` requirement here is for release 1. Items marked **Chosen** were deci
 | Diary | Read and turn pages | App start, index tab |
 | Page editor | Write or edit a page | Write, Edit |
 | Photo viewer | See a photo full screen | Tap a photo |
-| Contents | Find a page by month or date | Index tab |
+| Contents | Find a page by its title or date, and move pages | Index tab |
 | Search | Find a page by words, date, tag or category | Index tab |
 | Ask AI | Choose photo, write question, check and send | Button on a page with a photo |
 | Answer review | Check an AI answer before saving | Paste or share back |
@@ -83,7 +83,8 @@ Every `UI-` requirement here is for release 1. Items marked **Chosen** were deci
 
 | ID | Requirement | Related |
 | --- | --- | --- |
-| UI-010 | On a fresh start the app shall show the closed cover. Tapping Open diary shall open the page with the most recent page date. If the app was only in the background, it shall stay on the page the user was reading. **Chosen** (opening page) | FR-166 |
+| UI-121 | A swipe shall lead through the screens in the order of the tabs: Contents, Diary, Search, Settings, and back. The Diary shall turn its pages first: after the last page comes Search, and before page 1 Contents. Swiping between screens shall be off while writing, cropping, asking AI and on the pages inside Settings. **Chosen** | FR-012 |
+| UI-010 | On a fresh start the app shall show the closed cover. Tapping Open diary shall open the last page of the book, which is the one with the most recent page date until the user moves pages. If the app was only in the background, it shall stay on the page the user was reading. **Chosen** (opening page) | FR-166 |
 | UI-011 | Pages shall run from oldest to newest. Turning back shows older pages. | FR-012, FR-016 |
 | UI-012 | One page shall be shown at a time, in both upright and sideways phone positions. | FR-012 |
 | UI-013 | Dragging the page sideways shall turn it like a real page. It stays fixed at the spine, bends like paper, shows its back and casts a soft shadow on the page below. It shall follow the finger, have no shine, and fall back if let go early. **Chosen** | FR-012 |
@@ -107,7 +108,7 @@ Every `UI-` requirement here is for release 1. Items marked **Chosen** were deci
 | UI-026 | Nothing shall be above the memory. One menu button beside the slider shall offer Edit, Paste AI answer and Delete. **Chosen** Ask AI shall be only at the end of the page, and shall appear only when the page has a photo. | FR-014, FR-040 |
 | UI-027 | Pulling the page with two fingers shall tear it along the spine and follow the fingers, with a light vibration. Let go early, it shall close again. Delete shall play the same tear. **Chosen** | FR-015 |
 | UI-119 | After a page is torn out, "Page torn out" with Undo shall be shown for 7 seconds, or longer if the phone's accessibility settings ask for it, and say that the page is kept for 30 days. | FR-015, FR-111 |
-| UI-028 | The slider and Contents shall show page numbers. Numbers follow date order, so they change when an older memory is added. | FR-016 |
+| UI-028 | The slider and Contents shall show page numbers. Numbers follow the order of the book, so they change when an older memory is added or a page is moved. | FR-016 |
 
 ## 6. Add and edit a memory
 
@@ -129,9 +130,10 @@ Every `UI-` requirement here is for release 1. Items marked **Chosen** were deci
 
 | ID | Requirement | Related |
 | --- | --- | --- |
-| UI-040 | Contents shall list pages by month, newest first. Each row shall show the date, a small cover image, the title and the page number, like the contents page of a book. | FR-017 |
-| UI-041 | A page without a title shall show the first words of its note, or "Untitled". | FR-017 |
-| UI-042 | Go to date shall open the page on that date, or the nearest one if there is none, and say so. | FR-017 |
+| UI-040 | Contents shall list all pages in the order of the book, page 1 first and without months. Each row shall show a small cover image, the title, dots and the page number, like the contents page of a book. TalkBack shall also read the date. **Chosen** | FR-017 |
+| UI-041 | A page without a title shall show the first words of its note, or its date. | FR-017 |
+| UI-122 | Pressing a row for a moment and dragging it up or down shall move the page. The row lifts, the numbers change at once, and the list moves on at its edge. The page keeps its date. TalkBack shall offer Move up and Move down. **Chosen** | FR-016 |
+| UI-042 | A search icon as high as the letters, at the right of the title Contents, shall offer Go to date. It shall open the page on that date, or the nearest one if there is none, and say so. | FR-017 |
 | UI-043 | Search shall offer filters for date range, tag and category. Active filters shall be visible and removable with one tap. | FR-061 |
 | UI-044 | Results shall show the title, date and matching words marked as if with a highlighter. Tapping one shall open that page in the book, and back shall return to the results. | FR-064 |
 | UI-045 | If nothing is found, the screen shall say so and offer to clear any filters. | FR-061 |
