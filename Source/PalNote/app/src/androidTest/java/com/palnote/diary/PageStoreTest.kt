@@ -15,6 +15,8 @@ import com.palnote.diary.data.Page
 import com.palnote.diary.data.PagePhoto
 import com.palnote.diary.data.PageStore
 import com.palnote.diary.data.SyncFields
+import com.palnote.diary.lock.DiaryLock
+import com.palnote.diary.lock.OwnerCheck
 import com.palnote.diary.media.PhotoStore
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -205,6 +207,8 @@ class TestDiary(private val context: Context) {
     private val files = File(context.cacheDir, name)
     private lateinit var database: DiaryDatabase
     lateinit var pages: PageStore
+    val lockName get() = name
+    val lock by lazy { DiaryLock(context, name) }
     var time = 1_800_000_000_000
 
     fun start() = open()
@@ -216,6 +220,7 @@ class TestDiary(private val context: Context) {
 
     fun delete() {
         context.deleteDatabase("$name.db")
+        context.deleteSharedPreferences(name)
         files.deleteRecursively()
     }
 
@@ -243,6 +248,12 @@ class TestDiary(private val context: Context) {
         val photoKeys = DiaryKeys(context, File(files, "photos.key"), "test-photos")
         pages = PageStore(database, PhotoStore(File(files, "photos"), File(files, "previews"), photoKeys::key), now = { time })
     }
+}
+
+/** Stands in for the phone's fingerprint and PIN screens. */
+class TestCheck(var answer: Boolean = true, var possible: Boolean = true) : OwnerCheck {
+    override fun isPossible() = possible
+    override suspend fun ask(title: Int) = answer
 }
 
 /** A JPEG that is different for each [number]. */

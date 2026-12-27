@@ -75,6 +75,22 @@ fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
     )
 }
 
+/** The clasp of the strap on the cover. */
+@Composable
+fun GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = LocalDiaryColors.current
+    ButtonContent(
+        text,
+        icon = null,
+        colors.onGold,
+        modifier
+            .fillMaxWidth()
+            .background(colors.gold, ButtonShape)
+            .clip(ButtonShape)
+            .clickable(role = Role.Button, onClick = onClick),
+    )
+}
+
 /** One of several choices. A selected one is pressed in and has a tick, or another [icon]. */
 @Composable
 fun ChoiceButton(

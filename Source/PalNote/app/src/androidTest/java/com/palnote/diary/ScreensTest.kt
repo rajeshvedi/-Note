@@ -3,6 +3,7 @@ package com.palnote.diary
 import android.content.res.Configuration
 import android.view.ContextThemeWrapper
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.semantics.Role
@@ -32,7 +33,12 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.palnote.diary.data.Gender
 import com.palnote.diary.data.Memory
+import com.palnote.diary.data.Owner
+import com.palnote.diary.lock.LockedScreen
+import com.palnote.diary.owner.isWelcomed
+import com.palnote.diary.owner.setWelcomed
 import com.palnote.diary.settings.ENGLISH
 import com.palnote.diary.settings.HINDI
 import com.palnote.diary.ui.DiaryTheme
@@ -100,6 +106,8 @@ class ScreensTest {
         val wide = pages.keep(pages.photos.add(testPhoto(1, 1200, 800).inputStream()))
         val tall = pages.keep(pages.photos.add(testPhoto(3, 800, 1200).inputStream()))
         val note = "नदी के किनारे हम सब बैठे थे। The water was cold and the children did not want to go home.\n\nहिन्दी और English दोनों।"
+        val owner = pages.keep(pages.photos.add(testPhoto(4, 600, 600).inputStream()))
+        pages.saveOwner(Owner("माँ की राधिका", LocalDate.of(1980, 5, 4), Gender.Female, owner.id))
         val old = pages.publish(pages.startDraft(Memory(LocalDate.of(2025, 1, 5), "Old page")))
         pages.publish(pages.startDraft(Memory(LocalDate.of(2026, 9, 28), "माँ के साथ नदी पर", note, "परिवार", listOf("नदी", "Summer trip"), listOf(wide, tall))))
         pages.tearOut(pages.publish(pages.startDraft(Memory(LocalDate.of(2026, 10, 2), "", note))))
@@ -147,7 +155,45 @@ class ScreensTest {
         compose.onNodeWithText(text(R.string.torn_out_pages)).performScrollTo().performClick()
         waitFor(R.string.restore)
         check("Torn-out")
+        tapDescription(R.string.back)
+        compose.onNodeWithText(text(R.string.diary_lock)).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.on)).performScrollTo().performClick()
+        waitFor(R.string.lock_immediately)
+        check("Lock")
+        compose.onNodeWithText(text(R.string.off)).performScrollTo().performClick()
+        tapDescription(R.string.back)
+        compose.waitUntil("the owner", 5_000) { compose.onAllNodesWithText("माँ की राधिका").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("माँ की राधिका").performScrollTo().performClick()
+        waitFor(R.string.gender)
+        check("Owner")
+        compose.onNodeWithText(text(R.string.not_said)).performScrollTo()
+        check("Owner-end")
+        tapDescription(R.string.back)
+        waitFor(R.string.settings)
         compose.onNode(hasText(text(IndexTab.Diary.label)) and isSelectable()).performClick()
+    }
+
+    @Test
+    fun coverAndWelcome() {
+        val wasWelcomed = isWelcomed(appContext)
+        inEveryVersion {
+            setWelcomed(appContext, false)
+            show { Diary(diary.pages, diary.lock, TestCheck()) }
+            check("Cover", hasTabs = false)
+            compose.onNodeWithText(text(R.string.open_diary)).performClick()
+            waitFor(R.string.next)
+            check("Welcome", hasTabs = false)
+            compose.onNodeWithText(text(R.string.next)).performClick()
+            waitFor(R.string.gender)
+            check("Welcome-owner", hasTabs = false)
+            compose.onNodeWithText(text(R.string.skip)).performClick()
+            waitFor(R.string.lock_later)
+            check("Welcome-lock", hasTabs = false)
+
+            show { LockedScreen("राजेश Chaturvedi", diary.lock, TestCheck(answer = false)) }
+            check("Locked", hasTabs = false)
+        }
+        setWelcomed(appContext, wasWelcomed)
     }
 
     private fun checkContents() {
@@ -176,14 +222,18 @@ class ScreensTest {
     private fun inEveryVersion(check: () -> Unit) {
         for (language in listOf(ENGLISH, HINDI)) for (dark in listOf(false, true)) for (textSize in listOf(1f, 2f)) {
             version = Version(language, dark, textSize)
-            screen.scenario.onActivity { it.setContentView(book(it)) }
-            compose.waitForIdle()
+            show { Book(diary.pages, diary.lock, TestCheck()) }
             check()
         }
     }
 
-    /** The app as it looks on a phone with the settings of [version]. */
-    private fun book(activity: ComponentActivity): ComposeView {
+    private fun show(content: @Composable () -> Unit) {
+        screen.scenario.onActivity { it.setContentView(asChosen(it, content)) }
+        compose.waitForIdle()
+    }
+
+    /** The [content] as it looks on a phone with the settings of [version]. */
+    private fun asChosen(activity: ComponentActivity, content: @Composable () -> Unit): ComposeView {
         val night = if (version.dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
         val configuration = Configuration(activity.resources.configuration).apply {
             setLocale(Locale.forLanguageTag(version.language))
@@ -191,7 +241,7 @@ class ScreensTest {
             fontScale = version.textSize
         }
         val context = ContextThemeWrapper(activity, activity.theme).apply { applyOverrideConfiguration(configuration) }
-        return ComposeView(context).apply { setContent { DiaryTheme { Book(diary.pages) } } }
+        return ComposeView(context).apply { setContent { DiaryTheme(content) } }
     }
 
     private fun checkTab(tab: IndexTab, name: String) {
@@ -204,9 +254,9 @@ class ScreensTest {
         }
     }
 
-    private fun check(name: String) {
+    private fun check(name: String, hasTabs: Boolean = true) {
         saveScreenshot("${version.name}-$name")
-        checkEverythingCanBeReadAndTapped("${version.name}-$name")
+        checkEverythingCanBeReadAndTapped("${version.name}-$name", hasTabs)
     }
 
     private fun tapDescription(id: Int) = compose.onNodeWithContentDescription(text(id)).performClick()
@@ -219,9 +269,9 @@ class ScreensTest {
         compose.onAllNodes(hasContentDescription(text(R.string.photo)) and isPicture, useUnmergedTree = true).fetchSemanticsNodes().size == count
     }
 
-    private fun checkEverythingCanBeReadAndTapped(screen: String) {
+    private fun checkEverythingCanBeReadAndTapped(screen: String, hasTabs: Boolean) {
         val texts = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true)
-        assertTrue(screen, texts.fetchSemanticsNodes().size > IndexTab.entries.size)
+        assertTrue(screen, texts.fetchSemanticsNodes().size > if (hasTabs) IndexTab.entries.size else 0)
         repeat(texts.fetchSemanticsNodes().size) { assertNotCutOff(screen, texts[it]) }
 
         val buttons = compose.onAllNodes(hasClickAction())

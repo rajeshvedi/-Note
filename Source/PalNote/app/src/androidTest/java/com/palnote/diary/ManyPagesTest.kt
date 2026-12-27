@@ -49,7 +49,7 @@ class ManyPagesTest {
     @Test
     fun diaryAndContentsOpenWithinTwoSeconds() {
         val diaryTime = measureTime {
-            compose.setContent { DiaryTheme { Book(diary.pages) } }
+            compose.setContent { DiaryTheme { Book(diary.pages, diary.lock, TestCheck()) } }
             waitForText("Page $PAGES of $PAGES")
             waitForText("Page title ${PAGES - 1}")
         }.inWholeMilliseconds

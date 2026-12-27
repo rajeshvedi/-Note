@@ -96,19 +96,21 @@ class PhotoReader(private val store: PhotoStore) {
 
     fun full(photo: MediaFile): Bitmap? = read(photo.path, FULL_SIZE)
 
-    private fun read(path: String, longestSide: Int): Bitmap? {
-        val open = { store.open(path) }
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        open().use { BitmapFactory.decodeStream(it, null, bounds) }
-        val bitmap = decode(open, bounds, longestSide) ?: return null
-        val exif = open().use { ExifInterface(it) }
-        val matrix = Matrix().apply {
-            if (exif.isFlipped) postScale(-1f, 1f)
-            postRotate(exif.rotationDegrees.toFloat())
-        }
-        return if (matrix.isIdentity) bitmap
-        else Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+    private fun read(path: String, longestSide: Int) = readUpright({ store.open(path) }, longestSide)
+}
+
+/** A photo turned the right way up, or null when Android cannot show it. */
+fun readUpright(open: () -> InputStream, longestSide: Int): Bitmap? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    open().use { BitmapFactory.decodeStream(it, null, bounds) }
+    val bitmap = decode(open, bounds, longestSide) ?: return null
+    val exif = open().use { ExifInterface(it) }
+    val matrix = Matrix().apply {
+        if (exif.isFlipped) postScale(-1f, 1f)
+        postRotate(exif.rotationDegrees.toFloat())
     }
+    return if (matrix.isIdentity) bitmap
+    else Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
 }
 
 private fun decode(open: () -> InputStream, bounds: BitmapFactory.Options, longestSide: Int): Bitmap? {

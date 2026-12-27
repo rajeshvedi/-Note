@@ -2,9 +2,11 @@ package com.palnote.diary.ui
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,18 +17,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.palnote.diary.R
 
 private val PageShape = RoundedCornerShape(topEnd = 12.dp)
 /** The edges of the pages below, which stay in place when a page turns. */
@@ -122,6 +127,14 @@ fun Modifier.writingLines(text: TextStyle): Modifier {
         }
     }
 }
+
+/** The top of a page that was opened from another one. */
+@Composable
+fun PageHeading(onBack: () -> Unit, action: @Composable () -> Unit = {}) =
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+        IconAction(R.drawable.ic_previous, stringResource(R.string.back), onBack)
+        action()
+    }
 
 @Composable
 fun PageTitle(text: String) =

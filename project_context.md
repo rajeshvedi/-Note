@@ -27,6 +27,7 @@ Status is Planned, In progress or Done. Done means its check has passed.
 | FR-010 to FR-026, FR-030, FR-092, FR-107, FR-110 to FR-112, FR-120 | Write, read, change, delete and restore a memory with photos; drafts; encrypted photos (phase 2) | Done | `Source/PalNote/` (`editor/`, `media/`, `book/`, `data/PageStore.kt`, `settings/TornOutPagesScreen.kt`) | 27 Dec 2026 |
 | FR-012, FR-017, FR-166 | Page turn, Contents, Go to date (phase 3) | In progress, phone test to do | `Source/PalNote/` (`book/`) | 27 Dec 2026 |
 | FR-060, FR-061, FR-064, FR-135, FR-136 | Search with filters and marked words (phase 4) | In progress, phone test to do | `Source/PalNote/` (`search/`) | 27 Dec 2026 |
+| FR-001 to FR-005, FR-007, FR-090, FR-091, FR-125 to FR-128, FR-167 to FR-169 | Cover, welcome pages, owner's details, diary lock (phase 5) | In progress, phone test to do | `Source/PalNote/` (`owner/`, `lock/`, `settings/LockScreen.kt`) | 27 Dec 2026 |
 
 Add a row when a plan is approved.
 
@@ -52,6 +53,7 @@ Newest first. Only decisions the owner has made.
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 27 Dec 2026 | Plan for phases 4 to 9 approved: libraries AndroidX Biometric 1.4.0 and Google play-services-auth 22.0.0, ChatGPT and Gemini as first AI apps, and the app asks whose owner details to keep when two diaries are merged | Owner's approval |
 | 27 Dec 2026 | Code all remaining phases (3 to 9) and test them on the phone all at once | Owner's instruction |
 | 27 Dec 2026 | Phase 2 plan approved, with the libraries ExifInterface and Lifecycle ViewModel Compose | Owner's approval |
 | 27 Dec 2026 | Phase 1 plan approved. Tests run on the owner's Galaxy A52 by USB cable, not on a cloud emulator | Owner's choice |
@@ -90,7 +92,7 @@ Still open: see "Open decisions" in the requirement document. The first AI assis
 ## 6. Next step
 
 1. The owner tries the app and merges the pull requests of phases 0, 1 and 2, in that order.
-2. Build phase 3 (`Plans/PalNote_Phase_3_Plan.md`), then phases 4 to 9 (`Plans/PalNote_Phases_4_to_9_Plan.md`). The owner decides on the points in its section 3.
+2. Build phase 3 (`Plans/PalNote_Phase_3_Plan.md`), then phases 4 to 9 (`Plans/PalNote_Phases_4_to_9_Plan.md`).
 3. Test everything on the Galaxy A52 at the end.
 
 Still to be tried on a phone: search speed (phase 4), lock (phase 5) and Google Drive (before phase 8).

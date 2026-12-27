@@ -27,6 +27,9 @@ private fun style(font: FontFamily, size: TextUnit, weight: FontWeight = FontWei
         lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
     )
 
+/** For the owner's name on the cover. */
+val CoverName = style(FontFamily(Font(R.font.yatra_one_regular)), 30.sp)
+
 val DiaryTypography = Typography(
     displaySmall = style(Handwriting, 44.sp),
     headlineMedium = style(Handwriting, 30.sp),
