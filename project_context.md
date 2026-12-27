@@ -100,7 +100,7 @@ Still open: see "Open decisions" in the requirement document. The first AI assis
 
 ## 6. Next step
 
-0. The owner tried version 1.0 and gave 10 observations, then said that Contents works and removed point 9 (profile save). The plan `Plans/PalNote_Observations_Round_1_Plan.md` for the other 9 waits for approval.
+0. The owner tried version 1.0 and gave 10 observations, then said that Contents works and removed point 9 (profile save). The plan `Plans/PalNote_Observations_Round_1_Plan.md` for the other 9, and for the later change of the cover (no language switch, no year, name below Open diary), waits for approval.
 1. Try by hand on the Galaxy A52: fingerprint, turning the phone, ChatGPT and Gemini, sharing into the diary, export and import. Run the corrected settings test again.
 2. The owner creates the Google Cloud project (section 7 of `Plans/PalNote_Phases_4_to_9_Plan.md`), then the real Google Drive is tried.
 3. The owner merges the pull requests of phases 0 to 9 in that order.
