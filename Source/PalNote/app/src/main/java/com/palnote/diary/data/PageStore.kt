@@ -36,6 +36,7 @@ class PageStore(
     private val dao = database.pages()
 
     fun pages(): Flow<List<PageRef>> = dao.pages()
+    fun rows(): Flow<List<PageRow>> = dao.rows()
     fun draftId(): Flow<String?> = dao.draftId()
     fun tornOut(): Flow<List<TornOutPage>> = dao.tornOut()
 

@@ -7,12 +7,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,15 +22,11 @@ import com.palnote.diary.R
 import com.palnote.diary.data.Memory
 import com.palnote.diary.data.PageStore
 import com.palnote.diary.ui.ChoiceButton
-import com.palnote.diary.ui.LocalDiaryColors
-import com.palnote.diary.ui.MainButton
+import com.palnote.diary.ui.DateDialog
 import com.palnote.diary.ui.PaperDialog
 import com.palnote.diary.ui.PaperField
 import com.palnote.diary.ui.RaisedButton
 import com.palnote.diary.ui.pressedIn
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 enum class Detail { Date, Category, Tags }
 
@@ -76,27 +67,6 @@ fun DetailDialog(detail: Detail, memory: Memory, pages: PageStore, onChange: (Me
             onClose = onClose,
         )
     }
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DateDialog(day: LocalDate, onChange: (LocalDate) -> Unit, onClose: () -> Unit) {
-    val paper = DatePickerDefaults.colors(containerColor = LocalDiaryColors.current.paper)
-    val picker = rememberDatePickerState(day.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
-    DatePickerDialog(
-        onDismissRequest = onClose,
-        confirmButton = {
-            MainButton(
-                stringResource(R.string.done),
-                onClick = {
-                    picker.selectedDateMillis?.let { onChange(Instant.ofEpochMilli(it).atOffset(ZoneOffset.UTC).toLocalDate()) }
-                    onClose()
-                },
-                Modifier.padding(end = 16.dp, bottom = 16.dp),
-            )
-        },
-        colors = paper,
-    ) { DatePicker(picker, showModeToggle = false, colors = paper) }
-}
 
 /** Known names to tap, and a place to type new ones. */
 @OptIn(ExperimentalLayoutApi::class)

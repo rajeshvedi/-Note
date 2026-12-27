@@ -25,7 +25,7 @@ Status is Planned, In progress or Done. Done means its check has passed.
 | FR-003, FR-004, FR-096, FR-126, FR-135, FR-136 | Search, encryption and lock test, throwaway (phase 0, stages 3 and 4) | In progress, phone test skipped | `Source/poc/` | 27 Dec 2026 |
 | FR-096, FR-100 to FR-106 | Foundation of the real app: encrypted database, four screens, Hindi and dark mode (phase 1) | In progress, waiting for the owner's check | `Source/PalNote/` | 27 Dec 2026 |
 | FR-010 to FR-026, FR-030, FR-092, FR-107, FR-110 to FR-112, FR-120 | Write, read, change, delete and restore a memory with photos; drafts; encrypted photos (phase 2) | Done | `Source/PalNote/` (`editor/`, `media/`, `book/`, `data/PageStore.kt`, `settings/TornOutPagesScreen.kt`) | 27 Dec 2026 |
-| FR-012, FR-017, FR-166 | Page turn, Contents, Go to date (phase 3) | In progress | `Source/PalNote/` (`book/`) | 27 Dec 2026 |
+| FR-012, FR-017, FR-166 | Page turn, Contents, Go to date (phase 3) | In progress, phone test to do | `Source/PalNote/` (`book/`) | 27 Dec 2026 |
 
 Add a row when a plan is approved.
 
@@ -33,10 +33,8 @@ Add a row when a plan is approved.
 
 | ID | Found | Problem | How to reproduce | Requirement |
 | --- | --- | --- | --- | --- |
-| BUG-003 | 27 Dec 2026 | The right edge of the last letter of a title is cut off in the editor. The finished page is right | Edit a page titled "माँ के साथ नदी पर" | FR-107, UI-112 |
-| BUG-004 | 27 Dec 2026 | A new page opens scrolled down, so its date is partly hidden | English, 200% text size, Write, Text only | FR-107, UI-112 |
 
-Fixes are in `Plans/PalNote_Phase_3_Plan.md`. The next ID is BUG-005.
+None. The next ID is BUG-005.
 
 ## 4. Fixed bugs
 
@@ -44,6 +42,8 @@ Fixes are in `Plans/PalNote_Phase_3_Plan.md`. The next ID is BUG-005.
 | --- | --- | --- | --- | --- |
 | BUG-001 | 27 Dec 2026 | Headings had no colour of their own and were black on dark paper | `ui/Theme.kt` sets the ink colour for all text | Pictures of every screen in dark mode |
 | BUG-002 | 27 Dec 2026 | "Your diary is empty" was placed without regard to the writing lines, so a line ran through it | Lines are as far apart as the lines of the text (`ui/BookPage.kt`, `book/DiaryScreen.kt`) | Pictures at normal and 200% text size |
+| BUG-003 | 27 Dec 2026 | The text field was only as wide as its words, and handwriting reaches over the end of a word | The field fills its place (`ui/Buttons.kt`) | Pictures of the editor on the build machine; phone test to do |
+| BUG-004 | 27 Dec 2026 | Focus on the note scrolled the page | The page returns to its top (`editor/EditorScreen.kt`) | Pictures of a new page at 200%; phone test to do |
 
 ## 5. Decisions
 

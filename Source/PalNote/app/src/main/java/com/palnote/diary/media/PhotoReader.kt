@@ -3,6 +3,7 @@ package com.palnote.diary.media
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
+import android.util.LruCache
 import androidx.core.graphics.scale
 import androidx.exifinterface.media.ExifInterface
 import com.palnote.diary.data.MediaFile
@@ -19,6 +20,10 @@ import java.util.UUID
 
 /** Longest side of the copy that is shown on a page, in pixels. */
 const val PREVIEW_SIZE = 1280
+
+/** Longest side of the copy that is shown in lists. */
+private const val SMALL_SIZE = 180
+private const val SMALL_PHOTOS_KEPT = 100
 
 /** Longest side of the copy that is shown full screen. */
 const val FULL_SIZE = 3000
@@ -61,10 +66,19 @@ fun MediaFile.capturedDay() = capturedAt?.let { Instant.ofEpochMilli(it).atZone(
 /** Opens photos for the screen, turned the right way up. */
 class PhotoReader(private val store: PhotoStore) {
 
-    fun preview(photo: MediaFile): Bitmap? {
-        val file = store.preview(photo.path)
+    /** Rows that are scrolled back to the screen show their photo at once. */
+    private val small = LruCache<String, Bitmap>(SMALL_PHOTOS_KEPT)
+
+    fun preview(photo: MediaFile): Bitmap? = copyOf(photo.path, photo.path, PREVIEW_SIZE)
+
+    fun small(path: String): Bitmap? =
+        small[path] ?: copyOf(path, path + SMALL, SMALL_SIZE)?.also { small.put(path, it) }
+
+    /** Reads the smaller copy with the name [copy], or makes it. */
+    private fun copyOf(path: String, copy: String, size: Int): Bitmap? {
+        val file = store.preview(copy)
         if (file.exists()) store.decrypt(file).use { BitmapFactory.decodeStream(it) }?.let { return it }
-        val bitmap = read(photo, PREVIEW_SIZE) ?: return null
+        val bitmap = read(path, size) ?: return null
         keepPreview(bitmap, file)
         return bitmap
     }
@@ -80,10 +94,10 @@ class PhotoReader(private val store: PhotoStore) {
         }
     }
 
-    fun full(photo: MediaFile): Bitmap? = read(photo, FULL_SIZE)
+    fun full(photo: MediaFile): Bitmap? = read(photo.path, FULL_SIZE)
 
-    private fun read(photo: MediaFile, longestSide: Int): Bitmap? {
-        val open = { store.open(photo.path) }
+    private fun read(path: String, longestSide: Int): Bitmap? {
+        val open = { store.open(path) }
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         open().use { BitmapFactory.decodeStream(it, null, bounds) }
         val bitmap = decode(open, bounds, longestSide) ?: return null

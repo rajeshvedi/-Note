@@ -37,7 +37,6 @@ import com.palnote.diary.settings.ENGLISH
 import com.palnote.diary.settings.HINDI
 import com.palnote.diary.ui.DiaryTheme
 import com.palnote.diary.ui.IndexTab
-import java.io.File
 import java.time.LocalDate
 import java.util.Locale
 import kotlinx.coroutines.runBlocking
@@ -141,11 +140,23 @@ class ScreensTest {
         compose.onNode(hasText(text(R.string.discard)) and hasAnyAncestor(isDialog())).performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithText(text(R.string.draft_title)).fetchSemanticsNodes().isEmpty() }
 
+        checkContents()
+
         checkTab(IndexTab.Settings, "Used")
         compose.onNodeWithText(text(R.string.torn_out_pages)).performScrollTo().performClick()
         waitFor(R.string.restore)
         check("Torn-out")
         compose.onNode(hasText(text(IndexTab.Diary.label)) and isSelectable()).performClick()
+    }
+
+    private fun checkContents() {
+        compose.onNode(hasText(text(IndexTab.Contents.label)) and isSelectable()).performClick()
+        waitFor(R.string.go_to_date)
+        check("Used-Contents")
+        compose.onNodeWithText(text(R.string.go_to_date)).performClick()
+        saveScreenshot("${version.name}-Go-to-date", compose.onNode(isDialog()))
+        compose.onNode(hasText(text(R.string.done)) and hasAnyAncestor(isDialog())).performClick()
+        waitFor(R.string.page_number, 2, 2)
     }
 
     private fun inEveryVersion(check: () -> Unit) {
@@ -222,12 +233,8 @@ class ScreensTest {
         assertTrue("$screen: a word of \"$text\" is broken", lines.drop(1).all { text[result.getLineStart(it) - 1].isWhitespace() })
     }
 
-    private fun saveScreenshot(name: String, node: SemanticsNodeInteraction = compose.onRoot()) {
-        val folder = File(appContext.getExternalFilesDir(null), "screens").apply { mkdirs() }
-        File(folder, "$name.png").outputStream().use {
-            node.captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
-        }
-    }
+    private fun saveScreenshot(name: String, node: SemanticsNodeInteraction = compose.onRoot()) =
+        savePicture(name, node.captureToImage().asAndroidBitmap())
 
     private fun text(id: Int, vararg values: Any): String {
         val configuration = Configuration().apply { setLocale(Locale.forLanguageTag(version.language)) }

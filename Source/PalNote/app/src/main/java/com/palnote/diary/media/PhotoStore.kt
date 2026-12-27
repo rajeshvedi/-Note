@@ -19,6 +19,8 @@ const val MAX_PHOTO_BYTES = 50L * 1024 * 1024
 
 /** Kept free on the phone, so that the diary itself can always be saved. */
 private const val SPARE_BYTES = 20L * 1024 * 1024
+/** Marks the smallest copy, which lists show. */
+const val SMALL = ".small"
 private const val UNFINISHED = ".new"
 
 enum class PhotoProblem { TOO_LARGE, NOT_A_PHOTO, NO_SPACE, UNREADABLE }
@@ -63,6 +65,7 @@ class PhotoStore(private val folder: File, private val previews: File, keyBytes:
     fun delete(name: String) {
         File(folder, name).delete()
         preview(name).delete()
+        preview(name + SMALL).delete()
     }
 
     fun preview(name: String) = File(previews.apply { mkdirs() }, name)
