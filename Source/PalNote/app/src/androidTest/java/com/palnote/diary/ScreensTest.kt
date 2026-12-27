@@ -2,15 +2,11 @@ package com.palnote.diary
 
 import android.content.res.Configuration
 import android.graphics.Bitmap
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import android.view.ContextThemeWrapper
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -18,27 +14,37 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isSelectable
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.palnote.diary.data.Memory
 import com.palnote.diary.settings.ENGLISH
 import com.palnote.diary.settings.HINDI
 import com.palnote.diary.ui.DiaryTheme
 import com.palnote.diary.ui.IndexTab
 import java.io.File
+import java.time.LocalDate
 import java.util.Locale
+import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -48,46 +54,144 @@ import org.junit.runner.RunWith
 class ScreensTest {
 
     @get:Rule
-    val compose = createComposeRule()
+    val compose = createEmptyComposeRule()
+
+    @get:Rule
+    val screen = ActivityScenarioRule(ComponentActivity::class.java)
 
     private data class Version(val language: String, val dark: Boolean, val textSize: Float) {
         val name get() = "$language-${if (dark) "dark" else "light"}-${(textSize * 100).toInt()}"
     }
 
     private val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-    private var version by mutableStateOf(Version(ENGLISH, dark = false, textSize = 1f))
+    private val diary = TestDiary(appContext)
+
+    /** False for a photo that is still being read. */
+    private val isPicture = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Image)
+    private var version = Version(ENGLISH, dark = false, textSize = 1f)
+
+    @Before
+    fun openDiary() = diary.start()
+
+    @After
+    fun deleteDiary() = diary.delete()
 
     @Test
-    fun everyScreenInEveryVersion() {
-        compose.setContent {
-            val configuration = Configuration(LocalConfiguration.current).apply {
-                setLocale(Locale.forLanguageTag(version.language))
-                val night = if (version.dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
-                uiMode = uiMode and Configuration.UI_MODE_NIGHT_MASK.inv() or night
-            }
-            CompositionLocalProvider(
-                LocalConfiguration provides configuration,
-                LocalContext provides LocalContext.current.createConfigurationContext(configuration),
-                LocalDensity provides Density(LocalDensity.current.density, version.textSize),
-            ) {
-                key(version) { DiaryTheme { Book() } }
-            }
-        }
+    fun everyScreenOfAnEmptyDiary() = inEveryVersion {
+        for (tab in IndexTab.entries) checkTab(tab, "Empty")
+        compose.onNode(hasText(text(R.string.write)) and hasClickAction()).performClick()
+        waitFor(R.string.text_only)
+        saveScreenshot("${version.name}-Write-menu", compose.onNode(isDialog()))
+        compose.onNode(hasText(text(R.string.text_only)) and hasClickAction()).performClick()
+        waitFor(R.string.write_something)
+        check("New-page")
+        tapDescription(R.string.back)
+        waitFor(R.string.write)
+    }
 
+    @Test
+    fun everyScreenWithMemories() {
+        diary.time = System.currentTimeMillis()
+        runBlocking { addMemories() }
+        inEveryVersion { checkDiaryWithMemories() }
+    }
+
+    private suspend fun addMemories() {
+        val pages = diary.pages
+        val wide = pages.keep(pages.photos.add(testPhoto(1, 1200, 800).inputStream()))
+        val tall = pages.keep(pages.photos.add(testPhoto(3, 800, 1200).inputStream()))
+        val note = "नदी के किनारे हम सब बैठे थे। The water was cold and the children did not want to go home.\n\nहिन्दी और English दोनों।"
+        val old = pages.publish(pages.startDraft(Memory(LocalDate.of(2025, 1, 5), "Old page")))
+        pages.publish(pages.startDraft(Memory(LocalDate.of(2026, 9, 28), "माँ के साथ नदी पर", note, "परिवार", listOf("नदी", "Summer trip"), listOf(wide, tall))))
+        pages.tearOut(pages.publish(pages.startDraft(Memory(LocalDate.of(2026, 10, 2), "", note))))
+        check(old.isNotEmpty())
+    }
+
+    private fun checkDiaryWithMemories() {
+        waitFor(R.string.page_number, 2, 2)
+        waitForPhotos(2)
+        check("Page")
+        tapDescription(R.string.previous_page)
+        waitFor(R.string.page_number, 1, 2)
+        tapDescription(R.string.next_page)
+        waitForPhotos(2)
+
+        compose.onNode(hasText(text(R.string.edit)) and hasClickAction()).performClick()
+        waitFor(R.string.use_as_cover)
+        waitForPhotos(2)
+        check("Editor")
+        compose.onNodeWithContentDescription(text(R.string.note_hint)).performScrollTo()
+        check("Editor-end")
+        compose.onNode(hasText(text(R.string.tags)) and hasClickAction()).performClick()
+        waitFor(R.string.cancel)
+        saveScreenshot("${version.name}-Tags", compose.onNode(isDialog()))
+        compose.onNodeWithText(text(R.string.cancel)).performClick()
+        compose.onNode(hasText(text(R.string.date)) and hasClickAction()).performClick()
+        compose.onNode(isDialog()).assertExists()
+        saveScreenshot("${version.name}-Date", compose.onNode(isDialog()))
+        compose.onNode(hasText(text(R.string.done)) and hasAnyAncestor(isDialog())).performClick()
+        tapDescription(R.string.back)
+
+        waitFor(R.string.draft_title)
+        waitForPhotos(2)
+        check("Draft")
+        compose.onNode(hasText(text(R.string.discard)) and hasClickAction()).performClick()
+        waitFor(R.string.draft_text)
+        saveScreenshot("${version.name}-Discard", compose.onNode(isDialog()))
+        compose.onNode(hasText(text(R.string.discard)) and hasAnyAncestor(isDialog())).performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText(text(R.string.draft_title)).fetchSemanticsNodes().isEmpty() }
+
+        checkTab(IndexTab.Settings, "Used")
+        compose.onNodeWithText(text(R.string.torn_out_pages)).performScrollTo().performClick()
+        waitFor(R.string.restore)
+        check("Torn-out")
+        compose.onNode(hasText(text(IndexTab.Diary.label)) and isSelectable()).performClick()
+    }
+
+    private fun inEveryVersion(check: () -> Unit) {
         for (language in listOf(ENGLISH, HINDI)) for (dark in listOf(false, true)) for (textSize in listOf(1f, 2f)) {
             version = Version(language, dark, textSize)
-            for (tab in IndexTab.entries) checkScreen(tab)
+            screen.scenario.onActivity { it.setContentView(book(it)) }
+            compose.waitForIdle()
+            check()
         }
     }
 
-    private fun checkScreen(tab: IndexTab) {
-        compose.onNode(hasText(text(tab.label)) and isSelectable() and hasClickAction()).performClick()
-        checkEverythingCanBeReadAndTapped("${version.name}-$tab")
-        saveScreenshot("${version.name}-$tab")
+    /** The app as it looks on a phone with the settings of [version]. */
+    private fun book(activity: ComponentActivity): ComposeView {
+        val night = if (version.dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+        val configuration = Configuration(activity.resources.configuration).apply {
+            setLocale(Locale.forLanguageTag(version.language))
+            uiMode = uiMode and Configuration.UI_MODE_NIGHT_MASK.inv() or night
+            fontScale = version.textSize
+        }
+        val context = ContextThemeWrapper(activity, activity.theme).apply { applyOverrideConfiguration(configuration) }
+        return ComposeView(context).apply { setContent { DiaryTheme { Book(diary.pages) } } }
+    }
+
+    private fun checkTab(tab: IndexTab, name: String) {
+        compose.onNode(hasText(text(tab.label)) and isSelectable()).performClick()
+        if (tab == IndexTab.Diary) waitFor(R.string.add_first_memory)
+        check("$name-$tab")
         if (tab == IndexTab.Settings) {
             compose.onNodeWithText(text(R.string.version, BuildConfig.VERSION_NAME)).performScrollTo()
-            saveScreenshot("${version.name}-$tab-end")
+            saveScreenshot("${version.name}-$name-$tab-end")
         }
+    }
+
+    private fun check(name: String) {
+        saveScreenshot("${version.name}-$name")
+        checkEverythingCanBeReadAndTapped("${version.name}-$name")
+    }
+
+    private fun tapDescription(id: Int) = compose.onNodeWithContentDescription(text(id)).performClick()
+
+    private fun waitFor(id: Int, vararg values: Any) = compose.waitUntil(text(id, *values), 5_000) {
+        compose.onAllNodesWithText(text(id, *values)).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    private fun waitForPhotos(count: Int) = compose.waitUntil("$count photos", 10_000) {
+        compose.onAllNodes(hasContentDescription(text(R.string.photo)) and isPicture, useUnmergedTree = true).fetchSemanticsNodes().size == count
     }
 
     private fun checkEverythingCanBeReadAndTapped(screen: String) {
@@ -98,8 +202,11 @@ class ScreensTest {
         val buttons = compose.onAllNodes(hasClickAction())
         repeat(buttons.fetchSemanticsNodes().size) {
             buttons[it].assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
-            val words = buttons[it].fetchSemanticsNode().config.getOrElseNullable(SemanticsProperties.Text) { null }
-            assertFalse("$screen: a button without words", words.isNullOrEmpty())
+            val words = buttons[it].fetchSemanticsNode().config.run {
+                getOrElseNullable(SemanticsProperties.Text) { null }.orEmpty() +
+                    getOrElseNullable(SemanticsProperties.ContentDescription) { null }.orEmpty()
+            }
+            assertFalse("$screen: a button without words", words.isEmpty())
         }
     }
 
@@ -112,13 +219,13 @@ class ScreensTest {
         // One pixel of tolerance, because sizes on the screen are rounded.
         assertTrue("$screen: \"$text\" is cut off below", result.multiParagraph.height <= result.size.height + 1)
         assertTrue("$screen: \"$text\" is cut off at the side", result.multiParagraph.getLineWidth(lines.last) <= result.size.width + 1)
-        assertTrue("$screen: a word of \"$text\" is broken", lines.drop(1).all { text[result.getLineStart(it) - 1] == ' ' })
+        assertTrue("$screen: a word of \"$text\" is broken", lines.drop(1).all { text[result.getLineStart(it) - 1].isWhitespace() })
     }
 
-    private fun saveScreenshot(name: String) {
+    private fun saveScreenshot(name: String, node: SemanticsNodeInteraction = compose.onRoot()) {
         val folder = File(appContext.getExternalFilesDir(null), "screens").apply { mkdirs() }
         File(folder, "$name.png").outputStream().use {
-            compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
+            node.captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
         }
     }
 

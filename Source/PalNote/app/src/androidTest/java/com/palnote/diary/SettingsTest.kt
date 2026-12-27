@@ -87,7 +87,7 @@ class SettingsTest {
         app = ActivityScenario.launch(MainActivity::class.java)
 
         waitFor(HINDI, dark = true)
-        compose.onNodeWithText("आपकी डायरी खाली है").assertIsDisplayed()
+        compose.onNodeWithText("डायरी").assertIsSelected()
     }
 
     @Test
@@ -96,7 +96,7 @@ class SettingsTest {
         compose.onNodeWithText("Search will work when you have memories").assertIsDisplayed()
         app.onActivity { it.onBackPressedDispatcher.onBackPressed() }
 
-        compose.onNodeWithText("Your diary is empty").assertIsDisplayed()
+        compose.onNodeWithText("Diary").assertIsSelected()
     }
 
     private fun tap(text: String) {

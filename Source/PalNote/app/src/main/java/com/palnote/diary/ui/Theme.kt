@@ -7,6 +7,8 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalConfiguration
+import java.util.Locale
 
 /** Light or dark follows the choice in Settings, which AppCompat has already applied to the screen. */
 @Composable
@@ -32,3 +34,7 @@ fun DiaryTheme(content: @Composable () -> Unit) {
         }
     }
 }
+
+/** The language of the app, which can differ from the language of the phone. */
+@Composable
+fun currentLocale(): Locale = LocalConfiguration.current.locales[0]

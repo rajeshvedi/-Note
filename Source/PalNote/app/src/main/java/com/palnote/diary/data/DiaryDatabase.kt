@@ -7,6 +7,8 @@ import androidx.room3.Insert
 import androidx.room3.Query
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
+import androidx.room3.Upsert
+import kotlinx.coroutines.flow.Flow
 import net.zetetic.database.sqlcipher.driver.SQLCipherDriver
 
 @Database(
@@ -30,17 +32,114 @@ abstract class DiaryDatabase : RoomDatabase() {
     }
 }
 
+/** Enough to show the diary in order. [updatedAt] changes when the page has to be read again. */
+data class PageRef(val id: String, val day: String, val updatedAt: Long)
+
+data class TornOutPage(val id: String, val trashedAt: Long)
+
 @Dao
 interface PageDao {
 
+    @Upsert
+    suspend fun save(page: Page)
+
+    @Upsert
+    suspend fun save(note: Note)
+
+    @Upsert
+    suspend fun save(category: Category)
+
+    @Upsert
+    suspend fun save(tag: Tag)
+
+    @Upsert
+    suspend fun save(pageTag: PageTag)
+
+    @Upsert
+    suspend fun save(photo: MediaFile)
+
+    @Upsert
+    suspend fun save(pagePhoto: PagePhoto)
+
     @Insert
-    suspend fun insert(page: Page)
+    suspend fun insert(device: Device)
 
     @Insert
     suspend fun insert(words: PageSearch)
 
-    @Query("SELECT * FROM pages WHERE id = :id")
+    @Query("SELECT id FROM devices LIMIT 1")
+    suspend fun deviceId(): String?
+
+    @Query("SELECT * FROM pages WHERE id = :id AND deletedAt IS NULL")
     suspend fun find(id: String): Page?
+
+    /** Pages of the diary, the oldest first. */
+    @Query(
+        "SELECT id, day, updatedAt FROM pages WHERE isDraft = 0 AND trashedAt IS NULL AND deletedAt IS NULL " +
+            "ORDER BY day, orderKey, id",
+    )
+    fun pages(): Flow<List<PageRef>>
+
+    @Query("SELECT id FROM pages WHERE isDraft = 1 AND deletedAt IS NULL ORDER BY createdAt DESC LIMIT 1")
+    fun draftId(): Flow<String?>
+
+    @Query("SELECT id, trashedAt FROM pages WHERE trashedAt IS NOT NULL AND deletedAt IS NULL ORDER BY trashedAt DESC")
+    fun tornOut(): Flow<List<TornOutPage>>
+
+    @Query("SELECT * FROM notes WHERE pageId = :pageId AND aiAnswerId IS NULL AND deletedAt IS NULL")
+    suspend fun note(pageId: String): Note?
+
+    /** Also the removed ones, so that one that is added again keeps its record. */
+    @Query("SELECT * FROM page_photos WHERE pageId = :pageId ORDER BY orderKey")
+    suspend fun pagePhotos(pageId: String): List<PagePhoto>
+
+    @Query("SELECT * FROM page_tags WHERE pageId = :pageId")
+    suspend fun pageTags(pageId: String): List<PageTag>
+
+    @Query(
+        "SELECT media_files.* FROM media_files JOIN page_photos ON page_photos.mediaFileId = media_files.id " +
+            "WHERE page_photos.pageId = :pageId AND page_photos.deletedAt IS NULL ORDER BY page_photos.orderKey",
+    )
+    suspend fun photos(pageId: String): List<MediaFile>
+
+    @Query(
+        "SELECT tags.name FROM tags JOIN page_tags ON page_tags.tagId = tags.id " +
+            "WHERE page_tags.pageId = :pageId AND page_tags.deletedAt IS NULL ORDER BY tags.name COLLATE NOCASE",
+    )
+    suspend fun tagNames(pageId: String): List<String>
+
+    @Query("SELECT * FROM categories WHERE deletedAt IS NULL ORDER BY name COLLATE NOCASE")
+    suspend fun categories(): List<Category>
+
+    @Query("SELECT * FROM tags WHERE deletedAt IS NULL ORDER BY name COLLATE NOCASE")
+    suspend fun tags(): List<Tag>
+
+    @Query("SELECT * FROM media_files WHERE id = :id AND deletedAt IS NULL")
+    suspend fun photo(id: String): MediaFile?
+
+    @Query("SELECT * FROM media_files WHERE sha256 = :sha256 AND deletedAt IS NULL LIMIT 1")
+    suspend fun photoWithHash(sha256: String): MediaFile?
+
+    /** Photos that no page, draft, torn-out page, AI answer or profile uses. */
+    @Query(
+        "SELECT * FROM media_files WHERE deletedAt IS NULL AND createdAt < :before " +
+            "AND id NOT IN (SELECT mediaFileId FROM page_photos WHERE deletedAt IS NULL) " +
+            "AND id NOT IN (SELECT mediaFileId FROM ai_answers WHERE mediaFileId IS NOT NULL AND deletedAt IS NULL) " +
+            "AND id NOT IN (SELECT photoId FROM owner_profile WHERE photoId IS NOT NULL AND deletedAt IS NULL)",
+    )
+    suspend fun unusedPhotos(before: Long): List<MediaFile>
+
+    @Query("DELETE FROM notes WHERE pageId = :pageId")
+    suspend fun eraseNotes(pageId: String)
+
+    @Query("DELETE FROM page_photos WHERE pageId = :pageId")
+    suspend fun erasePhotos(pageId: String)
+
+    @Query("DELETE FROM page_tags WHERE pageId = :pageId")
+    suspend fun eraseTags(pageId: String)
+
+    @Query("DELETE FROM pages WHERE id = :pageId")
+    suspend fun erasePage(pageId: String)
 
     @Query("SELECT pageId FROM page_search WHERE page_search MATCH :query")
     suspend fun search(query: String): List<String>

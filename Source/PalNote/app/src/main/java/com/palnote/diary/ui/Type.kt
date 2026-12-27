@@ -28,6 +28,7 @@ private fun style(font: FontFamily, size: TextUnit, weight: FontWeight = FontWei
     )
 
 val DiaryTypography = Typography(
+    displaySmall = style(Handwriting, 44.sp),
     headlineMedium = style(Handwriting, 30.sp),
     headlineSmall = style(Handwriting, 22.sp),
     titleMedium = style(Plain, 17.sp, FontWeight.SemiBold),

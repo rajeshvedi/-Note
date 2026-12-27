@@ -2,6 +2,7 @@ package com.palnote.diary.settings
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -21,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -29,19 +28,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.palnote.diary.BuildConfig
 import com.palnote.diary.R
 import com.palnote.diary.ui.BookPage
-import com.palnote.diary.ui.ButtonShape
+import com.palnote.diary.ui.ChoiceButton
 import com.palnote.diary.ui.LocalDiaryColors
 import com.palnote.diary.ui.PageTitle
-import com.palnote.diary.ui.pressedIn
-import com.palnote.diary.ui.raised
 
 @Composable
-fun SettingsScreen(modifier: Modifier = Modifier) = BookPage(modifier) {
+fun SettingsScreen(onOpenTornOut: () -> Unit, modifier: Modifier = Modifier) = BookPage(modifier) {
     val context = LocalContext.current
     val isHindi = LocalConfiguration.current.locales[0].language == HINDI
     val isDark = isSystemInDarkTheme()
@@ -60,7 +56,15 @@ fun SettingsScreen(modifier: Modifier = Modifier) = BookPage(modifier) {
         Choice(R.string.dark_mode, isDark) { setDarkMode(context, true) }
     }
 
-    SettingTitle(R.string.about, R.drawable.ic_about)
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpenTornOut).heightIn(min = 52.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SettingTitle(R.string.torn_out_pages, R.drawable.ic_torn_out, Modifier.weight(1f))
+        Icon(painterResource(R.drawable.ic_next), null, Modifier.size(20.dp), tint = LocalDiaryColors.current.quiet)
+    }
+
+    SettingTitle(R.string.about, R.drawable.ic_about, Modifier.padding(top = 16.dp))
     Text(
         stringResource(R.string.version, BuildConfig.VERSION_NAME),
         Modifier.padding(start = 37.dp),
@@ -70,9 +74,9 @@ fun SettingsScreen(modifier: Modifier = Modifier) = BookPage(modifier) {
 }
 
 @Composable
-private fun SettingTitle(@StringRes text: Int, @DrawableRes icon: Int) =
+private fun SettingTitle(@StringRes text: Int, @DrawableRes icon: Int, modifier: Modifier = Modifier) =
     Row(
-        Modifier.fillMaxWidth(),
+        modifier,
         horizontalArrangement = Arrangement.spacedBy(13.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -92,30 +96,6 @@ private fun Choices(choices: @Composable RowScope.() -> Unit) =
         content = choices,
     )
 
-/** The selected choice is pressed in and has a tick. */
 @Composable
-private fun RowScope.Choice(@StringRes text: Int, selected: Boolean, onChoose: () -> Unit) {
-    val colors = LocalDiaryColors.current
-    val color = if (selected) colors.primary else colors.ink
-    Row(
-        Modifier
-            .weight(1f)
-            .fillMaxHeight()
-            .heightIn(min = 52.dp)
-            .then(if (selected) Modifier.pressedIn() else Modifier.raised())
-            .clip(ButtonShape)
-            .selectable(selected, role = Role.RadioButton, onClick = onChoose)
-            .padding(horizontal = 8.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (selected) Icon(painterResource(R.drawable.ic_tick), null, Modifier.size(18.dp), tint = color)
-        Text(
-            stringResource(text),
-            Modifier.weight(1f, fill = false),
-            color = color,
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.labelLarge,
-        )
-    }
-}
+private fun RowScope.Choice(@StringRes text: Int, selected: Boolean, onChoose: () -> Unit) =
+    ChoiceButton(stringResource(text), selected, Role.RadioButton, onChoose, Modifier.weight(1f).fillMaxHeight())
