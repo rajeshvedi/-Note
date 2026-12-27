@@ -60,6 +60,44 @@
     <string name="fit_photo">Move the photo into the frame</string>
     <string name="owner_optional">All of this is optional and stays on this phone, in your backups and in your exports.</string>
     <string name="photo_not_opened">This photo cannot be opened. Choose another one.</string>
+    <string name="ask_ai">Ask AI</string>
+    <string name="ai_answer">AI answer</string>
+    <string name="your_question">Your question about the photo</string>
+    <string name="choose_photo">Choose the photo</string>
+    <string name="short_answer_request">Please answer in one or two short lines, at most 160 characters.</string>
+    <string name="check_before_sending">Check before sending</string>
+    <string name="what_is_sent">Only this photo and these words leave the phone. The place, date and camera details are removed from the photo.</string>
+    <string name="ai_terms">The AI app uses them under its own terms. पलNote cannot see your chats there.</string>
+    <string name="question_is_copied">For Gemini the question is also copied. Paste it there next to the photo.</string>
+    <string name="send_to">Send to %1$s</string>
+    <string name="another_app">Another app</string>
+    <string name="choose_ai_app">Choose the AI app</string>
+    <string name="copy_question">Copy question</string>
+    <string name="not_sent">Not sent</string>
+    <string name="not_sent_text">No app on this phone took the photo. You can write a note yourself instead.</string>
+    <string name="write_note">Write a note</string>
+    <string name="you_asked">You asked</string>
+    <string name="bring_answer">Copy the answer in the AI app, then come back here and paste it.</string>
+    <string name="paste_answer">Paste answer</string>
+    <string name="paste_ai_answer">Paste AI answer</string>
+    <string name="nothing_to_paste">Nothing to paste yet</string>
+    <string name="save">Save</string>
+    <string name="ai_mistakes">AI answers may contain mistakes.</string>
+    <string name="answer_is_long">This answer has %1$d characters. Short answers of up to %2$d read best. You can shorten it, or save it as it is.</string>
+    <string name="keep_first_lines">Keep only the first lines</string>
+    <string name="answer_is_link">This is only a link to the chat. To keep the answer itself, press and hold it in the AI app, copy it and paste it here.</string>
+    <string name="delete_answer_title">Delete this answer?</string>
+    <string name="slip_open">Open</string>
+    <string name="slip_folded">Folded</string>
+    <string name="put_in_diary">Put in your diary</string>
+    <string name="added_to_diary">Added to your diary</string>
+    <string name="my_own_words">My own words</string>
+    <string name="answer_to">Answer to: %1$s</string>
+    <string name="on_new_page">On a new page</string>
+    <string name="on_existing_page">On a page you have</string>
+    <string name="unlock_for_page">Unlock to choose a page</string>
+    <string name="not_added">Not added</string>
+    <string name="page_is_full">A page has room for 2 photos. Choose a page with enough room, or a new one.</string>
     <string name="language">Language</string>
     <!-- Each language is always named in its own script. -->
     <string name="english" translatable="false">English</string>
@@ -140,5 +178,9 @@
     <plurals name="pages_found">
         <item quantity="one">%1$d page found</item>
         <item quantity="other">%1$d pages found</item>
+    </plurals>
+    <plurals name="photos_shared">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
     </plurals>
 </resources>

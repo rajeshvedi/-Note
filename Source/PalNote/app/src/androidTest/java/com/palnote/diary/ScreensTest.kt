@@ -3,7 +3,11 @@ package com.palnote.diary
 import android.content.res.Configuration
 import android.view.ContextThemeWrapper
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.semantics.Role
@@ -22,6 +26,7 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -33,16 +38,25 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.palnote.diary.ai.AnswerDraft
+import com.palnote.diary.ai.AnswerScreen
+import com.palnote.diary.ai.LockedSharedScreen
+import com.palnote.diary.ai.SharedActions
+import com.palnote.diary.ai.SharedItem
+import com.palnote.diary.ai.SharedScreen
+import com.palnote.diary.data.CaptureMethod
 import com.palnote.diary.data.Gender
 import com.palnote.diary.data.Memory
 import com.palnote.diary.data.Owner
 import com.palnote.diary.lock.LockedScreen
+import com.palnote.diary.media.PhotoReader
 import com.palnote.diary.owner.isWelcomed
 import com.palnote.diary.owner.setWelcomed
 import com.palnote.diary.settings.ENGLISH
 import com.palnote.diary.settings.HINDI
 import com.palnote.diary.ui.DiaryTheme
 import com.palnote.diary.ui.IndexTab
+import com.palnote.diary.ui.LocalDiaryColors
 import java.time.LocalDate
 import java.util.Locale
 import kotlinx.coroutines.runBlocking
@@ -109,7 +123,10 @@ class ScreensTest {
         val owner = pages.keep(pages.photos.add(testPhoto(4, 600, 600).inputStream()))
         pages.saveOwner(Owner("माँ की राधिका", LocalDate.of(1980, 5, 4), Gender.Female, owner.id))
         val old = pages.publish(pages.startDraft(Memory(LocalDate.of(2025, 1, 5), "Old page")))
-        pages.publish(pages.startDraft(Memory(LocalDate.of(2026, 9, 28), "माँ के साथ नदी पर", note, "परिवार", listOf("नदी", "Summer trip"), listOf(wide, tall))))
+        val river = pages.publish(pages.startDraft(Memory(LocalDate.of(2026, 9, 28), "माँ के साथ नदी पर", note, "परिवार", listOf("नदी", "Summer trip"), listOf(wide, tall))))
+        val asked = pages.ask(river, wide.id, "यह कौन सी नदी है?", "ChatGPT")
+        pages.saveAnswer(river, asked, "यह नर्मदा नदी है।", CaptureMethod.Paste)
+        pages.ask(river, tall.id, "How old is this bridge?", "Gemini")
         pages.tearOut(pages.publish(pages.startDraft(Memory(LocalDate.of(2026, 10, 2), "", note))))
         check(old.isNotEmpty())
     }
@@ -122,6 +139,8 @@ class ScreensTest {
         waitFor(R.string.page_number, 1, 2)
         tapDescription(R.string.next_page)
         waitForPhotos(2)
+
+        checkAskAi()
 
         compose.onNode(hasText(text(R.string.edit)) and hasClickAction()).performClick()
         waitFor(R.string.use_as_cover)
@@ -195,6 +214,50 @@ class ScreensTest {
         }
         setWelcomed(appContext, wasWelcomed)
     }
+
+    private fun checkAskAi() {
+        compose.onNode(hasText(text(R.string.ai_answer)) and hasClickAction()).performScrollTo().performClick()
+        compose.onAllNodesWithText(text(R.string.remove_photo)).onLast().performScrollTo()
+        check("Answers")
+        compose.onNode(hasText(text(R.string.ai_answer)) and hasClickAction()).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.ask_ai)).performScrollTo().performClick()
+        waitFor(R.string.choose_photo)
+        compose.onNodeWithContentDescription(text(R.string.your_question)).performTextInput("यह कौन सी नदी है? Which river is this?")
+        check("Ask", hasTabs = false)
+        compose.onNodeWithText(text(R.string.next)).performClick()
+        waitFor(R.string.check_before_sending)
+        compose.waitForIdle()
+        check("Ask-check", hasTabs = false)
+        compose.onNodeWithText(text(R.string.cancel)).performScrollTo()
+        check("Ask-check-end", hasTabs = false)
+        compose.onNodeWithText(text(R.string.cancel)).performClick()
+        waitForPhotos(2)
+    }
+
+    @Test
+    fun answersAndSharedItems() {
+        val question = "Which river is this, and how old is the bridge?"
+        val long = "This is the Narmada at Bhedaghat. The bridge was built long ago. ".repeat(5).trim()
+        val pageId = runBlocking { diary.pages.addPage(Memory(LocalDate.of(2026, 9, 28), "River")) }
+        val answerId = runBlocking { diary.pages.ask(pageId, photo().id, question, "ChatGPT") }
+        inEveryVersion {
+            show { Page { AnswerScreen(AnswerDraft(pageId, answerId, long, CaptureMethod.Paste), diary.pages, {}, {}) } }
+            waitFor(R.string.keep_first_lines)
+            check("Answer", hasTabs = false)
+            val actions = SharedActions({}, {}, {}, {})
+            show { Page { SharedScreen(SharedItem("Shared words", emptyList()), false, diary.pages, PhotoReader(diary.pages.photos), actions) } }
+            waitFor(R.string.answer_to, question)
+            check("Shared", hasTabs = false)
+            show { Page { LockedSharedScreen(SharedItem("Shared words", emptyList()), diary.pages, {}, {}) } }
+            check("Shared-locked", hasTabs = false)
+        }
+    }
+
+    private fun photo() = runBlocking { diary.pages.run { keep(photos.add(testPhoto(6).inputStream())) } }
+
+    @Composable
+    private fun Page(content: @Composable () -> Unit) =
+        Box(Modifier.background(LocalDiaryColors.current.cover).padding(top = 8.dp, end = 10.dp)) { content() }
 
     private fun checkContents() {
         compose.onNode(hasText(text(IndexTab.Contents.label)) and isSelectable()).performClick()

@@ -59,11 +59,12 @@ fun ContentsScreen(
     reader: PhotoReader,
     onOpen: (pageId: String, message: String?) -> Unit,
     modifier: Modifier = Modifier,
+    heading: (@Composable () -> Unit)? = null,
 ) {
     val rows by remember(pages) { pages.rows() }.collectAsState(null)
     val all = rows
     if (all.isNullOrEmpty()) {
-        BookPage(modifier) {
+        BookPage(modifier, header = heading) {
             PageTitle(stringResource(R.string.contents))
             if (all != null) Text(stringResource(R.string.contents_empty), style = MaterialTheme.typography.bodyLarge)
         }
@@ -72,7 +73,7 @@ fun ContentsScreen(
 
     val months = remember(all) { byMonth(all) }
     var isChoosingDate by rememberSaveable { mutableStateOf(false) }
-    BookPage(modifier, scroll = null) {
+    BookPage(modifier, header = heading, scroll = null) {
         LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
                 PageTitle(stringResource(R.string.contents))

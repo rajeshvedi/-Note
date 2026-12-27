@@ -28,6 +28,7 @@ Status is Planned, In progress or Done. Done means its check has passed.
 | FR-012, FR-017, FR-166 | Page turn, Contents, Go to date (phase 3) | In progress, phone test to do | `Source/PalNote/` (`book/`) | 27 Dec 2026 |
 | FR-060, FR-061, FR-064, FR-135, FR-136 | Search with filters and marked words (phase 4) | In progress, phone test to do | `Source/PalNote/` (`search/`) | 27 Dec 2026 |
 | FR-001 to FR-005, FR-007, FR-090, FR-091, FR-125 to FR-128, FR-167 to FR-169 | Cover, welcome pages, owner's details, diary lock (phase 5) | In progress, phone test to do | `Source/PalNote/` (`owner/`, `lock/`, `settings/LockScreen.kt`) | 27 Dec 2026 |
+| FR-031 to FR-035, FR-040, FR-042 to FR-044, FR-046 to FR-048, FR-050, FR-051, FR-093, FR-121, FR-128, FR-130, FR-131, FR-170 | Ask AI, answers on the page, items shared into the diary (phase 6) | In progress, phone test to do | `Source/PalNote/` (`ai/`) | 27 Dec 2026 |
 
 Add a row when a plan is approved.
 

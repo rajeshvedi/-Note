@@ -26,6 +26,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -35,6 +36,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.palnote.diary.R
+import com.palnote.diary.ai.AnswerDraft
+import com.palnote.diary.ai.AnswerSlip
+import com.palnote.diary.ai.QuestionSlip
+import com.palnote.diary.ai.copiedText
+import com.palnote.diary.data.Answer
+import com.palnote.diary.data.CaptureMethod
 import com.palnote.diary.data.Memory
 import com.palnote.diary.data.PageRef
 import com.palnote.diary.data.PageStore
@@ -58,6 +65,8 @@ class DiaryActions(
     val onWrite: () -> Unit,
     val onEdit: (pageId: String, memory: Memory) -> Unit,
     val onOpenPhoto: (photoId: String) -> Unit,
+    val onAsk: (pageId: String) -> Unit,
+    val onAnswer: (AnswerDraft) -> Unit,
     val onContinueDraft: () -> Unit,
     val onDiscardDraft: () -> Unit,
 )
@@ -112,15 +121,55 @@ private fun OpenPage(
     footer: @Composable () -> Unit,
     above: @Composable ColumnScope.() -> Unit,
 ) {
-    val memory by produceState<Memory?>(null, ref) { value = pages.read(ref.id) }
+    val page by produceState<Pair<Memory, List<Answer>>?>(null, ref) { value = pages.read(ref.id)?.let { it to pages.answers(ref.id) } }
+    val context = LocalContext.current
+    var hasNothingToPaste by rememberSaveable { mutableStateOf(false) }
+
+    fun paste(answerId: String?) {
+        val text = copiedText(context)
+        if (text == null) hasNothingToPaste = true else actions.onAnswer(AnswerDraft(ref.id, answerId, text, CaptureMethod.Paste))
+    }
+
     val scope = rememberCoroutineScope()
 
     BookPage(
-        header = { PageHeader(onEdit = { memory?.let { actions.onEdit(ref.id, it) } }, onDelete = { scope.launch { pages.tearOut(ref.id) } }) },
+        header = {
+            PageHeader(
+                onEdit = { page?.let { (memory) -> actions.onEdit(ref.id, memory) } },
+                onPaste = { paste(answerId = null) },
+                onDelete = { scope.launch { pages.tearOut(ref.id) } },
+            )
+        },
         footer = footer,
     ) {
         above()
-        memory?.let { DiaryPage(it, reader, actions.onOpenPhoto) }
+        page?.let { (memory, answers) ->
+            DiaryPage(memory, reader, answers = {
+                for (answer in answers) {
+                    val delete: () -> Unit = { scope.launch { pages.deleteAnswer(ref.id, answer.id) } }
+                    if (answer.text == null) QuestionSlip(answer, { paste(answer.id) }, delete)
+                    else AnswerSlip(answer, { actions.onAnswer(AnswerDraft(ref.id, answer.id, text = null, method = null)) }, delete)
+                }
+            }, actions.onOpenPhoto)
+            if (memory.photos.isNotEmpty()) {
+                RaisedButton(
+                    stringResource(R.string.ask_ai),
+                    { actions.onAsk(ref.id) },
+                    Modifier.padding(start = 4.dp, top = 24.dp),
+                    R.drawable.ic_ask,
+                )
+            }
+        }
+    }
+    if (hasNothingToPaste) {
+        PaperDialog(
+            title = stringResource(R.string.nothing_to_paste),
+            text = stringResource(R.string.bring_answer),
+            onDismiss = { hasNothingToPaste = false },
+            confirm = stringResource(R.string.ok),
+            onConfirm = { hasNothingToPaste = false },
+            dismiss = null,
+        )
     }
 }
 
@@ -158,7 +207,7 @@ private fun EmptyDiary(hasDraft: Boolean, actions: DiaryActions, modifier: Modif
 }
 
 @Composable
-private fun PageHeader(onEdit: () -> Unit, onDelete: () -> Unit) {
+private fun PageHeader(onEdit: () -> Unit, onPaste: () -> Unit, onDelete: () -> Unit) {
     var isMenuOpen by remember { mutableStateOf(false) }
     var isAsking by rememberSaveable { mutableStateOf(false) }
     Row(
@@ -170,6 +219,14 @@ private fun PageHeader(onEdit: () -> Unit, onDelete: () -> Unit) {
         Box {
             IconAction(R.drawable.ic_more, stringResource(R.string.more), { isMenuOpen = true })
             DropdownMenu(isMenuOpen, { isMenuOpen = false }, containerColor = LocalDiaryColors.current.slip) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.paste_ai_answer), style = MaterialTheme.typography.bodyLarge) },
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_ask), null) },
+                    onClick = {
+                        isMenuOpen = false
+                        onPaste()
+                    },
+                )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.delete), style = MaterialTheme.typography.bodyLarge) },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_torn_out), null) },

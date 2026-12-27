@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The only folder that the camera app may write to. -->
+<!-- The camera app may write to the first folder. The second holds copies of photos that are sent to an AI app. -->
 <paths>
     <cache-path name="camera" path="camera/" />
+    <cache-path name="shared" path="clean-copies/" />
 </paths>

@@ -1,6 +1,7 @@
 package com.palnote.diary
 
 import android.app.Application
+import com.palnote.diary.ai.deleteOldCleanCopies
 import com.palnote.diary.data.DiaryDatabase
 import com.palnote.diary.data.PageStore
 import com.palnote.diary.data.photoKeys
@@ -27,6 +28,7 @@ class PalNoteApp : Application() {
         startAppearance(this)
         CoroutineScope(Dispatchers.IO).launch {
             deleteOldCameraPhoto(this@PalNoteApp)
+            deleteOldCleanCopies(this@PalNoteApp)
             pages.cleanUp()
         }
     }
