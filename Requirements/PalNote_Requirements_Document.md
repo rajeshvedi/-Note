@@ -3,7 +3,7 @@
 **Product:** पलNote\
 **Tagline:** Every Moment Has a Story.\
 **Document type:** Combined functional and technical requirements\
-**Version:** 1.7\
+**Version:** 1.8\
 **Status:** Approved by the product owner on 27 December 2026\
 **Platform:** Android only\
 **Date:** 27 December 2026
@@ -199,7 +199,7 @@ The proof of concept in the technology section comes first.
   -----------------------------------------------------------------------
   Release  Contents                                 Requirements
   -------- ---------------------------------------- ---------------------
-  1        Diary book with page-flip, images,       All 86 P0
+  1        Diary book with page-flip, images,       All 87 P0
            notes, Trash, drafts, English and Hindi, requirements
            light and dark modes, search, app lock,
            AI handoff with paste or share back,
@@ -467,6 +467,14 @@ integration mechanisms.
   FR-131   The application shall offer to copy the prompt       P0
            before handoff, because an assistant may receive the
            image without the prompt.
+
+  FR-170   The application shall ask the AI assistant for an    P0
+           answer of one or two short lines, at most 160
+           characters. The user shall see this request before
+           sending. If a longer answer comes back, the
+           application shall let the user shorten it before
+           saving, and shall never cut it without telling the
+           user.
   -----------------------------------------------------------------------
 
 ### 7.6 Search and retrieval
@@ -1803,6 +1811,9 @@ test results or later work.
 
   1.7      27 December 2026   NFR-017 added: the app must be super easy to
                               use
+
+  1.8      27 December 2026   FR-170 added: AI answers of one or two short
+                              lines
   -----------------------------------------------------------------------
 
 ------------------------------------------------------------------------

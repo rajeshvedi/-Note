@@ -3,11 +3,11 @@
 **Version:** 1.1\
 **Status:** Approved by the owner on 27 December 2026. Only section 8 may be coded so far.\
 **Date:** 27 December 2026\
-**Based on:** Requirements 1.7, UI requirements 1.1
+**Based on:** Requirements 1.8, UI requirements 1.1
 
 ## 1. Goal
 
-Build the first release of पलNote for Android: a private diary that works offline, looks like a real diary, and covers all 86 P0 requirements.
+Build the first release of पलNote for Android: a private diary that works offline, looks like a real diary, and covers all 87 P0 requirements.
 
 **Main rule: the app must be super easy to use.** If a feature works but is not easy, it is not finished.
 
@@ -15,7 +15,7 @@ Release 2 features, such as OCR, calendar, On this day and automatic backup, are
 
 ## 2. How this fits with the proof-of-concept plan
 
-The proof of concept comes first and is phase 0 here. It tests seven risky parts with a small throwaway project. Its results can change later phases, so the real app starts after stages 1 to 4 and 6 are done and the owner agrees to continue. Stages 5 and 7 must finish before the phase that needs them.
+The proof of concept comes first and is phase 0 here. It tests seven risky parts with a small throwaway project. Its results can change later phases, so the real app starts after stages 1 to 4 are done and the owner agrees to continue. Stages 5 and 7 must finish before the phase that needs them. The owner approved these changes on 27 December 2026: the checks of stage 6 are done in phases 1 and 2, reading text in images moves to release 2, and the Google Drive test on a phone must pass before phase 8.
 
 `Plans/PalNote_Proof_of_Concept_Plan.md` stays the detailed plan for that part.
 
@@ -81,14 +81,14 @@ Each phase follows the six steps in section 4 and ends with an app the owner can
 | No. | Phase | What the owner can do at the end | Needs |
 | --- | --- | --- | --- |
 | 0 | Proof of concept | See which risky parts work on real phones | Approval of this plan |
-| 1 | Foundation | Open an empty diary, and switch language and light or dark mode | Stages 1 to 4 and 6 |
+| 1 | Foundation | Open an empty diary, and switch language and light or dark mode | Stages 1 to 4 |
 | 2 | Pages and photos | Write, edit and delete pages with up to 2 photos | Phase 1 |
 | 3 | Diary book | Turn pages like a real diary and use Contents | Phase 2, stage 7 |
 | 4 | Search | Find pages by Hindi or English words, date, tag and category | Phase 2 |
 | 5 | Cover, owner and lock | See their name on the cover and lock the diary | Phase 3 |
 | 6 | Ask AI and sharing | Send a photo to an AI app and save the answer | Phase 5 |
 | 7 | Export, import and restore | Move the whole diary with one file | Phase 5, stage 5 |
-| 8 | Google Drive backup | Back up and restore through Google Drive | Phase 7 |
+| 8 | Google Drive backup | Back up and restore through Google Drive | Phase 7, stage 2 on a real phone |
 | 9 | Release | Install from Google Play | All |
 
 ### Phase 1: Foundation
@@ -153,7 +153,7 @@ FR-128 is tested again in phase 6. The backup and export parts of FR-169 are fin
 - Question screen, check screen, clean photo copy, handoff, paste or share back, answer review.
 - Receive photos and text shared from other apps.
 
-**Requirements:** FR-031, FR-032, FR-033, FR-034, FR-035, FR-040, FR-042, FR-043, FR-044, FR-046, FR-047, FR-048, FR-050, FR-051, FR-093, FR-121, FR-130, FR-131
+**Requirements:** FR-031, FR-032, FR-033, FR-034, FR-035, FR-040, FR-042, FR-043, FR-044, FR-046, FR-047, FR-048, FR-050, FR-051, FR-093, FR-121, FR-130, FR-131, FR-170
 
 **Check:** the shared copy has no location data. Cancel sends nothing. A saved answer stays separate from the user's note.
 
@@ -202,7 +202,7 @@ FR-128 is tested again in phase 6. The backup and export parts of FR-169 are fin
 | Structure | One app module with a folder per feature | Simple; split later only if needed |
 | Tests | Automatic tests for data, search, backup and images; checks on real phones for lock, sharing and page turn | These parts can lose data or fail only on real phones |
 
-To confirm in the proof of concept: that the SQLCipher build includes FTS5 with the Hindi settings. If not, choose another encrypted SQLite build before phase 1.
+Confirmed in the proof of concept: SQLCipher 4.22.0 includes FTS5 and works with the Hindi settings.
 
 Exact library versions are fixed at the start of phase 1. New libraries after that need approval.
 

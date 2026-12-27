@@ -2,7 +2,7 @@
 
 **Status:** Approved on 27 December 2026 with `Plans/PalNote_Implementation_Plan.md`, where it is phase 0. Only stage 1 may be coded so far.
 **Date:** 27 December 2026
-**Requirements:** `Requirements/PalNote_Requirements_Document.md`, version 1.7
+**Requirements:** `Requirements/PalNote_Requirements_Document.md`, version 1.8
 
 ## 1. Goal
 
@@ -36,7 +36,28 @@ The first two stages come first because a failure there would change the product
 **Pass:** the photo arrives in at least one assistant, the answer can be returned by share or paste, and the copy has no location data.
 **Fallback:** if the question does not arrive, copy it to the clipboard first. If no assistant accepts the photo, stop and review the AI feature with the owner.
 
+#### Second round: short answers
+
+Skipped by the owner on 27 December 2026. Short answers (FR-170) are first tested in phase 6 of the implementation plan. The changes below were not made.
+
+**Goal:** get answers of one or two short lines, and fix the two problems found in the first round. Requirements: FR-046, FR-131, FR-170.
+
+| File in `Source/poc/` | Change |
+| --- | --- |
+| `app/src/main/java/com/palnote/poc/MainActivity.kt` | 1. Add "Answer in one or two short lines, at most 160 characters, in the language of my question." to the question, and show it on the screen before sending |
+| | 2. Always copy the question when sending, and remove the checkbox. A short message says to paste it if the AI app shows only the photo |
+| | 3. If only a web link comes back, say "Only a link came back. Copy the answer in the AI app, then tap Paste the answer." |
+| | 4. Show how long the answer is, and mark it when it is over 160 characters |
+
+**Database:** none. **New libraries:** none.
+
+**Risk:** an AI app may ignore the request and still answer at length. The real app then asks the user to shorten the answer before saving. Copying the question replaces what the user had copied before.
+
+**Check:** the four existing tests pass, and each change is tried on an emulator. The owner then asks ChatGPT and Gemini three questions each, at least one in Hindi. The round passes if at least 5 of the 6 answers are within 160 characters.
+
 ### Stage 2: Google Drive backup
+
+Detailed plan: `Plans/PalNote_Stage_2_Google_Drive_Plan.md`
 
 1. Connect a test Google account with the `drive.file` permission only.
 2. Back up a sample diary of 50 pages and 100 images.
