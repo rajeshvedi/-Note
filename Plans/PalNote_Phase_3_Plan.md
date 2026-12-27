@@ -37,10 +37,11 @@ Changing the order of pages by hand (part of FR-016, P1) is not in this phase.
 
 ## 4. Order of work
 
-1. Reading the list for Contents, with a test of 10,000 made-up pages.
-2. Contents and Go to date.
-3. Page turn with the finger and the buttons, then the slide.
-4. Code review, all tests on the Galaxy A52, use as a mobile user.
+1. Fix the faults found in the phase 2 pictures: BUG-003 (last letter of a title cut off while editing), BUG-004 (date partly hidden on a new page in English at 200% text), and three small ones: tight calendar at 200%, a cut shadow in the Write menu, and the tick far from "Light mode" at 200%.
+2. Reading the list for Contents, with a test of 10,000 made-up pages.
+3. Contents and Go to date.
+4. Page turn with the finger and the buttons, then the slide.
+5. Code review, all tests on the Galaxy A52, use as a mobile user.
 
 ## 5. Files
 
@@ -56,6 +57,7 @@ All in `Source/PalNote/app/src/`. English and Hindi texts and icons are changed 
 | `media/PhotoView.kt`, `media/PhotoReader.kt` (changed) | Small cover photo for a row; keeps a few shown photos in memory |
 | `data/DiaryDatabase.kt`, `data/PageStore.kt` (changed) | Read the rows of Contents, find the nearest date |
 | `MainActivity.kt` (changed) | Open a page from Contents |
+| `editor/EditorScreen.kt`, `editor/WriteMenu.kt`, `ui/Buttons.kt` (changed) | The fixes in step 1 |
 
 | Other files | Purpose |
 | --- | --- |
@@ -84,6 +86,7 @@ None.
 | Go to date opens that date, or the nearest one with a message | Automatic |
 | Previous and next work with TalkBack | Button names checked automatically |
 | Every screen in both languages, light and dark, at 200% text size | Pictures, looked at one by one |
+| BUG-003 and BUG-004 are gone | Pictures of the editor before and after, on the Galaxy A52 |
 
 ## 9. Risks
 

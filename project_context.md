@@ -32,8 +32,10 @@ Add a row when a plan is approved.
 
 | ID | Found | Problem | How to reproduce | Requirement |
 | --- | --- | --- | --- | --- |
+| BUG-003 | 27 Dec 2026 | The right edge of the last letter of a title is cut off in the editor. The finished page is right | Edit a page titled "माँ के साथ नदी पर" | FR-107, UI-112 |
+| BUG-004 | 27 Dec 2026 | A new page opens scrolled down, so its date is partly hidden | English, 200% text size, Write, Text only | FR-107, UI-112 |
 
-None. The next ID is BUG-003.
+Fixes are in `Plans/PalNote_Phase_3_Plan.md`. The next ID is BUG-005.
 
 ## 4. Fixed bugs
 
