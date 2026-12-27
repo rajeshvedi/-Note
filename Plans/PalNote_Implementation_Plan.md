@@ -3,11 +3,11 @@
 **Version:** 1.1\
 **Status:** Approved by the owner on 27 December 2026. Only section 8 may be coded so far.\
 **Date:** 27 December 2026\
-**Based on:** Requirements 1.7, UI requirements 1.1
+**Based on:** Requirements 1.8, UI requirements 1.1
 
 ## 1. Goal
 
-Build the first release of पलNote for Android: a private diary that works offline, looks like a real diary, and covers all 86 P0 requirements.
+Build the first release of पलNote for Android: a private diary that works offline, looks like a real diary, and covers all 87 P0 requirements.
 
 **Main rule: the app must be super easy to use.** If a feature works but is not easy, it is not finished.
 
@@ -153,7 +153,7 @@ FR-128 is tested again in phase 6. The backup and export parts of FR-169 are fin
 - Question screen, check screen, clean photo copy, handoff, paste or share back, answer review.
 - Receive photos and text shared from other apps.
 
-**Requirements:** FR-031, FR-032, FR-033, FR-034, FR-035, FR-040, FR-042, FR-043, FR-044, FR-046, FR-047, FR-048, FR-050, FR-051, FR-093, FR-121, FR-130, FR-131
+**Requirements:** FR-031, FR-032, FR-033, FR-034, FR-035, FR-040, FR-042, FR-043, FR-044, FR-046, FR-047, FR-048, FR-050, FR-051, FR-093, FR-121, FR-130, FR-131, FR-170
 
 **Check:** the shared copy has no location data. Cancel sends nothing. A saved answer stays separate from the user's note.
 

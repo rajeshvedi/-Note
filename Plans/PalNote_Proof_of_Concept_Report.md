@@ -5,7 +5,7 @@
 
 ## Stage 1: AI handoff
 
-**Result:** open. The test app works. ChatGPT and Gemini still have to be tried on a real phone.
+**Result:** pass, with the fallback for Gemini. The photo reaches both ChatGPT and Gemini, and an answer can come back from both. Gemini does not take the question by itself. Answers are too long for a diary, so a second round is planned.
 
 ### Automatic tests
 
@@ -33,18 +33,22 @@ Done on the same emulator. A small stand-in app supplied a photo with a location
 
 ### Tried by the owner with real AI apps
 
-Phone and Android version: not recorded yet
+Tried on 27 December 2026. Phone: Samsung Galaxy A52. Android version: not recorded yet
 
 | Question | ChatGPT | Gemini |
 | --- | --- | --- |
-| Is the app offered in the share list? | | |
-| Did the photo arrive? | | |
-| Did the question arrive by itself? | | |
-| Did the answer come back by Share? | | |
-| Did the answer come back by Copy and Paste? | | |
+| Is the app offered in the share list? | Yes | Yes |
+| Did the photo arrive? | Yes | Yes |
+| Did the question arrive by itself? | Yes | No |
+| Did the answer come back by Share? | No, only a web link to the chat | Yes, after selecting the answer text and sharing it |
+| Did the answer come back by Copy and Paste? | Not reported | Not reported |
+| Was the answer short? | No | No |
 
 ### Findings for the real app
 
+- Always copy the question before sending, because Gemini receives only the photo.
+- ChatGPT's Share creates a web link. [Anyone who has the link can open the chat](https://help.openai.com/en/articles/7925741-chatgpt-shared-links-faq). The app must guide the user to Copy and Paste instead.
+- Answers are too long. The owner wants one or two lines (FR-170).
 - If the user copies the question but forgets to copy the answer, "Paste" returns the question. Phase 6 must notice this and say so.
 
 ### Not tested
