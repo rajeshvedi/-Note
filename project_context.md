@@ -6,7 +6,7 @@ This file records where the project stands. Requirements are in `Requirements/Pa
 
 ## 1. Current status
 
-The implementation plan for release 1 is approved. The requirement document is version 1.9 and the UI requirements are version 1.3.
+The implementation plan for release 1 is approved. The requirement document is version 1.9 and the UI requirements are version 1.4.
 
 Phase 0, stage 1 (AI handoff) is finished and passed, with a fallback for Gemini. Stage 2 (Google Drive) passes with a pretend Drive. The owner skipped the phone test, so the real Google Drive is unproven and must be tried before phase 8. The test app in `Source/poc/` is written and its automatic tests pass on an Android 11 emulator. The owner tried it on a phone: the photo reaches ChatGPT and Gemini, and answers can come back. Gemini does not take the question by itself, ChatGPT shares only a web link, and answers are too long. Stages 3 and 4 (Hindi search, encryption and lock) pass their automatic tests; the lock and speed have not been tried on a phone.
 
@@ -15,6 +15,10 @@ Phase 1, the foundation of the real app in `Source/PalNote/`, is built. All 13 a
 Phase 2, pages and photos, is written: write, read, change, delete and restore a memory with up to 2 photos. All 45 automatic tests passed on the owner's Galaxy A52. One settings test failed the first time and passed the second: it did not wait for the diary to load, and it is corrected but not yet run again on the phone. The check by hand passed too: a draft and a page survive closing by force, the text stays when the phone is turned, camera, gallery and file open, and a deleted page comes back. The owner replied "ok" to the phase 2 report on 27 December 2026.
 
 Phases 3 to 9 are written: page turning and Contents, search, cover with owner's details and lock, Ask AI, export and import, Google Drive backup, privacy policy and store page text. On 27 December 2026 all 122 automatic tests ran on the owner's Galaxy A52: 119 passed, 2 failed, 1 was skipped. `backReturnsToTheDiary` failed twice because the test looked for one "Search" text and found two; it is corrected but not yet run again. `filtersCanBeClearedWhenNothingIsFound` found no screen the first time and passed the second time; the cause is unknown. The skipped test needs a plain connection, which the phone refuses; it passes on the build machine. With 10,000 pages the Diary took 1.1 s, Contents 0.8 s and search 0.3 s, within NFR-009. The app started in 2.0 s. The pictures from the phone have not been looked at, the release build has not run on a phone, and the real Google Drive and sending to ChatGPT and Gemini from the app have not been tried.
+
+Version 1.1, the owner's observations of round 1, was installed on the owner's Galaxy A52 on 27 December 2026 over version 1.0. Of 138 automatic tests 133 passed, 4 failed and 1 was skipped. The 4 were all of `SettingsTest`: the diary lock is now on from the start, and the test did not open the locked diary. The test is corrected. The app started in 1.5 s; with 10,000 pages the Diary took 1.0 s, Contents 0.9 s and search 0.4 s. A copy of the database from before the update is on the phone, in the app's private folder `files/before-1.1`.
+
+Version 1.2, the owner's observations of round 2, is written. All 132 test runs passed on the build machine; the phone tests, with the 4 corrected settings tests, are to do.
 
 ## 2. Features
 
@@ -34,7 +38,8 @@ Status is Planned, In progress or Done. Done means its check has passed.
 | FR-074, FR-075, FR-077, FR-095, FR-113, FR-114, FR-117, FR-140, FR-141 | Save the diary in a file, bring it back by merge or replace, delete all data (phase 7) | In progress, automatic tests passed on the phone, check by hand to do | `Source/PalNote/` (`backup/`, `settings/PrivacyScreen.kt`) | 27 Dec 2026 |
 | FR-006, FR-070, FR-072, FR-076, FR-081 to FR-083, FR-115 | Google Drive: connect, back up, restore, recovery key, reminder (phase 8). Tested with a pretend Drive only; the real one needs the owner's Google Cloud project | In progress, automatic tests passed on the phone, check by hand to do | `Source/PalNote/` (`backup/`) | 27 Dec 2026 |
 | FR-165 | Privacy policy in both languages, store page text, release build without a signing key (phase 9) | In progress, automatic tests passed on the phone, check by hand to do | `Source/PalNote/` (`res/raw`), `Requirements/PalNote_Store_Page.md` | 27 Dec 2026 |
-| FR-002, FR-012, FR-015, FR-101, FR-171 | Owner's observations, round 1: cover at every start, lock on by default, crop, page slider, tearing a page with Undo, one menu, lighter paper, title before date | In progress, all tests passed on the build machine, phone tests to do | `Source/PalNote/` (`owner/Cover.kt`, `lock/`, `media/CropScreen.kt`, `book/PageSlider.kt`, `book/PageTear.kt`) | 27 Dec 2026 |
+| FR-002, FR-012, FR-015, FR-101, FR-171 | Owner's observations, round 1: cover at every start, lock on by default, crop, page slider, tearing a page with Undo, one menu, lighter paper, title before date | In progress, automatic tests passed on the phone, check by hand to do | `Source/PalNote/` (`owner/Cover.kt`, `lock/`, `media/CropScreen.kt`, `book/PageSlider.kt`, `book/PageTear.kt`) | 27 Dec 2026 |
+| FR-010, FR-011, FR-040, FR-101 | Owner's observations, round 2: italic font for the name, Ask AI only on the page, date above Ask AI, photos at their own angle and two side by side | In progress, all tests passed on the build machine, phone tests to do | `Source/PalNote/` (`book/DiaryPage.kt`, `media/PhotoView.kt`, `ui/Type.kt`) | 27 Dec 2026 |
 
 Add a row when a plan is approved.
 
@@ -62,6 +67,7 @@ Newest first. Only decisions the owner has made.
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 27 Dec 2026 | Round 2 plan approved: Tiro Devanagari Hindi Italic for the owner's name (font B), Ask AI not in the menu, date at the end of the page, tilted photos, two side by side | Owner's choice |
 | 27 Dec 2026 | New app icon with a smaller loop and a larger name (`Source/Images/Final Logo/App icon 2/`). The logo on the cover stays | Owner's request and approval |
 | 27 Dec 2026 | Plan for the first observations approved: cover at every start as in the sample screens, lock on by default, crop, slider, tearing a page, lighter paper, title before date. Profile save (point 9) dropped | Owner's approval |
 | 27 Dec 2026 | Plan for phases 4 to 9 approved: libraries AndroidX Biometric 1.4.0 and Google play-services-auth 22.0.0, ChatGPT and Gemini as first AI apps, and the app asks whose owner details to keep when two diaries are merged | Owner's approval |
@@ -103,10 +109,10 @@ Still open: see "Open decisions" in the requirement document. The first AI assis
 
 ## 6. Next step
 
-0. The owner tried version 1.0 and gave 10 observations, then said that Contents works and removed point 9 (profile save). The plan `Plans/PalNote_Observations_Round_1_Plan.md` for the other 9, and for the later change of the cover (no language switch, no year, name below Open diary), waits for approval.
-1. Try by hand on the Galaxy A52: fingerprint, turning the phone, ChatGPT and Gemini, sharing into the diary, export and import. Run the corrected settings test again.
+0. Install version 1.2 on the Galaxy A52 and run its tests and `SettingsTest`.
+1. Try by hand on the Galaxy A52: fingerprint, turning the phone, ChatGPT and Gemini, sharing into the diary, export and import, crop, slider and tearing a page.
 2. The owner creates the Google Cloud project (section 7 of `Plans/PalNote_Phases_4_to_9_Plan.md`), then the real Google Drive is tried.
-3. The owner merges the pull requests of phases 0 to 9 in that order.
+3. The owner merges the pull requests of phases 0 to 9 and of the observations in that order.
 4. Record the result of each acceptance criterion. Then the owner's part of `Requirements/PalNote_Store_Page.md`. Publishing needs a separate go-ahead.
 
 Until backup has passed on the phone, only made-up memories belong in the app.

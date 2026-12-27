@@ -150,6 +150,8 @@ class ScreensTest {
     private fun checkDiaryWithMemories() {
         waitForPage(2)
         waitForPhotos(2)
+        val (first, second) = compose.onAllNodes(hasContentDescription(text(R.string.photo)) and isPicture, useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot }
+        assertTrue("two photos side by side", first.center.x < second.left && first.center.y in second.top..second.bottom)
         check("Page")
         checkSlider()
         checkTear()
@@ -159,6 +161,7 @@ class ScreensTest {
         tapDescription(R.string.more)
         waitFor(R.string.edit)
         saveScreenshot("${version.name}-More", compose.onNode(isPopup()))
+        compose.onNode(hasText(text(R.string.ask_ai)) and hasAnyAncestor(isPopup())).assertDoesNotExist()
         compose.onNode(hasText(text(R.string.edit)) and hasClickAction()).performClick()
         waitFor(R.string.use_as_cover)
         waitForPhotos(2)

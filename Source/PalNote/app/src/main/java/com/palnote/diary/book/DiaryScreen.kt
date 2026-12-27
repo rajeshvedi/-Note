@@ -217,7 +217,6 @@ private fun OpenPage(
                 Box(Modifier.weight(1f).padding(start = 4.dp, end = 8.dp)) { slider() }
                 PageMenu(
                     onEdit = { page?.let { (memory) -> actions.onEdit(ref.id, memory) } },
-                    onAsk = { actions.onAsk(ref.id) }.takeIf { page?.first?.photos.isNullOrEmpty().not() },
                     onPaste = { paste(answerId = null) },
                     onDelete = onDelete,
                 )
@@ -237,7 +236,7 @@ private fun OpenPage(
                 RaisedButton(
                     stringResource(R.string.ask_ai),
                     { actions.onAsk(ref.id) },
-                    Modifier.padding(start = 4.dp, top = 24.dp),
+                    Modifier.padding(start = 4.dp, top = 10.dp),
                     R.drawable.ic_ask,
                 )
             }
@@ -290,7 +289,7 @@ private fun EmptyDiary(hasDraft: Boolean, actions: DiaryActions) = BookPage {
 
 /** Everything that can be done with the page. It is out of the way of who only wants to read. */
 @Composable
-private fun PageMenu(onEdit: () -> Unit, onAsk: (() -> Unit)?, onPaste: () -> Unit, onDelete: () -> Unit) {
+private fun PageMenu(onEdit: () -> Unit, onPaste: () -> Unit, onDelete: () -> Unit) {
     var isOpen by remember { mutableStateOf(false) }
 
     @Composable
@@ -306,7 +305,6 @@ private fun PageMenu(onEdit: () -> Unit, onAsk: (() -> Unit)?, onPaste: () -> Un
         IconAction(R.drawable.ic_more, stringResource(R.string.more), { isOpen = true })
         DropdownMenu(isOpen, { isOpen = false }, containerColor = LocalDiaryColors.current.slip) {
             Item(R.string.edit, R.drawable.ic_write, onEdit)
-            if (onAsk != null) Item(R.string.ask_ai, R.drawable.ic_ask, onAsk)
             Item(R.string.paste_ai_answer, R.drawable.ic_text, onPaste)
             Item(R.string.delete, R.drawable.ic_torn_out, onDelete)
         }

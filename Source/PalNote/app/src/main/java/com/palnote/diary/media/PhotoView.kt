@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,7 +32,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.palnote.diary.R
 import com.palnote.diary.data.Crop
 import com.palnote.diary.data.MediaFile
@@ -62,18 +65,41 @@ private fun readOrNull(read: () -> Bitmap?) =
         null
     }
 
-/** The [crop] of a photo, or all of it, held on the page by paper corners. [index] gives every second photo another tilt. */
+/** Width by height of the part that is shown. */
+fun MediaFile.shape(crop: Crop?) = width * (crop?.width ?: 1f) / (height * (crop?.height ?: 1f))
+
+/**
+ * How far the photos of one page lean, in degrees, as if stuck in by hand. It comes from the first photo, so it is
+ * the same whenever the page is opened. The second photo leans the other way.
+ */
+fun tilts(photoIds: List<String>): List<Float> {
+    val side = if (photoIds.firstOrNull().hashCode() % 2 == 0) 1 else -1
+    return photoIds.mapIndexed { index, id ->
+        val degrees = 1.5f + (id.hashCode() / 2).mod(26) / 10f
+        if (index % 2 == 0) side * degrees else -side * degrees
+    }
+}
+
+/** The [crop] of a photo, or all of it, held on the page by paper corners and leaning by [tilt] degrees. */
 @Composable
-fun PhotoView(photo: MediaFile, crop: Crop?, index: Int, reader: PhotoReader, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+fun PhotoView(
+    photo: MediaFile,
+    crop: Crop?,
+    tilt: Float,
+    reader: PhotoReader,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+    maxHeight: Dp = 440.dp,
+) {
     val colors = LocalDiaryColors.current
     val loaded by loadPhoto(photo, crop, reader::preview)
     val description = stringResource(R.string.photo)
-    Box(modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 8.dp), Alignment.Center) {
-        val shape = photo.width * (crop?.width ?: 1f) / (photo.height * (crop?.height ?: 1f))
+    Box(modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 8.dp), Alignment.Center) {
+        val shape = photo.shape(crop)
         Box(
             Modifier
-                .rotate(if (index % 2 == 0) -1.2f else 1f)
-                .heightIn(max = 440.dp)
+                .rotate(tilt)
+                .heightIn(max = maxHeight)
                 .aspectRatio(shape, matchHeightConstraintsFirst = shape < 0.8f)
                 .raised(RoundedCornerShape(2.dp))
                 .corners(colors.contentsTab)
@@ -94,6 +120,7 @@ fun PhotoView(photo: MediaFile, crop: Crop?, index: Int, reader: PhotoReader, on
                             stringResource(R.string.photo_not_shown),
                             Modifier.padding(8.dp),
                             textAlign = TextAlign.Center,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 17.sp),
                             style = MaterialTheme.typography.bodyLarge,
                         )
                     }

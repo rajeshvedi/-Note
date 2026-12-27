@@ -1,6 +1,6 @@
 # पलNote: UI Requirements
 
-**Version:** 1.3\
+**Version:** 1.4\
 **Status:** Approved by the owner on 27 December 2026\
 **Date:** 27 December 2026\
 **Applies to:** Release 1 (Android)
@@ -99,12 +99,12 @@ Every `UI-` requirement here is for release 1. Items marked **Chosen** were deci
 | ID | Requirement | Related |
 | --- | --- | --- |
 | UI-020 | The page shall be cream paper with faint writing lines under the note. In dark mode it shall be dark paper. | |
-| UI-021 | Content shall appear in this order: title, date, photos, note, AI answers, category and tags. The date shall be one small, quiet line. **Chosen** Empty parts shall not leave a gap or a label. | FR-010 |
-| UI-022 | Photos shall look like prints held by photo corners, with a slight tilt, and shall be shown whole, or as the user cropped them. Two photos shall be placed one above the other, cover image first. | FR-011, FR-018 |
+| UI-021 | Content shall appear in this order: title, photos, note, AI answers, category and tags, date. The date shall be one small, quiet line, just above Ask AI. **Chosen** Empty parts shall not leave a gap or a label. | FR-010 |
+| UI-022 | Photos shall look like prints held by photo corners, and shall be shown whole, or as the user cropped them. Each photo shall have its own tilt, which stays the same. **Chosen** Two photos shall stand side by side and lean apart, cover image first, so that the page stays short. In the editor they stay one above the other, because each has its own buttons. | FR-011, FR-018 |
 | UI-023 | Tapping a photo shall open it full screen with zoom and its details: date, size and file type. | FR-024 |
 | UI-024 | Saved AI answers shall appear on a folded paper slip clipped below the note, labelled "AI answer" and showing the question. Tapping shall open or fold the full answer, the date and the provider name if known. **Chosen** (folded box) | FR-031, FR-048 |
 | UI-025 | An open AI answer shall say that it may contain mistakes. | FR-050 |
-| UI-026 | Nothing shall be above the memory. One menu button beside the slider shall offer Edit, Ask AI, Paste AI answer and Delete. **Chosen** Ask AI shall also be at the end of the page. Ask AI shall appear only when the page has a photo. | FR-014, FR-040 |
+| UI-026 | Nothing shall be above the memory. One menu button beside the slider shall offer Edit, Paste AI answer and Delete. **Chosen** Ask AI shall be only at the end of the page, and shall appear only when the page has a photo. | FR-014, FR-040 |
 | UI-027 | Pulling the page with two fingers shall tear it along the spine and follow the fingers, with a light vibration. Let go early, it shall close again. Delete shall play the same tear. **Chosen** | FR-015 |
 | UI-119 | After a page is torn out, "Page torn out" with Undo shall be shown for 7 seconds, or longer if the phone's accessibility settings ask for it, and say that the page is kept for 30 days. | FR-015, FR-111 |
 | UI-028 | The card of the slider and Contents shall show page numbers. Numbers follow date order, so they change when an older memory is added. | FR-016 |
@@ -232,7 +232,7 @@ The contrast of the text colours was calculated. All are above 4.5:1; the lowest
 | UI-107 | The one main action on a screen shall be a filled plum button. | NFR-010 |
 | UI-108 | Shadows shall not slow page turning or scrolling. This shall be tested on an older phone. | NFR-009 |
 | UI-101 | Dark mode shall not change or dim the user's photos. | FR-106 |
-| UI-102 | The title and note shall use a handwriting font, and buttons, labels and settings a plain font. Both shall support Hindi and English and be supplied with the app. First candidates are Kalam for writing, Mukta for controls and Yatra One for the cover title, subject to a check on real phones. | FR-102 |
+| UI-102 | The title and note shall use a handwriting font, and buttons, labels and settings a plain font. Both shall support Hindi and English and be supplied with the app. First candidates are Kalam for writing, Mukta for controls and Tiro Devanagari Hindi Italic for the owner's name on the cover, subject to a check on real phones. | FR-102 |
 | UI-103 | Note text shall be 16 sp or larger before the phone's text size setting is applied. | FR-107 |
 | UI-104 | The app icon and logo shall use the approved files in `Source/Images/Final Logo/`: a gold infinity loop with three photos and the name पलNote. The loop and name shall run evenly from `#F9DF9F` to `#EDBF62`, with no dark patches. The single-colour icon shall use the plain loop. The app icon shall use `App icon 2` in that folder, which has a smaller loop and a larger name. **Chosen** | |
 

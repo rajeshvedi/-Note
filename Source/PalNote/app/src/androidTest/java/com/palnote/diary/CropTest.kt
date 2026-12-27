@@ -15,7 +15,9 @@ import com.palnote.diary.media.Grip
 import com.palnote.diary.media.PhotoReader
 import com.palnote.diary.media.dragged
 import com.palnote.diary.media.gripAt
+import com.palnote.diary.media.tilts
 import java.time.LocalDate
+import kotlin.math.abs
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -60,6 +62,17 @@ class CropTest {
         assertEquals(1f, moved.right, 0.001f)
         assertEquals(0f, moved.top, 0.001f)
         assertEquals(middle.width, moved.width, 0.001f)
+    }
+
+    @Test
+    fun aPhotoAlwaysLeansTheSameWayAndTwoLeanApart() {
+        val many = List(40) { listOf("photo $it", "other $it") }.map(::tilts)
+        for ((first, second) in many) {
+            assertTrue(first * second < 0)
+            for (tilt in listOf(first, second)) assertTrue("$tilt", abs(tilt) in 1.5f..4f)
+        }
+        assertTrue(many.map { it.first() }.distinct().size > 10)
+        assertEquals(tilts(listOf("photo 1", "other 1")), many[1])
     }
 
     @Test

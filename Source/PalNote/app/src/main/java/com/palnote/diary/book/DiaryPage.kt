@@ -5,12 +5,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
@@ -20,6 +22,8 @@ import com.palnote.diary.data.Crop
 import com.palnote.diary.data.Memory
 import com.palnote.diary.media.PhotoReader
 import com.palnote.diary.media.PhotoView
+import com.palnote.diary.media.shape
+import com.palnote.diary.media.tilts
 import com.palnote.diary.ui.ButtonShape
 import com.palnote.diary.ui.LocalDiaryColors
 import com.palnote.diary.ui.currentLocale
@@ -37,11 +41,7 @@ fun DiaryPage(memory: Memory, reader: PhotoReader, answers: @Composable () -> Un
             if (memory.title.isNotBlank()) {
                 Text(memory.title, color = colors.pen, style = MaterialTheme.typography.headlineMedium)
             }
-            PageDate(memory.day)
-            memory.photos.forEachIndexed { index, photo ->
-                val crop = memory.crops[photo.id]
-                PhotoView(photo, crop, index, reader, onOpen = { onOpenPhoto(photo.id, crop) })
-            }
+            PagePhotos(memory, reader, onOpenPhoto)
             if (memory.note.isNotBlank()) {
                 val style = MaterialTheme.typography.headlineSmall
                 Text(memory.note, Modifier.fillMaxWidth().writingLines(style), color = colors.pen, style = style)
@@ -50,7 +50,19 @@ fun DiaryPage(memory: Memory, reader: PhotoReader, answers: @Composable () -> Un
     }
     answers()
     PageLabels(memory)
+    PageDate(memory.day, Modifier.padding(top = 20.dp))
 }
+
+/** Two photos share the width by their shapes, so that the page stays short. */
+@Composable
+private fun PagePhotos(memory: Memory, reader: PhotoReader, onOpen: (photoId: String, crop: Crop?) -> Unit) =
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        val tilts = tilts(memory.photos.map { it.id })
+        memory.photos.forEachIndexed { index, photo ->
+            val crop = memory.crops[photo.id]
+            PhotoView(photo, crop, tilts[index], reader, { onOpen(photo.id, crop) }, Modifier.weight(photo.shape(crop).coerceIn(0.7f, 1.4f)))
+        }
+    }
 
 /** One quiet line, because the memory matters more than its date. */
 @Composable

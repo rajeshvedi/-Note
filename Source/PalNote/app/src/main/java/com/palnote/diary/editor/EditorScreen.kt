@@ -57,6 +57,7 @@ import com.palnote.diary.media.PhotoView
 import com.palnote.diary.media.deleteCameraPhoto
 import com.palnote.diary.media.isFromCamera
 import com.palnote.diary.media.rememberPhotoSources
+import com.palnote.diary.media.tilts
 import com.palnote.diary.ui.BookPage
 import com.palnote.diary.ui.IconAction
 import com.palnote.diary.ui.LocalDiaryColors
@@ -120,13 +121,13 @@ fun EditorScreen(
     ) {
         if (memory != null) {
             PaperField(editor.title, stringResource(R.string.title_hint), MaterialTheme.typography.headlineMedium)
+            EditorPhotos(memory, editor, reader, onOpenPhoto, onAdd = { isChoosingPhoto = true })
+            NoteField(editor, scroll, startHere = memory.photos.isEmpty() && newPhotos.isEmpty())
+            PageLabels(memory)
             PageDate(
                 memory.day,
                 Modifier.fillMaxWidth().clickable(role = Role.Button) { openDetail = Detail.Date }.heightIn(min = 48.dp).wrapContentHeight(),
             )
-            EditorPhotos(memory, editor, reader, onOpenPhoto, onAdd = { isChoosingPhoto = true })
-            NoteField(editor, scroll, startHere = memory.photos.isEmpty() && newPhotos.isEmpty())
-            PageLabels(memory)
         }
     }
 
@@ -171,9 +172,17 @@ private fun EditorPhotos(
     onOpenPhoto: (photoId: String, crop: Crop?) -> Unit,
     onAdd: () -> Unit,
 ) = Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val tilts = tilts(memory.photos.map { it.id })
     memory.photos.forEachIndexed { index, photo ->
         val crop = memory.crops[photo.id]
-        PhotoView(photo, crop, index, reader, onOpen = { onOpenPhoto(photo.id, crop) })
+        PhotoView(
+            photo,
+            crop,
+            tilts[index],
+            reader,
+            onOpen = { onOpenPhoto(photo.id, crop) },
+            maxHeight = if (memory.photos.size > 1) 220.dp else 440.dp,
+        )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             RaisedButton(stringResource(R.string.crop), { editor.startCrop(photo) }, icon = R.drawable.ic_crop)
             RaisedButton(
