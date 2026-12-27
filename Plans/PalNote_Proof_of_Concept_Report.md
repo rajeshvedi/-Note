@@ -65,7 +65,7 @@ Tried on 27 December 2026. Phone: Samsung Galaxy A52. Android 14
 
 ## Stage 2: Google Drive backup
 
-**Result:** open. The test app works with a pretend Drive. The real Google Drive still has to be tried on a phone.
+**Result:** accepted by the owner on 27 December 2026 without the phone test. The test app works with a pretend Drive. Whether sign-in and the real Google Drive work is assumed, not proven. This must be tried before phase 8 starts.
 
 ### Automatic tests
 
@@ -91,11 +91,11 @@ On the same emulator, the test diary of 50 pages and 100 pictures (48 MB) was ma
 
 | Step | Result |
 | --- | --- |
-| Connect, back up, compare | |
-| Flight mode during a backup, then retry | |
-| Uninstall, reinstall, connect, restore | |
-| Restore on a second phone | |
-| Open again after 8 days: does Google ask for approval? | |
+| Connect, back up, compare | Not tested |
+| Flight mode during a backup, then retry | Not tested |
+| Uninstall, reinstall, connect, restore | Not tested |
+| Restore on a second phone | Not tested |
+| Open again after 8 days: does Google ask for approval? | Not tested |
 
 ### Findings for the real app
 

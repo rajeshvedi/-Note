@@ -8,7 +8,7 @@ This file records where the project stands. Requirements are in `Requirements/Pa
 
 The implementation plan for release 1 is approved. The requirement document is version 1.8 and the UI requirements are version 1.1.
 
-Phase 0, stage 1 (AI handoff) is finished and passed, with a fallback for Gemini. Stage 2 (Google Drive) is under way: the test is written and passes with a pretend Drive. The real Google Drive has not been tried yet. The test app in `Source/poc/` is written and its automatic tests pass on an Android 11 emulator. The owner tried it on a phone: the photo reaches ChatGPT and Gemini, and answers can come back. Gemini does not take the question by itself, ChatGPT shares only a web link, and answers are too long. The real app, `Source/PalNote/`, is not started, and no database exists.
+Phase 0, stage 1 (AI handoff) is finished and passed, with a fallback for Gemini. Stage 2 (Google Drive) passes with a pretend Drive. The owner skipped the phone test, so the real Google Drive is unproven and must be tried before phase 8. The test app in `Source/poc/` is written and its automatic tests pass on an Android 11 emulator. The owner tried it on a phone: the photo reaches ChatGPT and Gemini, and answers can come back. Gemini does not take the question by itself, ChatGPT shares only a web link, and answers are too long. The real app, `Source/PalNote/`, is not started, and no database exists.
 
 ## 2. Features
 
@@ -17,7 +17,7 @@ Status is Planned, In progress or Done. Done means its check has passed.
 | Requirement | Feature | Status | Main files | Updated |
 | --- | --- | --- | --- | --- |
 | FR-042, FR-046, FR-121, FR-130, FR-131 | AI handoff test, throwaway (phase 0, stage 1) | Done | `Source/poc/` | 27 Dec 2026 |
-| FR-070, FR-072, FR-076, FR-077 | Google Drive backup test, throwaway (phase 0, stage 2) | In progress | `Source/poc/` | 27 Dec 2026 |
+| FR-070, FR-072, FR-076, FR-077 | Google Drive backup test, throwaway (phase 0, stage 2) | In progress, phone test skipped | `Source/poc/` | 27 Dec 2026 |
 
 Add a row when a plan is approved.
 
@@ -41,6 +41,7 @@ Newest first. Only decisions the owner has made.
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 27 Dec 2026 | Skip the Google Drive phone test, assume it works, and move on | Owner's choice |
 | 27 Dec 2026 | Google Drive test plan approved | Owner's approval |
 | 27 Dec 2026 | No second round of the AI test. Test short answers, copying the question and the ChatGPT link message in phase 6 | Owner's choice |
 | 27 Dec 2026 | AI answers of one or two short lines (FR-170) | Owner's request after trying the test app |
@@ -72,7 +73,7 @@ Still open: see "Open decisions" in the requirement document. The first AI assis
 
 ## 6. Next step
 
-The owner sets up the Google Cloud project and does the phone checks in `Plans/PalNote_Stage_2_Google_Drive_Plan.md`. Record the results in the proof-of-concept report. Then plan stage 3 and wait for approval.
+The owner approves `Plans/PalNote_Stage_3_Search_and_Lock_Plan.md`, the last test before the real app. Before phase 8, the Google Drive phone checks in `Plans/PalNote_Stage_2_Google_Drive_Plan.md` must pass.
 
 ## How to update this file
 
