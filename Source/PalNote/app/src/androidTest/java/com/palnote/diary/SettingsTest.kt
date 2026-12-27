@@ -102,7 +102,7 @@ class SettingsTest {
     @Test
     fun backReturnsToTheDiary() {
         tap("Search")
-        compose.onNodeWithText("Search will work when you have memories").assertIsDisplayed()
+        compose.onNodeWithText("Search").assertIsSelected()
         app.onActivity { it.onBackPressedDispatcher.onBackPressed() }
 
         compose.onNodeWithText("Diary").assertIsSelected()

@@ -159,7 +159,6 @@ fun Diary(
     val kept = rememberSaveableStateHolder()
     val owner by remember(pages) { pages.owner() }.collectAsState(null)
     var isWelcomed by rememberSaveable { mutableStateOf(isWelcomed(context)) }
-
     var startAt by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
 
     if (!isWelcomed) {
@@ -194,6 +193,8 @@ fun Diary(
                 startAt,
                 onDeleted = {
                     lock.forget()
+                    // The next diary opens at its first page, not where this one was left.
+                    kept.removeState("book")
                     setWelcomed(context, false)
                     isWelcomed = false
                 },

@@ -170,6 +170,7 @@
     <string name="welcome_restore">आपने दूसरे फ़ोन पर पलNote इस्तेमाल किया है? आपकी डायरी वहाँ से भी वापस आ सकती है।</string>
     <string name="backup_later">इसे बाद में सेटिंग्स में भी लगा सकते हैं।</string>
     <string name="privacy">गोपनीयता</string>
+    <string name="privacy_policy">गोपनीयता नीति</string>
     <string name="delete_diary">डायरी का सारा डेटा हटाएँ</string>
     <string name="delete_diary_title">पूरी डायरी हटाएँ?</string>
     <string name="delete_diary_text">इस फ़ोन से सभी पन्ने, तस्वीरें, उत्तर और आपकी जानकारी हट जाएगी। Google Drive या फ़ाइल में रखी कॉपी वहीं रहेगी, जब तक आप उसे खुद न हटाएँ।</string>
