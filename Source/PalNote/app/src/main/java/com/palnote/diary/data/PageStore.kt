@@ -13,6 +13,7 @@ import java.util.UUID
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 const val MAX_PHOTOS = 2
 const val DAYS_IN_TORN_OUT = 30L
@@ -28,6 +29,16 @@ data class Memory(
 ) {
     val isEmpty get() = title.isBlank() && note.isBlank() && photos.isEmpty()
 }
+
+enum class Gender { Female, Male, Other, NotSaid }
+
+/** Whose diary it is. Every detail is optional. */
+data class Owner(
+    val name: String? = null,
+    val birthday: LocalDate? = null,
+    val gender: Gender? = null,
+    val photoId: String? = null,
+)
 
 /** Every change of a page goes through here, so that its rules hold everywhere. */
 class PageStore(
@@ -132,6 +143,33 @@ class PageStore(
         return photo
     }
 
+    fun owner(): Flow<Owner> = dao.owner().map { profile ->
+        Owner(
+            profile?.name,
+            profile?.dateOfBirth?.let(LocalDate::parse),
+            profile?.gender?.let(Gender::valueOf),
+            profile?.photoId,
+        )
+    }
+
+    suspend fun saveOwner(owner: Owner) {
+        var oldPhotoId: String? = null
+        database.withWriteTransaction {
+            val known = dao.owner().first()
+            oldPhotoId = known?.photoId
+            val profile = OwnerProfile(
+                id = known?.id ?: newId(),
+                name = owner.name?.trim()?.ifEmpty { null },
+                dateOfBirth = owner.birthday?.toString(),
+                gender = owner.gender?.name,
+                photoId = owner.photoId,
+                sync = known?.let { changed(it.sync) } ?: newSync(),
+            )
+            dao.save(profile)
+        }
+        removeUnused(setOfNotNull(oldPhotoId))
+    }
+
     suspend fun tearOut(pageId: String) = changePage(pageId) { it.copy(trashedAt = now()) }
 
     suspend fun restore(pageId: String) = changePage(pageId) { it.copy(trashedAt = null) }
@@ -179,8 +217,9 @@ class PageStore(
     }
 
     /** Only photos that belonged to a changed page, because others may just be on their way to one. */
-    private suspend fun removeUnused(candidates: List<PagePhoto>) {
-        val ids = candidates.map { it.mediaFileId }.toSet()
+    private suspend fun removeUnused(candidates: List<PagePhoto>) = removeUnused(candidates.map { it.mediaFileId }.toSet())
+
+    private suspend fun removeUnused(ids: Set<String>) {
         dao.unusedPhotos(before = Long.MAX_VALUE).filter { it.id in ids }.forEach { remove(it) }
     }
 

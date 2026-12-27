@@ -199,7 +199,7 @@ class EditorTest {
         compose.onNodeWithText("Edit").assertIsEnabled()
     }
 
-    private fun showDiary() = compose.setContent { DiaryTheme { Book(diary.pages) } }
+    private fun showDiary() = compose.setContent { DiaryTheme { Book(diary.pages, diary.lock, TestCheck()) } }
 
     private fun editor(): EditorState {
         val id = runBlocking { diary.pages.startDraft(Memory(LocalDate.now())) }

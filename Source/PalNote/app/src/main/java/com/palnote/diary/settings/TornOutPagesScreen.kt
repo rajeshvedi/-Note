@@ -3,7 +3,6 @@ package com.palnote.diary.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -19,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -31,8 +29,8 @@ import com.palnote.diary.data.Memory
 import com.palnote.diary.data.PageStore
 import com.palnote.diary.data.TornOutPage
 import com.palnote.diary.ui.BookPage
-import com.palnote.diary.ui.IconAction
 import com.palnote.diary.ui.LocalDiaryColors
+import com.palnote.diary.ui.PageHeading
 import com.palnote.diary.ui.PageTitle
 import com.palnote.diary.ui.PaperDialog
 import com.palnote.diary.ui.RaisedButton
@@ -52,11 +50,7 @@ fun TornOutPagesScreen(pages: PageStore, onBack: () -> Unit, modifier: Modifier 
 
     BookPage(
         modifier,
-        header = {
-            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconAction(R.drawable.ic_previous, stringResource(R.string.back), onBack)
-            }
-        },
+        header = { PageHeading(onBack) },
     ) {
         PageTitle(stringResource(R.string.torn_out_pages))
         val found = all

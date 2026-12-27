@@ -64,6 +64,12 @@ interface PageDao {
     @Upsert
     suspend fun save(pagePhoto: PagePhoto)
 
+    @Upsert
+    suspend fun save(owner: OwnerProfile)
+
+    @Query("SELECT * FROM owner_profile WHERE deletedAt IS NULL LIMIT 1")
+    fun owner(): Flow<OwnerProfile?>
+
     @Insert
     suspend fun insert(device: Device)
 

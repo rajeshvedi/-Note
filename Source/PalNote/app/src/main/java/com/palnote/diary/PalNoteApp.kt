@@ -4,6 +4,7 @@ import android.app.Application
 import com.palnote.diary.data.DiaryDatabase
 import com.palnote.diary.data.PageStore
 import com.palnote.diary.data.photoKeys
+import com.palnote.diary.lock.DiaryLock
 import com.palnote.diary.media.PhotoStore
 import com.palnote.diary.media.deleteOldCameraPhoto
 import com.palnote.diary.settings.startAppearance
@@ -18,6 +19,8 @@ class PalNoteApp : Application() {
         val photos = PhotoStore(File(filesDir, "photos"), File(cacheDir, "previews"), photoKeys(this)::key)
         PageStore(DiaryDatabase.open(this), photos)
     }
+
+    val lock by lazy { DiaryLock(this) }
 
     override fun onCreate() {
         super.onCreate()

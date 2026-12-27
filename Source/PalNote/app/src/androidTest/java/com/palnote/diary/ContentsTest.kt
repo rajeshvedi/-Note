@@ -106,7 +106,7 @@ class ContentsTest {
         diary.pages.run { publish(startDraft(Memory(LocalDate.parse(day), title, note, photos = photos))) }
 
     private fun showContents() {
-        compose.setContent { DiaryTheme { Book(diary.pages) } }
+        compose.setContent { DiaryTheme { Book(diary.pages, diary.lock, TestCheck()) } }
         compose.onNode(hasText("Contents") and isSelectable()).performClick()
         taps++
     }

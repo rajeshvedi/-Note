@@ -19,6 +19,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -31,18 +34,32 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.palnote.diary.BuildConfig
 import com.palnote.diary.R
+import com.palnote.diary.data.PageStore
+import com.palnote.diary.lock.DiaryLock
+import com.palnote.diary.media.PhotoReader
+import com.palnote.diary.owner.OwnerPhoto
 import com.palnote.diary.ui.BookPage
 import com.palnote.diary.ui.ChoiceButton
 import com.palnote.diary.ui.LocalDiaryColors
 import com.palnote.diary.ui.PageTitle
 
+/** The pages that Settings opens. */
+enum class SettingsPage { Owner, Lock, TornOut }
+
 @Composable
-fun SettingsScreen(onOpenTornOut: () -> Unit, modifier: Modifier = Modifier) = BookPage(modifier) {
+fun SettingsScreen(
+    pages: PageStore,
+    reader: PhotoReader,
+    lock: DiaryLock,
+    onOpen: (SettingsPage) -> Unit,
+    modifier: Modifier = Modifier,
+) = BookPage(modifier) {
     val context = LocalContext.current
     val isHindi = LocalConfiguration.current.locales[0].language == HINDI
     val isDark = isSystemInDarkTheme()
 
     PageTitle(stringResource(R.string.settings))
+    OwnerRow(pages, reader) { onOpen(SettingsPage.Owner) }
 
     SettingTitle(R.string.language, R.drawable.ic_language)
     Choices {
@@ -56,13 +73,8 @@ fun SettingsScreen(onOpenTornOut: () -> Unit, modifier: Modifier = Modifier) = B
         Choice(R.string.dark_mode, isDark) { setDarkMode(context, true) }
     }
 
-    Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpenTornOut).heightIn(min = 52.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        SettingTitle(R.string.torn_out_pages, R.drawable.ic_torn_out, Modifier.weight(1f))
-        Icon(painterResource(R.drawable.ic_next), null, Modifier.size(20.dp), tint = LocalDiaryColors.current.quiet)
-    }
+    SettingLink(R.string.diary_lock, R.drawable.ic_lock, stringResource(if (lock.isOn) R.string.on else R.string.off)) { onOpen(SettingsPage.Lock) }
+    SettingLink(R.string.torn_out_pages, R.drawable.ic_torn_out) { onOpen(SettingsPage.TornOut) }
 
     SettingTitle(R.string.about, R.drawable.ic_about, Modifier.padding(top = 16.dp))
     Text(
@@ -72,6 +84,41 @@ fun SettingsScreen(onOpenTornOut: () -> Unit, modifier: Modifier = Modifier) = B
         color = LocalDiaryColors.current.quiet,
     )
 }
+
+/** The owner's photo and name, which open the page "This diary belongs to". */
+@Composable
+private fun OwnerRow(pages: PageStore, reader: PhotoReader, onOpen: () -> Unit) {
+    val owner by remember(pages) { pages.owner() }.collectAsState(null)
+    Row(
+        Modifier.fillMaxWidth().padding(bottom = 20.dp).clickable(role = Role.Button, onClick = onOpen).heightIn(min = 64.dp),
+        horizontalArrangement = Arrangement.spacedBy(13.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OwnerPhoto(owner?.photoId, pages, reader, 56.dp)
+        Text(
+            owner?.let { it.name ?: stringResource(R.string.belongs_to) }.orEmpty(),
+            Modifier.weight(1f),
+            color = LocalDiaryColors.current.pen,
+            style = MaterialTheme.typography.headlineSmall,
+        )
+        OpenSign()
+    }
+}
+
+@Composable
+private fun SettingLink(@StringRes text: Int, @DrawableRes icon: Int, value: String? = null, onOpen: () -> Unit) =
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).heightIn(min = 56.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SettingTitle(text, icon, Modifier.weight(1f))
+        if (value != null) Text(value, color = LocalDiaryColors.current.quiet, style = MaterialTheme.typography.labelLarge)
+        OpenSign()
+    }
+
+@Composable
+private fun OpenSign() = Icon(painterResource(R.drawable.ic_next), null, Modifier.size(20.dp), tint = LocalDiaryColors.current.quiet)
 
 @Composable
 private fun SettingTitle(@StringRes text: Int, @DrawableRes icon: Int, modifier: Modifier = Modifier) =
@@ -85,7 +132,7 @@ private fun SettingTitle(@StringRes text: Int, @DrawableRes icon: Int, modifier:
     }
 
 @Composable
-private fun Choices(choices: @Composable RowScope.() -> Unit) =
+fun Choices(choices: @Composable RowScope.() -> Unit) =
     Row(
         Modifier
             .fillMaxWidth()
@@ -97,5 +144,5 @@ private fun Choices(choices: @Composable RowScope.() -> Unit) =
     )
 
 @Composable
-private fun RowScope.Choice(@StringRes text: Int, selected: Boolean, onChoose: () -> Unit) =
+fun RowScope.Choice(@StringRes text: Int, selected: Boolean, onChoose: () -> Unit) =
     ChoiceButton(stringResource(text), selected, Role.RadioButton, onChoose, Modifier.weight(1f).fillMaxHeight())
