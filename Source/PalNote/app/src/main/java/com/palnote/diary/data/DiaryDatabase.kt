@@ -35,6 +35,9 @@ abstract class DiaryDatabase : RoomDatabase() {
 /** Enough to show the diary in order. [updatedAt] changes when the page has to be read again. */
 data class PageRef(val id: String, val day: String, val updatedAt: Long)
 
+/** A page as it is listed. [firstWords] stand in for a title that is empty. */
+data class PageRow(val id: String, val day: String, val title: String, val firstWords: String?, val coverPath: String?)
+
 data class TornOutPage(val id: String, val trashedAt: Long)
 
 @Dao
@@ -79,6 +82,17 @@ interface PageDao {
             "ORDER BY day, orderKey, id",
     )
     fun pages(): Flow<List<PageRef>>
+
+    /** The same pages in the same order as [pages], with what a list shows of them. */
+    @Query(
+        "SELECT pages.id, pages.day, pages.title, substr(notes.content, 1, 80) AS firstWords, media_files.path AS coverPath " +
+            "FROM pages LEFT JOIN notes ON notes.pageId = pages.id AND notes.aiAnswerId IS NULL AND notes.deletedAt IS NULL " +
+            "LEFT JOIN page_photos ON page_photos.id = pages.coverPagePhotoId " +
+            "LEFT JOIN media_files ON media_files.id = page_photos.mediaFileId " +
+            "WHERE pages.isDraft = 0 AND pages.trashedAt IS NULL AND pages.deletedAt IS NULL " +
+            "ORDER BY pages.day, pages.orderKey, pages.id",
+    )
+    fun rows(): Flow<List<PageRow>>
 
     @Query("SELECT id FROM pages WHERE isDraft = 1 AND deletedAt IS NULL ORDER BY createdAt DESC LIMIT 1")
     fun draftId(): Flow<String?>

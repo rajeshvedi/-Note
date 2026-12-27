@@ -1,5 +1,6 @@
 package com.palnote.diary.ui
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,13 +8,13 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -28,6 +29,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 private val PageShape = RoundedCornerShape(topEnd = 12.dp)
+/** The edges of the pages below, which stay in place when a page turns. */
+val PageEdges = 8.dp
 private val SpineWidth = 34.dp
 private val SpineShade = Color(0xFF462D19)
 private val Stitches = Color(0xFF8B7A72)
@@ -35,6 +38,7 @@ private val Stitches = Color(0xFF8B7A72)
 /**
  * A page of the diary, with the spine on the left and the edges of the pages below it on the right.
  * [header] and [footer] stay in place when a long page is scrolled. Each [scrollKey] starts at its top.
+ * Without [scroll] the content scrolls by itself, such as a long list.
  */
 @Composable
 fun BookPage(
@@ -42,17 +46,18 @@ fun BookPage(
     header: (@Composable () -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
     scrollKey: Any? = null,
+    scroll: ScrollState? = rememberSaveable(scrollKey, saver = ScrollState.Saver) { ScrollState(0) },
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = LocalDiaryColors.current
     Box(modifier) {
-        for (edge in listOf(8.dp, 4.dp)) {
+        for (edge in listOf(PageEdges, 4.dp)) {
             PageEdge(edge, colors.writingLine)
             PageEdge(edge - 1.dp, colors.paper)
         }
         Column(
             Modifier
-                .padding(end = 8.dp)
+                .padding(end = PageEdges)
                 .fillMaxSize()
                 .background(colors.paper, PageShape)
                 .spine()
@@ -64,8 +69,12 @@ fun BookPage(
                     Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .padding(top = if (header == null) 14.dp else 4.dp, end = 4.dp, bottom = 24.dp),
+                        .then(if (scroll == null) Modifier else Modifier.verticalScroll(scroll))
+                        .padding(
+                            top = if (header == null) 14.dp else 4.dp,
+                            end = 4.dp,
+                            bottom = if (scroll == null) 0.dp else 24.dp,
+                        ),
                     content = content,
                 )
             }
@@ -76,7 +85,7 @@ fun BookPage(
 
 @Composable
 private fun PageEdge(width: Dp, color: Color) =
-    Box(Modifier.padding(end = 8.dp - width).fillMaxSize().background(color, PageShape))
+    Box(Modifier.padding(end = PageEdges - width).fillMaxSize().background(color, PageShape))
 
 private fun Modifier.spine() = drawWithCache {
     val width = SpineWidth.toPx()

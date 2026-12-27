@@ -2,6 +2,7 @@ package com.palnote.diary.editor
 
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -78,6 +81,7 @@ fun EditorScreen(
     var openDetail by rememberSaveable { mutableStateOf<Detail?>(null) }
     var isChoosingPhoto by rememberSaveable { mutableStateOf(false) }
     var hasNoApp by rememberSaveable { mutableStateOf(false) }
+    val scroll = rememberScrollState()
 
     fun add(photos: List<Uri>) = editor.addPhotos(photos) {
         if (photos.any { isFromCamera(context, it) }) deleteCameraPhoto(context)
@@ -98,12 +102,13 @@ fun EditorScreen(
         modifier.imePadding(),
         header = { EditorHeader(editor, onDone, onLeft) },
         footer = { DetailsBar(onOpen = { openDetail = it }) },
+        scroll = scroll,
     ) {
         if (memory != null) {
             PageDate(memory.day, Modifier.clickable(role = Role.Button) { openDetail = Detail.Date })
             PaperField(editor.title, stringResource(R.string.title_hint), MaterialTheme.typography.headlineMedium)
             EditorPhotos(memory, editor, reader, onOpenPhoto, onAdd = { isChoosingPhoto = true })
-            NoteField(editor, startHere = memory.photos.isEmpty() && newPhotos.isEmpty())
+            NoteField(editor, scroll, startHere = memory.photos.isEmpty() && newPhotos.isEmpty())
             PageLabels(memory)
         }
     }
@@ -172,7 +177,7 @@ private fun EditorPhotos(
 }
 
 @Composable
-private fun NoteField(editor: EditorState, startHere: Boolean) {
+private fun NoteField(editor: EditorState, scroll: ScrollState, startHere: Boolean) {
     val style = MaterialTheme.typography.headlineSmall
     val focus = remember { FocusRequester() }
     var hasStarted by rememberSaveable { mutableStateOf(false) }
@@ -185,7 +190,12 @@ private fun NoteField(editor: EditorState, startHere: Boolean) {
     )
     // A memory in words opens with the keyboard, once.
     LaunchedEffect(Unit) {
-        if (startHere && !hasStarted && editor.note.text.isEmpty()) focus.requestFocus()
+        if (startHere && !hasStarted && editor.note.text.isEmpty()) {
+            focus.requestFocus()
+            // Focus moves the whole field into view, but the page starts with its date.
+            withFrameNanos {}
+            scroll.scrollTo(0)
+        }
         hasStarted = true
     }
 }

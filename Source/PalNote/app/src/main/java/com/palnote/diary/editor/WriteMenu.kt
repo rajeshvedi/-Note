@@ -34,7 +34,7 @@ fun WriteMenu(sources: PhotoSources, onDismiss: () -> Unit, onText: (() -> Unit)
         containerColor = LocalDiaryColors.current.paper,
     ) {
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, top = 10.dp, end = 24.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             for ((text, icon, onChoose) in choices) {

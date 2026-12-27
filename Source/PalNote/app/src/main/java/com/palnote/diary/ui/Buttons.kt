@@ -100,7 +100,8 @@ private fun ButtonContent(text: String, @DrawableRes icon: Int?, color: Color, m
             text,
             Modifier.weight(1f, fill = false),
             color = color,
-            textAlign = TextAlign.Center,
+            // Next to an icon, words on two lines stay close to it.
+            textAlign = if (icon == null) TextAlign.Center else TextAlign.Start,
             style = MaterialTheme.typography.labelLarge,
         )
     }
@@ -154,7 +155,8 @@ fun PaperField(
         lineLimits = lineLimits,
         cursorBrush = SolidColor(colors.primary),
         decorator = { field ->
-            Box {
+            // The field is as wide as its place, because handwriting reaches over the end of a word.
+            Box(propagateMinConstraints = true) {
                 if (state.text.isEmpty()) Text(hint, color = colors.quiet, style = style)
                 field()
             }

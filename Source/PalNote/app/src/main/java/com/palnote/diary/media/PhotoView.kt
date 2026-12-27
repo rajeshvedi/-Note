@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -44,13 +45,16 @@ import kotlinx.coroutines.withContext
 data class LoadedPhoto(val bitmap: Bitmap? = null, val isRead: Boolean = false)
 
 @Composable
-fun loadPhoto(photo: MediaFile, read: (MediaFile) -> Bitmap?) = produceState(LoadedPhoto(), photo.id) {
-    value = LoadedPhoto(withContext(Dispatchers.IO) { readOrNull(photo, read) }, isRead = true)
+fun loadPhoto(photo: MediaFile, read: (MediaFile) -> Bitmap?) = load(photo.id) { read(photo) }
+
+@Composable
+private fun load(id: String, read: () -> Bitmap?) = produceState(LoadedPhoto(), id) {
+    value = LoadedPhoto(withContext(Dispatchers.IO) { readOrNull(read) }, isRead = true)
 }
 
-private fun readOrNull(photo: MediaFile, read: (MediaFile) -> Bitmap?) =
+private fun readOrNull(read: () -> Bitmap?) =
     try {
-        read(photo)
+        read()
     } catch (_: IOException) {
         null
     } catch (_: GeneralSecurityException) {
@@ -95,6 +99,15 @@ fun PhotoView(photo: MediaFile, index: Int, reader: PhotoReader, onOpen: () -> U
                 }
             }
         }
+    }
+}
+
+/** The cover photo of a page in a list. It says nothing to TalkBack, because the row does. */
+@Composable
+fun SmallPhoto(path: String, reader: PhotoReader, modifier: Modifier = Modifier) {
+    val loaded by load(path) { reader.small(path) }
+    Box(modifier.background(LocalDiaryColors.current.slip), Alignment.Center) {
+        loaded.bitmap?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
     }
 }
 

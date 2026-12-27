@@ -29,6 +29,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.palnote.diary.R
@@ -59,7 +62,7 @@ class DiaryActions(
     val onDiscardDraft: () -> Unit,
 )
 
-/** One page of the diary: [pageId], or the newest one. */
+/** The diary, open at [pageId] or at the newest page. [notice] is shown on that page until it is turned. */
 @Composable
 fun DiaryScreen(
     pageId: String?,
@@ -68,6 +71,7 @@ fun DiaryScreen(
     reader: PhotoReader,
     actions: DiaryActions,
     modifier: Modifier = Modifier,
+    notice: String? = null,
 ) {
     val refs by remember(pages) { pages.pages() }.collectAsState(null)
     var lastIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -83,35 +87,55 @@ fun DiaryScreen(
     when {
         all == null -> BookPage(modifier) {}
         index < 0 -> EmptyDiary(hasDraft, actions, modifier)
-        else -> OpenPage(all, index, hasDraft, pages, reader, actions, modifier)
+        else -> PageTurn(index, all.size, { all[it].id }, { actions.onShow(all[it].id) }, modifier) { at, turn ->
+            OpenPage(
+                all[at],
+                pages,
+                reader,
+                actions,
+                footer = { PageTurner(at, all.size, turn) },
+                above = {
+                    if (hasDraft) DraftSlip(actions)
+                    if (notice != null && at == index) Notice(notice)
+                },
+            )
+        }
     }
 }
 
 @Composable
 private fun OpenPage(
-    all: List<PageRef>,
-    index: Int,
-    hasDraft: Boolean,
+    ref: PageRef,
     pages: PageStore,
     reader: PhotoReader,
     actions: DiaryActions,
-    modifier: Modifier,
+    footer: @Composable () -> Unit,
+    above: @Composable ColumnScope.() -> Unit,
 ) {
-    val ref = all[index]
-    val read by produceState<Pair<PageRef, Memory?>?>(null, ref) { value = ref to pages.read(ref.id) }
-    val memory = read?.takeIf { it.first.id == ref.id }?.second
+    val memory by produceState<Memory?>(null, ref) { value = pages.read(ref.id) }
     val scope = rememberCoroutineScope()
 
     BookPage(
-        modifier,
         header = { PageHeader(onEdit = { memory?.let { actions.onEdit(ref.id, it) } }, onDelete = { scope.launch { pages.tearOut(ref.id) } }) },
-        footer = { PageTurner(index, all, actions.onShow) },
-        scrollKey = ref.id,
+        footer = footer,
     ) {
-        if (hasDraft) DraftSlip(actions)
-        if (memory != null) DiaryPage(memory, reader, actions.onOpenPhoto)
+        above()
+        memory?.let { DiaryPage(it, reader, actions.onOpenPhoto) }
     }
 }
+
+@Composable
+private fun Notice(text: String) =
+    Text(
+        text,
+        Modifier
+            .padding(4.dp)
+            .fillMaxWidth()
+            .raised()
+            .padding(14.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        style = MaterialTheme.typography.bodyLarge,
+    )
 
 @Composable
 private fun EmptyDiary(hasDraft: Boolean, actions: DiaryActions, modifier: Modifier) = BookPage(modifier) {
@@ -172,24 +196,24 @@ private fun PageHeader(onEdit: () -> Unit, onDelete: () -> Unit) {
 }
 
 @Composable
-private fun PageTurner(index: Int, all: List<PageRef>, onShow: (String) -> Unit) =
+private fun PageTurner(index: Int, count: Int, turn: (step: Int) -> Unit) =
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-        TurnButton(R.drawable.ic_previous, R.string.previous_page, all.getOrNull(index - 1), onShow)
+        TurnButton(R.drawable.ic_previous, R.string.previous_page, isShown = index > 0) { turn(-1) }
         Text(
-            stringResource(R.string.page_number, index + 1, all.size),
+            stringResource(R.string.page_number, index + 1, count),
             Modifier.weight(1f),
             color = LocalDiaryColors.current.quiet,
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.labelLarge,
         )
-        TurnButton(R.drawable.ic_next, R.string.next_page, all.getOrNull(index + 1), onShow)
+        TurnButton(R.drawable.ic_next, R.string.next_page, isShown = index < count - 1) { turn(1) }
     }
 
 /** An empty place when there is no page on that side. */
 @Composable
-private fun TurnButton(icon: Int, label: Int, page: PageRef?, onShow: (String) -> Unit) =
+private fun TurnButton(icon: Int, label: Int, isShown: Boolean, onTurn: () -> Unit) =
     Box(Modifier.padding(4.dp)) {
-        if (page != null) IconAction(icon, stringResource(label), { onShow(page.id) }) else Box(Modifier.padding(24.dp))
+        if (isShown) IconAction(icon, stringResource(label), onTurn) else Box(Modifier.padding(24.dp))
     }
 
 /** Offers to go on with an unfinished memory. */

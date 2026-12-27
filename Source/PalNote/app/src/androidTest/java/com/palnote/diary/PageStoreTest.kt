@@ -3,13 +3,18 @@ package com.palnote.diary
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
+import androidx.room3.withWriteTransaction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.palnote.diary.data.DiaryDatabase
 import com.palnote.diary.data.DiaryKeys
 import com.palnote.diary.data.MediaFile
 import com.palnote.diary.data.Memory
+import com.palnote.diary.data.Note
+import com.palnote.diary.data.Page
+import com.palnote.diary.data.PagePhoto
 import com.palnote.diary.data.PageStore
+import com.palnote.diary.data.SyncFields
 import com.palnote.diary.media.PhotoStore
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -214,6 +219,22 @@ class TestDiary(private val context: Context) {
         files.deleteRecursively()
     }
 
+    /** Made-up pages with one photo, written directly because the usual way is slow for so many. */
+    suspend fun addManyPages(count: Int) {
+        val cover = pages.keep(pages.photos.add(testPhoto(1).inputStream()))
+        val sync = SyncFields(time, time, 0, "test")
+        val first = LocalDate.of(2010, 1, 1)
+        val dao = database.pages()
+        database.withWriteTransaction {
+            repeat(count) { number ->
+                val day = first.plusDays(number / 2L).toString()
+                dao.save(Page("page-$number", "Page title $number", day, "%015d".format(number), null, "photo-$number", false, null, null, sync))
+                dao.save(Note("note-$number", "page-$number", "Words of page $number. नदी के किनारे हम सब बैठे थे।", "user", null, sync))
+                dao.save(PagePhoto("photo-$number", "page-$number", cover.id, "0", sync))
+            }
+        }
+    }
+
     fun photoFiles() = File(files, "photos").list().orEmpty().size
 
     private fun open() {
@@ -230,4 +251,11 @@ fun testPhoto(number: Int, width: Int = 400, height: Int = 300): ByteArray {
     bitmap.eraseColor(Color.HSVToColor(floatArrayOf(number * 67f % 360, 0.5f, 0.8f)))
     for (i in 0 until minOf(width, height)) bitmap.setPixel(i, i, Color.BLACK)
     return ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray()
+}
+
+/** Kept on the phone, to be looked at. */
+fun savePicture(name: String, picture: Bitmap) {
+    val appContext = InstrumentationRegistry.getInstrumentation().targetContext
+    val folder = File(appContext.getExternalFilesDir(null), "screens").apply { mkdirs() }
+    File(folder, "$name.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
 }

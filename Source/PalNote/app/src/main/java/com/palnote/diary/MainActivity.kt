@@ -69,6 +69,7 @@ fun Book(pages: PageStore) {
     val draftId by remember(pages) { pages.draftId() }.collectAsState(null)
     var tab by rememberSaveable { mutableStateOf(IndexTab.Diary) }
     var pageId by rememberSaveable { mutableStateOf<String?>(null) }
+    var notice by rememberSaveable { mutableStateOf<String?>(null) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var photoId by rememberSaveable { mutableStateOf<String?>(null) }
     var isTornOutOpen by rememberSaveable { mutableStateOf(false) }
@@ -93,7 +94,10 @@ fun Book(pages: PageStore) {
     val write = { unlessDraft { isWriteMenuOpen = true } }
     val discardDraft: () -> Unit = { draftId?.let { scope.launch { pages.discardDraft(it) } } }
     val actions = DiaryActions(
-        onShow = { pageId = it },
+        onShow = {
+            pageId = it
+            notice = null
+        },
         onWrite = write,
         onEdit = { id, memory -> unlessDraft { startDraft(memory, id) } },
         onOpenPhoto = { photoId = it },
@@ -118,7 +122,7 @@ fun Book(pages: PageStore) {
                     onOpenPhoto = { photoId = it },
                     onDone = {
                         editing = null
-                        pageId = it
+                        actions.onShow(it)
                         tab = IndexTab.Diary
                         isTornOutOpen = false
                     },
@@ -128,8 +132,17 @@ fun Book(pages: PageStore) {
             } else {
                 when {
                     isTornOutOpen -> TornOutPagesScreen(pages, { isTornOutOpen = false }, page)
-                    tab == IndexTab.Diary -> DiaryScreen(pageId, draftId != null, pages, reader, actions, page)
-                    tab == IndexTab.Contents -> ContentsScreen(page)
+                    tab == IndexTab.Diary -> DiaryScreen(pageId, draftId != null, pages, reader, actions, page, notice)
+                    tab == IndexTab.Contents -> ContentsScreen(
+                        pages,
+                        reader,
+                        onOpen = { id, message ->
+                            pageId = id
+                            notice = message
+                            tab = IndexTab.Diary
+                        },
+                        page,
+                    )
                     tab == IndexTab.Search -> SearchScreen(page)
                     else -> SettingsScreen({ isTornOutOpen = true }, page)
                 }
