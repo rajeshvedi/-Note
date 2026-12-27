@@ -84,15 +84,26 @@ Backup tables are added in phase 8, and separate books and synchronization logs 
 
 ## 6. Where the tests run
 
-The owner decided on 27 December 2026 not to use a cloud emulator. I build the app in my own workspace. It is tested on the owner's computer or phone.
+My own cloud emulator is not used any more, as the owner decided on 27 December 2026. I build the app in my workspace. The owner chooses one of these places to test it.
 
 | Choice | Load on the computer | Good for | Limits |
 | --- | --- | --- | --- |
-| **Google's Android Emulator without Android Studio (recommended)** | About 2 GB to download, about 10 GB of free disk. Google advises [16 GB of memory](https://developer.android.com/studio/run/emulator) | All automatic tests, screenshots, PIN, Hindi and dark phone settings | Speed and feel differ from a real phone |
+| **Firebase Test Lab, online (recommended if nothing should be installed)** | None | All automatic tests, with screenshots, on Google's phones | [10 free test runs a day on virtual phones and 5 on real ones](https://firebase.google.com/docs/test-lab/usage-quotas-pricing). The owner uploads two files for each run. It [closes on 30 September 2027](https://firebase.google.com/docs/test-lab/android/instrumentation-test) |
+| Appetize, online | None | Trying the app by hand in the browser | [30 free minutes a month, 3 minutes at a time](https://appetize.io/pricing). Not for automatic tests |
+| Google's Android Emulator without Android Studio | About 2 GB to download, about 10 GB of free disk. Google advises [16 GB of memory](https://developer.android.com/studio/run/emulator) | All automatic tests, screenshots, PIN, Hindi and dark phone settings | Speed and feel differ from a real phone |
 | Galaxy A52 with a USB cable | Almost none | Speed, feel, fingerprint, camera, AI apps | The phone must be connected and unlocked. Tests that change phone settings are left out |
 | Genymotion | Similar | Same as Google's emulator | Also asks for [16 GB of memory](https://docs.genymotion.com/desktop/Get_started/Requirements/), and needs an account |
 
 BlueStacks, LDPlayer and similar game players are not suggested. They run their own changed Android, so a result there does not prove that the app works on a normal phone.
+
+**Setup of Firebase Test Lab**
+
+1. The owner creates a free Firebase project (Spark plan, no payment method) with the test Google account.
+2. For each test, I give two files: the app and its tests. The owner uploads both in the Firebase console under Test Lab and starts the test.
+3. The owner sends me the result page or its screenshots. For screenshots, Google's small Test Lab library is added to the tests only, not to the app.
+4. The Galaxy A52 is used to try the app by hand.
+
+Only made-up test pages are uploaded, never a real diary.
 
 **Setup of Google's emulator**
 
@@ -100,7 +111,7 @@ BlueStacks, LDPlayer and similar game players are not suggested. They run their 
 2. If needed, the owner turns on **Windows Hypervisor Platform** in "Turn Windows features on or off" and restarts the computer. This makes the emulator fast.
 3. The emulator uses a small screen and 2 GB of memory to stay light. It runs only during tests.
 
-This needs the owner's permission for me to run commands on the computer. Windows or the Claude app asks for it.
+The emulator needs the owner's permission for me to run commands on the computer. Windows or the Claude app asks for it.
 
 ## 7. Libraries
 
@@ -111,6 +122,7 @@ This needs the owner's permission for me to run commands on the computer. Window
 | AppCompat | 1.8.0 | App language on Android 8 to 12 |
 | Room 3 with its compiler (KSP) | 3.0.3 | Database tables |
 | SQLCipher and AndroidX SQLite | 4.22.0 and 2.7.1 | Encryption |
+| Test Lab screenshot library, only with Firebase | Current stable | Tests only |
 | AndroidX Test, JUnit, Compose test | Current stable | Tests only, not in the app |
 
 These are the current stable versions. If two of them do not work together, I use the nearest version that does and report it.
