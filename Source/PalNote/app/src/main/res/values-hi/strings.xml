@@ -16,4 +16,70 @@
 
     <string name="about">ऐप के बारे में</string>
     <string name="version">पलNote, संस्करण %1$s</string>
+
+    <string name="write">लिखें</string>
+    <string name="add_first_memory">अपनी पहली याद जोड़ें</string>
+    <string name="camera">कैमरा</string>
+    <string name="gallery">गैलरी</string>
+    <string name="file">फ़ाइल</string>
+    <string name="text_only">केवल लिखें</string>
+    <string name="done">हो गया</string>
+    <string name="cancel">रद्द करें</string>
+    <string name="ok">ठीक है</string>
+    <string name="back">वापस</string>
+    <string name="edit">बदलें</string>
+    <string name="more">और विकल्प</string>
+    <string name="delete">हटाएँ</string>
+    <string name="previous_page">पिछला पन्ना</string>
+    <string name="next_page">अगला पन्ना</string>
+    <string name="page_number">पन्ना %1$d / %2$d</string>
+    <string name="tear_out_title">यह पन्ना हटाएँ?</string>
+    <string name="tear_out_text">यह 30 दिन तक “फाड़े हुए पन्ने” में रहेगा। इसे सेटिंग्स से वापस ला सकते हैं।</string>
+
+    <string name="draft_title">आपकी एक याद अधूरी है</string>
+    <string name="draft_text">आगे लिखें या इसे छोड़ दें? छोड़ी हुई याद वापस नहीं आएगी।</string>
+    <string name="continue_writing">आगे लिखें</string>
+    <string name="discard">छोड़ दें</string>
+    <string name="draft_saved">ड्राफ़्ट सहेजा गया</string>
+    <string name="not_saved">सहेजा नहीं गया। फ़ोन में जगह बनाएँ।</string>
+    <string name="title_hint">शीर्षक</string>
+    <string name="note_hint">अपनी याद यहाँ लिखें</string>
+    <string name="write_something">पहले तस्वीर या कुछ शब्द जोड़ें</string>
+
+    <string name="add_photo">तस्वीर जोड़ें</string>
+    <string name="adding_photo">तस्वीर जोड़ी जा रही है…</string>
+    <string name="photo">तस्वीर</string>
+    <string name="open_photo">तस्वीर खोलें</string>
+    <string name="remove_photo">हटाएँ</string>
+    <string name="use_as_cover">इसे पहली तस्वीर बनाएँ</string>
+    <string name="photo_not_shown">यह तस्वीर नहीं दिखाई जा सकती</string>
+    <string name="photo_limit_title">एक पन्ने पर 2 तस्वीरें आती हैं</string>
+    <string name="rest_on_new_pages">बाकी नए पन्नों पर रखें</string>
+    <string name="choose_again">2 चुनें</string>
+    <string name="photos_not_added">कुछ तस्वीरें नहीं जुड़ीं</string>
+    <string name="photo_too_large">%1$s 50 MB से बड़ी है। छोटी तस्वीर चुनें।</string>
+    <string name="photo_not_a_photo">%1$s खराब है या तस्वीर नहीं है। कोई और चुनें।</string>
+    <string name="photo_no_space">%1$s के लिए जगह कम है। फ़ोन में जगह बनाएँ और फिर से कोशिश करें।</string>
+    <string name="photo_unreadable">%1$s पढ़ी नहीं जा सकी। फिर से कोशिश करें या कोई और तस्वीर चुनें।</string>
+    <string name="no_app_for_photo">इस फ़ोन में इसके लिए कोई ऐप नहीं है। तस्वीर किसी और तरीके से जोड़ें।</string>
+
+    <string name="date">तारीख</string>
+    <string name="category">श्रेणी</string>
+    <string name="tags">टैग</string>
+    <string name="new_category">नई श्रेणी</string>
+    <string name="new_tags">नए टैग, बीच में अल्पविराम लगाएँ</string>
+
+    <string name="torn_out_pages">फाड़े हुए पन्ने</string>
+    <string name="torn_out_empty">हटाए हुए पन्ने यहाँ 30 दिन तक रहते हैं</string>
+    <string name="restore">वापस लाएँ</string>
+    <string name="delete_permanently">हमेशा के लिए हटाएँ</string>
+    <string name="delete_all">सभी हटाएँ</string>
+    <string name="delete_permanently_title">हमेशा के लिए हटाएँ?</string>
+    <string name="delete_permanently_text">यह वापस नहीं हो सकता।</string>
+    <string name="untitled">बिना शीर्षक</string>
+
+    <plurals name="days_left">
+        <item quantity="one">%1$d दिन बाकी</item>
+        <item quantity="other">%1$d दिन बाकी</item>
+    </plurals>
 </resources>

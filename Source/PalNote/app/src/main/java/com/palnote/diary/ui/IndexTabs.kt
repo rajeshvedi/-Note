@@ -3,7 +3,9 @@ package com.palnote.diary.ui
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
@@ -43,15 +46,32 @@ enum class IndexTab(@StringRes val label: Int, @DrawableRes val icon: Int, val c
 private val TabShape = RoundedCornerShape(bottomStart = 14.dp, bottomEnd = 14.dp)
 private val PageShade = Color(0xFF462D19).copy(alpha = 0.45f)
 
-/** Paper tabs below the page. The open one has the colour of the page and joins it. */
+/** Paper tabs below the page. The open one has the colour of the page and joins it. The pen is in the middle. */
 @Composable
-fun IndexTabs(open: IndexTab, onOpen: (IndexTab) -> Unit, modifier: Modifier = Modifier) =
+fun IndexTabs(open: IndexTab, onOpen: (IndexTab) -> Unit, onWrite: () -> Unit, modifier: Modifier = Modifier) =
     Row(
-        modifier.fillMaxWidth().padding(start = 6.dp, end = 14.dp, bottom = 8.dp).selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        modifier.fillMaxWidth().padding(start = 4.dp, end = 10.dp, bottom = 8.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        IndexTab.entries.forEach { tab -> PaperTab(tab, tab == open) { onOpen(tab) } }
+        IndexTab.entries.forEachIndexed { index, tab ->
+            if (index == IndexTab.entries.size / 2) WriteButton(onWrite)
+            PaperTab(tab, tab == open) { onOpen(tab) }
+        }
     }
+
+@Composable
+private fun RowScope.WriteButton(onWrite: () -> Unit) {
+    val colors = LocalDiaryColors.current
+    Column(
+        Modifier.weight(1f).clip(ButtonShape).clickable(role = Role.Button, onClick = onWrite).padding(top = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.size(56.dp).background(colors.gold, CircleShape), Alignment.Center) {
+            Icon(painterResource(R.drawable.ic_write), null, Modifier.size(28.dp), tint = colors.onGold)
+        }
+        TabLabel(R.string.write, colors.gold)
+    }
+}
 
 @Composable
 private fun RowScope.PaperTab(tab: IndexTab, isOpen: Boolean, onOpen: () -> Unit) {
@@ -65,20 +85,24 @@ private fun RowScope.PaperTab(tab: IndexTab, isOpen: Boolean, onOpen: () -> Unit
             .then(if (isOpen) Modifier else Modifier.underPage())
             .clip(TabShape)
             .selectable(isOpen, role = Role.Tab, onClick = onOpen)
-            .padding(horizontal = 4.dp, vertical = 6.dp),
+            .padding(horizontal = 2.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(painterResource(tab.icon), null, Modifier.size(22.dp), tint = textColor)
-        // Large text shrinks to the width of the tab instead of being cut off.
-        BasicText(
-            stringResource(tab.label),
-            style = MaterialTheme.typography.labelMedium.copy(color = textColor),
-            maxLines = 1,
-            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 13.sp, stepSize = 0.5.sp),
-        )
+        TabLabel(tab.label, textColor)
     }
 }
+
+/** Large text shrinks to the width of the tab instead of being cut off. */
+@Composable
+private fun TabLabel(@StringRes text: Int, color: Color) =
+    BasicText(
+        stringResource(text),
+        style = MaterialTheme.typography.labelMedium.copy(color = color),
+        maxLines = 1,
+        autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 13.sp, stepSize = 0.5.sp),
+    )
 
 /** The shade of the page that lies over a closed tab. */
 private fun Modifier.underPage() =

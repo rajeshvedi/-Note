@@ -48,6 +48,11 @@ class PhotoStore(private val folder: File, private val previews: File, keyBytes:
             val info = readInfo { decrypt(unfinished) } ?: throw PhotoException(PhotoProblem.NOT_A_PHOTO)
             if (!unfinished.renameTo(File(folder, name))) throw PhotoException(PhotoProblem.NO_SPACE)
             return StoredPhoto(name, size, hash.toHex(), info)
+        } catch (e: PhotoException) {
+            throw e
+        } catch (e: IOException) {
+            // Reading problems are already named, so the phone could not write.
+            throw PhotoException(PhotoProblem.NO_SPACE, e)
         } finally {
             unfinished.delete()
         }

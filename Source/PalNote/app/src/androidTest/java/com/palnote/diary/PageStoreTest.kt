@@ -14,6 +14,7 @@ import com.palnote.diary.media.PhotoStore
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.time.LocalDate
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -194,15 +195,14 @@ class PageStoreTest {
 /** A diary with its own files, that is removed after the test. */
 class TestDiary(private val context: Context) {
 
-    private val files = File(context.cacheDir, "test-diary")
+    // Each one has its own name, because a screen may still be reading when its test has ended.
+    private val name = "test-diary-${UUID.randomUUID()}"
+    private val files = File(context.cacheDir, name)
     private lateinit var database: DiaryDatabase
     lateinit var pages: PageStore
     var time = 1_800_000_000_000
 
-    fun start() {
-        remove()
-        open()
-    }
+    fun start() = open()
 
     fun openAgain() {
         database.close()
@@ -210,21 +210,17 @@ class TestDiary(private val context: Context) {
     }
 
     fun delete() {
-        database.close()
-        remove()
+        context.deleteDatabase("$name.db")
+        files.deleteRecursively()
     }
 
     fun photoFiles() = File(files, "photos").list().orEmpty().size
 
     private fun open() {
-        database = DiaryDatabase.open(context, "test-diary.db", DiaryKeys(context, File(files.apply { mkdirs() }, "db.key"), "test-diary"))
+        files.mkdirs()
+        database = DiaryDatabase.open(context, "$name.db", DiaryKeys(context, File(files, "database.key"), "test-diary"))
         val photoKeys = DiaryKeys(context, File(files, "photos.key"), "test-photos")
         pages = PageStore(database, PhotoStore(File(files, "photos"), File(files, "previews"), photoKeys::key), now = { time })
-    }
-
-    private fun remove() {
-        context.deleteDatabase("test-diary.db")
-        files.deleteRecursively()
     }
 }
 

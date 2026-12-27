@@ -6,6 +6,8 @@ import android.graphics.Matrix
 import androidx.core.graphics.scale
 import androidx.exifinterface.media.ExifInterface
 import com.palnote.diary.data.MediaFile
+import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import java.time.DateTimeException
 import java.time.Instant
@@ -13,6 +15,7 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import java.util.UUID
 
 /** Longest side of the copy that is shown on a page, in pixels. */
 const val PREVIEW_SIZE = 1280
@@ -62,10 +65,19 @@ class PhotoReader(private val store: PhotoStore) {
         val file = store.preview(photo.path)
         if (file.exists()) store.decrypt(file).use { BitmapFactory.decodeStream(it) }?.let { return it }
         val bitmap = read(photo, PREVIEW_SIZE) ?: return null
-        val unfinished = store.preview(photo.path + ".new")
-        store.encrypt(unfinished).use { bitmap.compress(Bitmap.CompressFormat.JPEG, 88, it) }
-        unfinished.renameTo(file)
+        keepPreview(bitmap, file)
         return bitmap
+    }
+
+    private fun keepPreview(bitmap: Bitmap, file: File) {
+        val unfinished = store.preview("${file.name}.${UUID.randomUUID()}")
+        try {
+            store.encrypt(unfinished).use { bitmap.compress(Bitmap.CompressFormat.JPEG, 88, it) }
+            unfinished.renameTo(file)
+        } catch (_: IOException) {
+            // The phone is full. The photo is shown all the same, and its preview is made another time.
+            unfinished.delete()
+        }
     }
 
     fun full(photo: MediaFile): Bitmap? = read(photo, FULL_SIZE)

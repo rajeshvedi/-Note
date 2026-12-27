@@ -13,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -31,9 +32,18 @@ private val SpineWidth = 34.dp
 private val SpineShade = Color(0xFF462D19)
 private val Stitches = Color(0xFF8B7A72)
 
-/** A page of the diary, with the spine on the left and the edges of the pages below it on the right. */
+/**
+ * A page of the diary, with the spine on the left and the edges of the pages below it on the right.
+ * [header] and [footer] stay in place when a long page is scrolled. Each [scrollKey] starts at its top.
+ */
 @Composable
-fun BookPage(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun BookPage(
+    modifier: Modifier = Modifier,
+    header: (@Composable () -> Unit)? = null,
+    footer: (@Composable () -> Unit)? = null,
+    scrollKey: Any? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val colors = LocalDiaryColors.current
     Box(modifier) {
         for (edge in listOf(8.dp, 4.dp)) {
@@ -46,10 +56,21 @@ fun BookPage(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
                 .fillMaxSize()
                 .background(colors.paper, PageShape)
                 .spine()
-                .verticalScroll(rememberScrollState())
-                .padding(start = SpineWidth, top = 14.dp, end = 18.dp, bottom = 24.dp),
-            content = content,
-        )
+                .padding(start = SpineWidth, end = 14.dp),
+        ) {
+            header?.invoke()
+            key(scrollKey) {
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(top = if (header == null) 14.dp else 4.dp, end = 4.dp, bottom = 24.dp),
+                    content = content,
+                )
+            }
+            footer?.invoke()
+        }
     }
 }
 

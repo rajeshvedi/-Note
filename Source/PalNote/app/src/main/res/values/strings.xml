@@ -21,4 +21,70 @@
 
     <string name="about">About</string>
     <string name="version">पलNote, version %1$s</string>
+
+    <string name="write">Write</string>
+    <string name="add_first_memory">Add your first memory</string>
+    <string name="camera">Camera</string>
+    <string name="gallery">Gallery</string>
+    <string name="file">File</string>
+    <string name="text_only">Text only</string>
+    <string name="done">Done</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="back">Back</string>
+    <string name="edit">Edit</string>
+    <string name="more">More</string>
+    <string name="delete">Delete</string>
+    <string name="previous_page">Previous page</string>
+    <string name="next_page">Next page</string>
+    <string name="page_number">Page %1$d of %2$d</string>
+    <string name="tear_out_title">Delete this page?</string>
+    <string name="tear_out_text">It stays in Torn-out pages for 30 days. You can bring it back from Settings.</string>
+
+    <string name="draft_title">You have an unfinished memory</string>
+    <string name="draft_text">Continue writing, or discard it? A discarded memory cannot be brought back.</string>
+    <string name="continue_writing">Continue</string>
+    <string name="discard">Discard</string>
+    <string name="draft_saved">Draft saved</string>
+    <string name="not_saved">Not saved. Free some space on the phone.</string>
+    <string name="title_hint">Title</string>
+    <string name="note_hint">Write your memory here</string>
+    <string name="write_something">Add a photo or some words first</string>
+
+    <string name="add_photo">Add a photo</string>
+    <string name="adding_photo">Adding the photo…</string>
+    <string name="photo">Photo</string>
+    <string name="open_photo">Open the photo</string>
+    <string name="remove_photo">Remove</string>
+    <string name="use_as_cover">Use as cover</string>
+    <string name="photo_not_shown">This photo cannot be shown</string>
+    <string name="photo_limit_title">A page has room for 2 photos</string>
+    <string name="rest_on_new_pages">Put the rest on new pages</string>
+    <string name="choose_again">Choose 2</string>
+    <string name="photos_not_added">Some photos were not added</string>
+    <string name="photo_too_large">%1$s is larger than 50 MB. Choose a smaller photo.</string>
+    <string name="photo_not_a_photo">%1$s is damaged or is not a photo. Choose another one.</string>
+    <string name="photo_no_space">There is not enough free space for %1$s. Free some space on the phone and try again.</string>
+    <string name="photo_unreadable">%1$s could not be read. Try again, or choose another photo.</string>
+    <string name="no_app_for_photo">No app on this phone can do this. Choose another way to add the photo.</string>
+
+    <string name="date">Date</string>
+    <string name="category">Category</string>
+    <string name="tags">Tags</string>
+    <string name="new_category">New category</string>
+    <string name="new_tags">New tags, with commas between them</string>
+
+    <string name="torn_out_pages">Torn-out pages</string>
+    <string name="torn_out_empty">Deleted pages stay here for 30 days</string>
+    <string name="restore">Restore</string>
+    <string name="delete_permanently">Delete permanently</string>
+    <string name="delete_all">Delete all</string>
+    <string name="delete_permanently_title">Delete permanently?</string>
+    <string name="delete_permanently_text">This cannot be undone.</string>
+    <string name="untitled">Untitled</string>
+
+    <plurals name="days_left">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
 </resources>
