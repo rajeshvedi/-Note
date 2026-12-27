@@ -132,10 +132,10 @@ The fingerprint and PIN, the speed test button, and the screen after the unlock.
 
 | Step | Result |
 | --- | --- |
-| Unlock with fingerprint, then with PIN | |
-| Speed test: list within 2 seconds, search within 500 ms | |
-| Recent apps shows no notes | |
-| The diary opens after adding a new fingerprint | |
+| Unlock with fingerprint, then with PIN | Not tested, moved to phases 4 and 5 |
+| Speed test: list within 2 seconds, search within 500 ms | Not tested, moved to phases 4 and 5 |
+| Recent apps shows no notes | Not tested, moved to phases 4 and 5 |
+| The diary opens after adding a new fingerprint | Not tested, moved to phases 4 and 5 |
 
 ### Findings for the real app
 

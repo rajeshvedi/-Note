@@ -18,7 +18,7 @@ Status is Planned, In progress or Done. Done means its check has passed.
 | --- | --- | --- | --- | --- |
 | FR-042, FR-046, FR-121, FR-130, FR-131 | AI handoff test, throwaway (phase 0, stage 1) | Done | `Source/poc/` | 27 Dec 2026 |
 | FR-070, FR-072, FR-076, FR-077 | Google Drive backup test, throwaway (phase 0, stage 2) | In progress, phone test skipped | `Source/poc/` | 27 Dec 2026 |
-| FR-003, FR-004, FR-096, FR-126, FR-135, FR-136 | Search, encryption and lock test, throwaway (phase 0, stages 3 and 4) | In progress | `Source/poc/` | 27 Dec 2026 |
+| FR-003, FR-004, FR-096, FR-126, FR-135, FR-136 | Search, encryption and lock test, throwaway (phase 0, stages 3 and 4) | In progress, phone test skipped | `Source/poc/` | 27 Dec 2026 |
 
 Add a row when a plan is approved.
 
@@ -42,6 +42,7 @@ Newest first. Only decisions the owner has made.
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 27 Dec 2026 | Move to phase 1 without the lock and speed test on a phone. Check speed in phase 4 and the lock in phase 5 | Owner's choice |
 | 27 Dec 2026 | Search and lock test approved as the last test before the real app. Reading text in images moves to release 2; language and mode are checked in phases 1 and 2 | Owner's approval |
 | 27 Dec 2026 | Skip the Google Drive phone test, assume it works, and move on | Owner's choice |
 | 27 Dec 2026 | Google Drive test plan approved | Owner's approval |
@@ -75,7 +76,7 @@ Still open: see "Open decisions" in the requirement document. The first AI assis
 
 ## 6. Next step
 
-The owner tries the lock test app on a phone, or skips it. Then write the file plan for phase 1, the real app, and wait for approval. Before phase 8, the Google Drive phone checks in `Plans/PalNote_Stage_2_Google_Drive_Plan.md` must pass.
+The owner approves `Plans/PalNote_Phase_1_Plan.md`, the first part of the real app. Still to be tried on a phone: search speed (phase 4), lock (phase 5) and Google Drive (before phase 8).
 
 ## How to update this file
 
