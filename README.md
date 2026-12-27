@@ -7,7 +7,7 @@
 **You took a screenshot to use later. Now it is lost among 5,000 photos.**<br>
 **पलNote keeps it in a diary you can search, in Hindi or English.**
 
-<p><img src="Source/Images/Readme/download.svg" width="300" alt="Download coming soon, for Android 8.0 or newer"></p>
+<p><a href="https://github.com/rajeshvedi/-Note/releases/latest/download/PalNote.apk"><img src="Source/Images/Readme/download.svg" width="300" alt="Download the app for Android 8.0 or newer"></a></p>
 
 Free · No ads · No account · Works without internet
 
@@ -64,7 +64,11 @@ Your pages and photos stay on your phone, encrypted. Nothing goes to me. A photo
 
 ## Get the app
 
-The download is coming soon, right here on this page. You will need a phone with Android 8.0 or newer.
+You need a phone with Android 8.0 or newer.
+
+1. On your phone, tap **[Download the app](https://github.com/rajeshvedi/-Note/releases/latest/download/PalNote.apk)**.
+2. Open the downloaded file. Android asks if you allow apps from this source. Allow it, and go back.
+3. Tap **Install**, then open पलNote and write your first page.
 
 ## Good to know
 
