@@ -5,7 +5,7 @@
 
 ## Stage 1: AI handoff
 
-**Result:** pass, with the fallback for Gemini. The photo reaches both ChatGPT and Gemini, and an answer can come back from both. Gemini does not take the question by itself. Answers are too long for a diary, so a second round is planned.
+**Result:** pass, with the fallback for Gemini. The photo reaches both ChatGPT and Gemini, and an answer can come back from both. Gemini does not take the question by itself. Answers are too long for a diary. The owner chose to test short answers in phase 6.
 
 ### Automatic tests
 
@@ -33,7 +33,7 @@ Done on the same emulator. A small stand-in app supplied a photo with a location
 
 ### Tried by the owner with real AI apps
 
-Tried on 27 December 2026. Phone: Samsung Galaxy A52. Android version: not recorded yet
+Tried on 27 December 2026. Phone: Samsung Galaxy A52. Android 14
 
 | Question | ChatGPT | Gemini |
 | --- | --- | --- |
@@ -53,7 +53,8 @@ Tried on 27 December 2026. Phone: Samsung Galaxy A52. Android version: not recor
 
 ### Not tested
 
-- Android 9, 10 and 12 to 16. The photo picker is a different one from Android 13 on.
+- Android 9, 10, 12, 13, 15 and 16.
+- Copy and Paste of an answer from ChatGPT on a real phone.
 - How the screen looks. The emulator used here cannot take screenshots, so positions and texts were read instead.
 - HEIC photos and very large photos.
 

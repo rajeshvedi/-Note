@@ -8,7 +8,7 @@ This file records where the project stands. Requirements are in `Requirements/Pa
 
 The implementation plan for release 1 is approved. The requirement document is version 1.8 and the UI requirements are version 1.1.
 
-Phase 0, stage 1 (AI handoff) is under way. The test app in `Source/poc/` is written and its automatic tests pass on an Android 11 emulator. The owner tried it on a phone: the photo reaches ChatGPT and Gemini, and answers can come back. Gemini does not take the question by itself, ChatGPT shares only a web link, and answers are too long. The real app, `Source/PalNote/`, is not started, and no database exists.
+Phase 0, stage 1 (AI handoff) is finished and passed, with a fallback for Gemini. Stage 2 (Google Drive) is planned. The test app in `Source/poc/` is written and its automatic tests pass on an Android 11 emulator. The owner tried it on a phone: the photo reaches ChatGPT and Gemini, and answers can come back. Gemini does not take the question by itself, ChatGPT shares only a web link, and answers are too long. The real app, `Source/PalNote/`, is not started, and no database exists.
 
 ## 2. Features
 
@@ -16,7 +16,7 @@ Status is Planned, In progress or Done. Done means its check has passed.
 
 | Requirement | Feature | Status | Main files | Updated |
 | --- | --- | --- | --- | --- |
-| FR-042, FR-046, FR-121, FR-130, FR-131 | AI handoff test, throwaway (phase 0, stage 1) | In progress | `Source/poc/` | 27 Dec 2026 |
+| FR-042, FR-046, FR-121, FR-130, FR-131 | AI handoff test, throwaway (phase 0, stage 1) | Done | `Source/poc/` | 27 Dec 2026 |
 
 Add a row when a plan is approved.
 
@@ -40,6 +40,7 @@ Newest first. Only decisions the owner has made.
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 27 Dec 2026 | No second round of the AI test. Test short answers, copying the question and the ChatGPT link message in phase 6 | Owner's choice |
 | 27 Dec 2026 | AI answers of one or two short lines (FR-170) | Owner's request after trying the test app |
 | 27 Dec 2026 | Implementation plan 1.1 approved. Coding starts with the AI handoff test only | Owner's approval |
 | 27 Dec 2026 | Main rule: the app must be super easy to use. Work goes in phases, each with code review, testing and a review as a mobile user | Owner's instruction |
@@ -69,7 +70,7 @@ Still open: see "Open decisions" in the requirement document. The first AI assis
 
 ## 6. Next step
 
-The owner approves the second round of the AI test, in stage 1 of `Plans/PalNote_Proof_of_Concept_Plan.md`. After it, plan stage 2, Google Drive backup, and wait for approval.
+The owner approves `Plans/PalNote_Stage_2_Google_Drive_Plan.md` and sets up the Google Cloud project described in it.
 
 ## How to update this file
 

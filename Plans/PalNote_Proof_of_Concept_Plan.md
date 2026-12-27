@@ -38,7 +38,7 @@ The first two stages come first because a failure there would change the product
 
 #### Second round: short answers
 
-Waiting for the owner's approval.
+Skipped by the owner on 27 December 2026. Short answers (FR-170) are first tested in phase 6 of the implementation plan. The changes below were not made.
 
 **Goal:** get answers of one or two short lines, and fix the two problems found in the first round. Requirements: FR-046, FR-131, FR-170.
 
@@ -56,6 +56,8 @@ Waiting for the owner's approval.
 **Check:** the four existing tests pass, and each change is tried on an emulator. The owner then asks ChatGPT and Gemini three questions each, at least one in Hindi. The round passes if at least 5 of the 6 answers are within 160 characters.
 
 ### Stage 2: Google Drive backup
+
+Detailed plan: `Plans/PalNote_Stage_2_Google_Drive_Plan.md`
 
 1. Connect a test Google account with the `drive.file` permission only.
 2. Back up a sample diary of 50 pages and 100 images.
