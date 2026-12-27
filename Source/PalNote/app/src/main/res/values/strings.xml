@@ -12,6 +12,14 @@
     <string name="nearest_page">No page on %1$s. This is the nearest one.</string>
     <string name="search_empty">Search will work when you have memories</string>
 
+    <string name="search_hint">Search your memories</string>
+    <string name="search_help">Type whole words, in Hindi or English</string>
+    <string name="nothing_found">Nothing found. Check the spelling, or use fewer words.</string>
+    <string name="clear">Clear</string>
+    <string name="clear_filters">Clear filters</string>
+    <string name="from_date">From</string>
+    <string name="until_date">Until</string>
+    <string name="tag">Tag</string>
     <string name="language">Language</string>
     <!-- Each language is always named in its own script. -->
     <string name="english" translatable="false">English</string>
@@ -88,5 +96,9 @@
     <plurals name="days_left">
         <item quantity="one">%1$d day left</item>
         <item quantity="other">%1$d days left</item>
+    </plurals>
+    <plurals name="pages_found">
+        <item quantity="one">%1$d page found</item>
+        <item quantity="other">%1$d pages found</item>
     </plurals>
 </resources>

@@ -21,10 +21,3 @@ fun normalizeForSearch(text: String): String {
         .replace(LATIN_ACCENTS, "")
     return Normalizer.normalize(simplified, Normalizer.Form.NFC)
 }
-
-/** Finds notes that contain every word of [input]. Returns null when there is no word to search for. */
-fun searchQuery(input: String): String? =
-    normalizeForSearch(input).split(Regex("\\s+"))
-        .filter { word -> word.any { it.isLetterOrDigit() } }
-        .joinToString(" ") { "\"${it.replace("\"", "\"\"")}\"" }
-        .ifEmpty { null }

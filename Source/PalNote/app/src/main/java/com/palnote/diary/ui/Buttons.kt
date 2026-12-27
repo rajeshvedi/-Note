@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
@@ -73,13 +75,20 @@ fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
     )
 }
 
-/** One of several choices. A selected one is pressed in and has a tick. */
+/** One of several choices. A selected one is pressed in and has a tick, or another [icon]. */
 @Composable
-fun ChoiceButton(text: String, selected: Boolean, role: Role, onChoose: () -> Unit, modifier: Modifier = Modifier) {
+fun ChoiceButton(
+    text: String,
+    selected: Boolean,
+    role: Role,
+    onChoose: () -> Unit,
+    modifier: Modifier = Modifier,
+    @DrawableRes icon: Int = R.drawable.ic_tick,
+) {
     val colors = LocalDiaryColors.current
     ButtonContent(
         text,
-        if (selected) R.drawable.ic_tick else null,
+        icon.takeIf { selected },
         if (selected) colors.primary else colors.ink,
         modifier
             .then(if (selected) Modifier.pressedIn() else Modifier.raised())
@@ -146,19 +155,23 @@ fun PaperField(
     style: TextStyle,
     modifier: Modifier = Modifier,
     lineLimits: TextFieldLineLimits = TextFieldLineLimits.Default,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    onKeyboardAction: KeyboardActionHandler? = null,
 ) {
     val colors = LocalDiaryColors.current
     BasicTextField(
         state,
         modifier.fillMaxWidth().semantics { contentDescription = hint },
         textStyle = style.copy(color = colors.pen),
+        keyboardOptions = keyboardOptions,
+        onKeyboardAction = onKeyboardAction,
         lineLimits = lineLimits,
         cursorBrush = SolidColor(colors.primary),
         decorator = { field ->
             // The field is as wide as its place, because handwriting reaches over the end of a word.
-            Box(propagateMinConstraints = true) {
+            Box(contentAlignment = Alignment.CenterStart) {
                 if (state.text.isEmpty()) Text(hint, color = colors.quiet, style = style)
-                field()
+                Box(Modifier.fillMaxWidth(), propagateMinConstraints = true) { field() }
             }
         },
     )

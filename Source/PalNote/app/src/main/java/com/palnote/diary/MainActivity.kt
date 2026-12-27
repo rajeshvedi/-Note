@@ -23,6 +23,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -66,12 +67,15 @@ class MainActivity : AppCompatActivity() {
 fun Book(pages: PageStore) {
     val reader = remember(pages) { PhotoReader(pages.photos) }
     val scope = rememberCoroutineScope()
+    val kept = rememberSaveableStateHolder()
     val draftId by remember(pages) { pages.draftId() }.collectAsState(null)
     var tab by rememberSaveable { mutableStateOf(IndexTab.Diary) }
     var pageId by rememberSaveable { mutableStateOf<String?>(null) }
     var notice by rememberSaveable { mutableStateOf<String?>(null) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var photoId by rememberSaveable { mutableStateOf<String?>(null) }
+    // The screen that a page was opened from, and to which Back returns.
+    var openedFrom by rememberSaveable { mutableStateOf<IndexTab?>(null) }
     var isTornOutOpen by rememberSaveable { mutableStateOf(false) }
     var isWriteMenuOpen by rememberSaveable { mutableStateOf(false) }
     var isDraftAsked by rememberSaveable { mutableStateOf(false) }
@@ -105,7 +109,17 @@ fun Book(pages: PageStore) {
         onDiscardDraft = discardDraft,
     )
 
-    BackHandler(enabled = tab != IndexTab.Diary) { tab = IndexTab.Diary }
+    fun openPage(id: String, from: IndexTab, message: String? = null) {
+        pageId = id
+        notice = message
+        openedFrom = from
+        tab = IndexTab.Diary
+    }
+
+    BackHandler(enabled = tab != IndexTab.Diary || openedFrom != null) {
+        tab = openedFrom ?: IndexTab.Diary
+        openedFrom = null
+    }
     BackHandler(enabled = isTornOutOpen) { isTornOutOpen = false }
 
     Box(Modifier.fillMaxSize().background(LocalDiaryColors.current.cover).safeDrawingPadding()) {
@@ -130,26 +144,21 @@ fun Book(pages: PageStore) {
                     page,
                 )
             } else {
-                when {
-                    isTornOutOpen -> TornOutPagesScreen(pages, { isTornOutOpen = false }, page)
-                    tab == IndexTab.Diary -> DiaryScreen(pageId, draftId != null, pages, reader, actions, page, notice)
-                    tab == IndexTab.Contents -> ContentsScreen(
-                        pages,
-                        reader,
-                        onOpen = { id, message ->
-                            pageId = id
-                            notice = message
-                            tab = IndexTab.Diary
-                        },
-                        page,
-                    )
-                    tab == IndexTab.Search -> SearchScreen(page)
-                    else -> SettingsScreen({ isTornOutOpen = true }, page)
+                // Lists and what was typed are as they were left.
+                if (isTornOutOpen) TornOutPagesScreen(pages, { isTornOutOpen = false }, page)
+                else kept.SaveableStateProvider(tab) {
+                    when (tab) {
+                        IndexTab.Diary -> DiaryScreen(pageId, draftId != null, pages, reader, actions, page, notice)
+                        IndexTab.Contents -> ContentsScreen(pages, reader, { id, message -> openPage(id, tab, message) }, page)
+                        IndexTab.Search -> SearchScreen(pages, { openPage(it, tab) }, page)
+                        IndexTab.Settings -> SettingsScreen({ isTornOutOpen = true }, page)
+                    }
                 }
                 IndexTabs(
                     tab,
                     onOpen = {
                         tab = it
+                        openedFrom = null
                         isTornOutOpen = false
                     },
                     onWrite = write,
