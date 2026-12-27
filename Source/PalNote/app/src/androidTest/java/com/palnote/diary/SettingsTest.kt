@@ -2,6 +2,8 @@ package com.palnote.diary
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -102,7 +104,7 @@ class SettingsTest {
     @Test
     fun backReturnsToTheDiary() {
         tap("Search")
-        compose.onNodeWithText("Search").assertIsSelected()
+        compose.onNode(hasText("Search") and isSelectable()).assertIsSelected()
         app.onActivity { it.onBackPressedDispatcher.onBackPressed() }
 
         compose.onNodeWithText("Diary").assertIsSelected()
