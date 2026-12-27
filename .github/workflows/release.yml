@@ -1,0 +1,57 @@
+# Builds and signs PalNote.apk and puts it in a draft release. Started by hand only.
+name: Signed APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch with the app code
+        default: claude/round-1-owner-observations
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.branch }}
+          persist-credentials: false
+
+      - name: Build
+        working-directory: Source/PalNote
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          ./gradlew assembleRelease --console=plain
+
+      - name: Sign
+        env:
+          KEY: ${{ secrets.PALNOTE_KEY }}
+          KEY_PASSWORD: ${{ secrets.PALNOTE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEY" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Add the secrets PALNOTE_KEY and PALNOTE_KEY_PASSWORD first."
+            exit 1
+          fi
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          key="$RUNNER_TEMP/palnote.p12"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEY" | base64 --decode > "$key"
+          "$tools/zipalign" -P 16 4 Source/PalNote/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          "$tools/apksigner" sign --ks "$key" --ks-type PKCS12 --ks-pass env:KEY_PASSWORD --out PalNote.apk aligned.apk
+          "$tools/apksigner" verify --print-certs PalNote.apk | tee certificate.txt
+          grep -q 'CN=PalNote' certificate.txt
+          sha256sum PalNote.apk
+
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' Source/PalNote/app/build.gradle.kts)
+          gh release create "v$version" PalNote.apk --repo "$GITHUB_REPOSITORY" --draft --target "$(git rev-parse HEAD)" \
+            --title "पलNote $version" --notes "Early version for Android 8.0 or newer. Download PalNote.apk, open it on your phone and tap Install."
