@@ -107,7 +107,7 @@ class DiaryLockTest {
         val lock = lockThatIsOn()
         lock.leaveFor(1)
         check.answer = false
-        compose.setContent { DiaryTheme { Diary(diary.pages, lock, check) } }
+        compose.setContent { DiaryTheme { Diary(diary.pages, lock, check, diary.backup) } }
 
         waitForText("राजेश")
         waitForText("The diary is locked")
@@ -121,7 +121,7 @@ class DiaryLockTest {
     @Test
     fun itIsTurnedOnAndOffInSettings() {
         val lock = DiaryLock(context, diary.lockName) { time }
-        compose.setContent { DiaryTheme { Diary(diary.pages, lock, check) } }
+        compose.setContent { DiaryTheme { Diary(diary.pages, lock, check, diary.backup) } }
         waitForText("Settings")
         compose.onNodeWithText("Settings").performClick()
         waitForText("Diary lock")
@@ -143,7 +143,7 @@ class DiaryLockTest {
     fun aPhoneWithoutScreenLockIsExplained() {
         check.possible = false
         val lock = DiaryLock(context, diary.lockName) { time }
-        compose.setContent { DiaryTheme { Diary(diary.pages, lock, check) } }
+        compose.setContent { DiaryTheme { Diary(diary.pages, lock, check, diary.backup) } }
         waitForText("Settings")
         compose.onNodeWithText("Settings").performClick()
         waitForText("Diary lock")

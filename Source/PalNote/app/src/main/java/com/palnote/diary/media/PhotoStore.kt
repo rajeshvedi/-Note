@@ -68,6 +68,37 @@ class PhotoStore(private val folder: File, private val previews: File, keyBytes:
         preview(name + SMALL).delete()
     }
 
+    /** A photo of a backup, which is not in the diary until [acceptStaged]. What stays behind is deleted at a later start. */
+    fun stage(name: String): OutputStream {
+        folder.mkdirs()
+        return object : FilterOutputStream(encrypt(File(folder, name + UNFINISHED))) {
+            override fun write(bytes: ByteArray, offset: Int, length: Int) {
+                if (folder.usableSpace < SPARE_BYTES) throw PhotoException(PhotoProblem.NO_SPACE)
+                try {
+                    out.write(bytes, offset, length)
+                } catch (e: IOException) {
+                    throw PhotoException(PhotoProblem.NO_SPACE, e)
+                }
+            }
+        }
+    }
+
+    fun stagedHash(name: String): String = hashOf(File(folder, name + UNFINISHED)).toHex()
+
+    fun acceptStaged(name: String) {
+        if (!File(folder, name + UNFINISHED).renameTo(File(folder, name))) throw PhotoException(PhotoProblem.NO_SPACE)
+    }
+
+    fun discardStaged(name: String) {
+        File(folder, name + UNFINISHED).delete()
+    }
+
+    /** For Delete all diary data. */
+    fun deleteEverything() {
+        folder.deleteRecursively()
+        previews.deleteRecursively()
+    }
+
     fun preview(name: String) = File(previews.apply { mkdirs() }, name)
 
     fun deleteUnfinished(before: Long) {

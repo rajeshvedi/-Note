@@ -74,6 +74,17 @@ class DiaryLock(context: Context, name: String = "lock", private val now: () -> 
         preferences.edit(commit = true) { putBoolean(IS_ON, on) }
     }
 
+    /** Asks only when the diary is locked with the phone's screen lock. */
+    suspend fun confirm(check: OwnerCheck, title: Int) = !isOn || ask(check, title)
+
+    /** After the diary was deleted there is nothing left to lock. */
+    fun forget() {
+        isOn = false
+        isLocked = false
+        lockAfter = LockAfter.Immediately
+        preferences.edit(commit = true) { clear() }
+    }
+
     private fun lockIfTimeIsUp() {
         val left = leftAt ?: return
         if (isOn && now() - left >= lockAfter.millis) isLocked = true

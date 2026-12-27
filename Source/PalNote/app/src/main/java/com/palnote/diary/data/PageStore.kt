@@ -247,6 +247,12 @@ class PageStore(
         removeUnused(setOfNotNull(oldPhotoId))
     }
 
+    /** Nothing of the diary stays on the phone. */
+    suspend fun deleteEverything() {
+        database.backup().eraseEverything()
+        photos.deleteEverything()
+    }
+
     suspend fun tearOut(pageId: String) = changePage(pageId) { it.copy(trashedAt = now()) }
 
     suspend fun restore(pageId: String) = changePage(pageId) { it.copy(trashedAt = null) }
@@ -270,7 +276,7 @@ class PageStore(
     }
 
     /** For pages that came from an app version without search, or from a backup. */
-    private suspend fun indexMissingPages() = database.withWriteTransaction {
+    suspend fun indexMissingPages() = database.withWriteTransaction {
         dao.pagesWithoutWords().forEach { id -> dao.find(id)?.let { writeWords(id, it.title, note(id)) } }
     }
 

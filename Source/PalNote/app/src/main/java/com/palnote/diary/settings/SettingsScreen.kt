@@ -44,7 +44,7 @@ import com.palnote.diary.ui.LocalDiaryColors
 import com.palnote.diary.ui.PageTitle
 
 /** The pages that Settings opens. */
-enum class SettingsPage { Owner, Lock, TornOut }
+enum class SettingsPage { Owner, Lock, Export, TornOut, Privacy }
 
 @Composable
 fun SettingsScreen(
@@ -74,7 +74,9 @@ fun SettingsScreen(
     }
 
     SettingLink(R.string.diary_lock, R.drawable.ic_lock, stringResource(if (lock.isOn) R.string.on else R.string.off)) { onOpen(SettingsPage.Lock) }
+    SettingLink(R.string.export_and_import, R.drawable.ic_file) { onOpen(SettingsPage.Export) }
     SettingLink(R.string.torn_out_pages, R.drawable.ic_torn_out) { onOpen(SettingsPage.TornOut) }
+    SettingLink(R.string.privacy, R.drawable.ic_privacy) { onOpen(SettingsPage.Privacy) }
 
     SettingTitle(R.string.about, R.drawable.ic_about, Modifier.padding(top = 16.dp))
     Text(

@@ -29,6 +29,7 @@ Status is Planned, In progress or Done. Done means its check has passed.
 | FR-060, FR-061, FR-064, FR-135, FR-136 | Search with filters and marked words (phase 4) | In progress, phone test to do | `Source/PalNote/` (`search/`) | 27 Dec 2026 |
 | FR-001 to FR-005, FR-007, FR-090, FR-091, FR-125 to FR-128, FR-167 to FR-169 | Cover, welcome pages, owner's details, diary lock (phase 5) | In progress, phone test to do | `Source/PalNote/` (`owner/`, `lock/`, `settings/LockScreen.kt`) | 27 Dec 2026 |
 | FR-031 to FR-035, FR-040, FR-042 to FR-044, FR-046 to FR-048, FR-050, FR-051, FR-093, FR-121, FR-128, FR-130, FR-131, FR-170 | Ask AI, answers on the page, items shared into the diary (phase 6) | In progress, phone test to do | `Source/PalNote/` (`ai/`) | 27 Dec 2026 |
+| FR-074, FR-075, FR-077, FR-095, FR-113, FR-114, FR-117, FR-140, FR-141 | Save the diary in a file, bring it back by merge or replace, delete all data (phase 7) | In progress, phone test to do | `Source/PalNote/` (`backup/`, `settings/PrivacyScreen.kt`) | 27 Dec 2026 |
 
 Add a row when a plan is approved.
 
@@ -55,6 +56,7 @@ Newest first. Only decisions the owner has made.
 | Date | Decision | Reason |
 | --- | --- | --- |
 | 27 Dec 2026 | Plan for phases 4 to 9 approved: libraries AndroidX Biometric 1.4.0 and Google play-services-auth 22.0.0, ChatGPT and Gemini as first AI apps, and the app asks whose owner details to keep when two diaries are merged | Owner's approval |
+| 27 Dec 2026 | A backup holds the pages as readable JSON, not as a database copy. It is safer to check, and does not depend on SQLCipher or Android | Made while building phase 7, to be confirmed by the owner |
 | 27 Dec 2026 | Code all remaining phases (3 to 9) and test them on the phone all at once | Owner's instruction |
 | 27 Dec 2026 | Phase 2 plan approved, with the libraries ExifInterface and Lifecycle ViewModel Compose | Owner's approval |
 | 27 Dec 2026 | Phase 1 plan approved. Tests run on the owner's Galaxy A52 by USB cable, not on a cloud emulator | Owner's choice |

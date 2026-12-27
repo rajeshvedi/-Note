@@ -117,7 +117,7 @@ class WelcomeTest {
         assertEquals(Rect(300, 100, 400, 200), larger)
     }
 
-    private fun showDiary() = compose.setContent { DiaryTheme { Diary(diary.pages, diary.lock, TestCheck()) } }
+    private fun showDiary() = compose.setContent { DiaryTheme { Diary(diary.pages, diary.lock, TestCheck(), diary.backup) } }
 
     private fun tap(text: String) {
         waitForText(text)
