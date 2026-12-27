@@ -6,6 +6,8 @@ import android.graphics.Color
 import androidx.room3.withWriteTransaction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.palnote.diary.backup.DiaryBackup
+import com.palnote.diary.backup.Preferences
 import com.palnote.diary.data.DiaryDatabase
 import com.palnote.diary.data.DiaryKeys
 import com.palnote.diary.data.MediaFile
@@ -18,6 +20,8 @@ import com.palnote.diary.data.SyncFields
 import com.palnote.diary.lock.DiaryLock
 import com.palnote.diary.lock.OwnerCheck
 import com.palnote.diary.media.PhotoStore
+import com.palnote.diary.search.SearchFilters
+import com.palnote.diary.search.searchQuery
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.time.LocalDate
@@ -200,15 +204,19 @@ class PageStoreTest {
 }
 
 /** A diary with its own files, that is removed after the test. */
-class TestDiary(private val context: Context) {
+class TestDiary(private val context: Context, private val keys: String = "test") {
 
     // Each one has its own name, because a screen may still be reading when its test has ended.
     private val name = "test-diary-${UUID.randomUUID()}"
     private val files = File(context.cacheDir, name)
-    private lateinit var database: DiaryDatabase
+    lateinit var database: DiaryDatabase
+        private set
     lateinit var pages: PageStore
     val lockName get() = name
     val lock by lazy { DiaryLock(context, name) }
+    val backup by lazy { DiaryBackup(pages, database, { Preferences("hi", isDark = true) }, { usedPreferences = it }) }
+    var usedPreferences: Preferences? = null
+        private set
     var time = 1_800_000_000_000
 
     fun start() = open()
@@ -240,12 +248,16 @@ class TestDiary(private val context: Context) {
         }
     }
 
+    suspend fun search(words: String) = pages.search(searchQuery(words), SearchFilters()).map { it.id }
+
+    fun damage(photo: MediaFile) = File(File(files, "photos"), photo.path).run { writeBytes(readBytes().also { it[it.size / 2]++ }) }
+
     fun photoFiles() = File(files, "photos").list().orEmpty().size
 
     private fun open() {
         files.mkdirs()
-        database = DiaryDatabase.open(context, "$name.db", DiaryKeys(context, File(files, "database.key"), "test-diary"))
-        val photoKeys = DiaryKeys(context, File(files, "photos.key"), "test-photos")
+        database = DiaryDatabase.open(context, "$name.db", DiaryKeys(context, File(files, "database.key"), "$keys-diary"))
+        val photoKeys = DiaryKeys(context, File(files, "photos.key"), "$keys-photos")
         pages = PageStore(database, PhotoStore(File(files, "photos"), File(files, "previews"), photoKeys::key), now = { time })
     }
 }

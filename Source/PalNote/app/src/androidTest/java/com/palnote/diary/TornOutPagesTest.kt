@@ -35,7 +35,7 @@ class TornOutPagesTest {
         diary.start()
         diary.time = System.currentTimeMillis()
         runBlocking { diary.pages.publish(diary.pages.startDraft(Memory(LocalDate.now(), "Trip"))) }
-        compose.setContent { DiaryTheme { Book(diary.pages, diary.lock, TestCheck()) } }
+        compose.setContent { DiaryTheme { Book(diary.pages, diary.lock, TestCheck(), diary.backup) } }
         waitForText("Trip")
     }
 

@@ -7,6 +7,7 @@ import android.os.LocaleList
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.edit
 import androidx.core.os.LocaleListCompat
+import com.palnote.diary.backup.Preferences
 
 const val ENGLISH = "en"
 const val HINDI = "hi"
@@ -33,6 +34,17 @@ fun setDarkMode(context: Context, dark: Boolean) {
 
 fun setLanguage(language: String) =
     AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language))
+
+/** What goes with the diary to another phone. */
+fun readPreferences(context: Context): Preferences {
+    val language = AppCompatDelegate.getApplicationLocales()[0]?.language
+    return Preferences(language ?: ENGLISH, preferences(context).getBoolean(DARK_MODE, false))
+}
+
+fun usePreferences(context: Context, new: Preferences) {
+    if (new.language == ENGLISH || new.language == HINDI) setLanguage(new.language)
+    new.isDark?.let { setDarkMode(context, it) }
+}
 
 private fun showDarkMode(dark: Boolean) =
     AppCompatDelegate.setDefaultNightMode(

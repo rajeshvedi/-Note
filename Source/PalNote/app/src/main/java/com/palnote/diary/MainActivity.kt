@@ -42,6 +42,8 @@ import com.palnote.diary.ai.SharedActions
 import com.palnote.diary.ai.SharedItem
 import com.palnote.diary.ai.SharedScreen
 import com.palnote.diary.ai.sharedItem
+import com.palnote.diary.backup.DiaryBackup
+import com.palnote.diary.backup.ExportScreen
 import com.palnote.diary.book.ContentsScreen
 import com.palnote.diary.book.DiaryActions
 import com.palnote.diary.book.DiaryScreen
@@ -66,6 +68,7 @@ import com.palnote.diary.owner.isWelcomed
 import com.palnote.diary.owner.setWelcomed
 import com.palnote.diary.search.SearchScreen
 import com.palnote.diary.settings.LockScreen
+import com.palnote.diary.settings.PrivacyScreen
 import com.palnote.diary.settings.SettingsPage
 import com.palnote.diary.settings.SettingsScreen
 import com.palnote.diary.settings.TornOutPagesScreen
@@ -98,7 +101,7 @@ class MainActivity : AppCompatActivity() {
         setContent {
             DiaryTheme {
                 LaunchedEffect(app.lock.isOn) { hideFromRecents(app.lock.isOn) }
-                Diary(app.pages, app.lock, rememberOwnerCheck(), shared) { shared = null }
+                Diary(app.pages, app.lock, rememberOwnerCheck(), app.backup, shared) { shared = null }
             }
         }
     }
@@ -140,7 +143,14 @@ class MainActivity : AppCompatActivity() {
 
 /** The welcome pages at the first start, the closed cover while the diary is locked, or else the open book. */
 @Composable
-fun Diary(pages: PageStore, lock: DiaryLock, check: OwnerCheck, shared: SharedItem? = null, onSharedDone: () -> Unit = {}) {
+fun Diary(
+    pages: PageStore,
+    lock: DiaryLock,
+    check: OwnerCheck,
+    backup: DiaryBackup,
+    shared: SharedItem? = null,
+    onSharedDone: () -> Unit = {},
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val kept = rememberSaveableStateHolder()
@@ -167,13 +177,35 @@ fun Diary(pages: PageStore, lock: DiaryLock, check: OwnerCheck, shared: SharedIt
     }
     OpeningCover(isClosed = lock.isLocked, cover = { LockedScreen(owner?.name, lock, check) }) {
         // What the user was doing is still there after unlocking.
-        kept.SaveableStateProvider("book") { Book(pages, lock, check, shared, onSharedDone) }
+        kept.SaveableStateProvider("book") {
+            Book(
+                pages,
+                lock,
+                check,
+                backup,
+                shared,
+                onSharedDone,
+                onDeleted = {
+                    lock.forget()
+                    setWelcomed(context, false)
+                    isWelcomed = false
+                },
+            )
+        }
     }
 }
 
 /** The whole diary: one page of the book at a time, and what lies over it. */
 @Composable
-fun Book(pages: PageStore, lock: DiaryLock, check: OwnerCheck, shared: SharedItem? = null, onSharedDone: () -> Unit = {}) {
+fun Book(
+    pages: PageStore,
+    lock: DiaryLock,
+    check: OwnerCheck,
+    backup: DiaryBackup,
+    shared: SharedItem? = null,
+    onSharedDone: () -> Unit = {},
+    onDeleted: () -> Unit = {},
+) {
     val reader = remember(pages) { PhotoReader(pages.photos) }
     val scope = rememberCoroutineScope()
     val kept = rememberSaveableStateHolder()
@@ -222,6 +254,15 @@ fun Book(pages: PageStore, lock: DiaryLock, check: OwnerCheck, shared: SharedIte
         onContinueDraft = { editing = draftId },
         onDiscardDraft = discardDraft,
     )
+
+    suspend fun deleteEverything() {
+        if (!lock.confirm(check, R.string.delete_diary_title)) return
+        pages.deleteEverything()
+        settingsPage = null
+        tab = IndexTab.Diary
+        pageId = null
+        onDeleted()
+    }
 
     fun openPage(id: String, from: IndexTab, message: String? = null) {
         pageId = id
@@ -315,7 +356,9 @@ fun Book(pages: PageStore, lock: DiaryLock, check: OwnerCheck, shared: SharedIte
                     when (opened) {
                         SettingsPage.Owner -> OwnerScreen(pages, reader, closeSettingsPage, page)
                         SettingsPage.Lock -> LockScreen(lock, check, closeSettingsPage, page)
+                        SettingsPage.Export -> ExportScreen(backup, closeSettingsPage, page)
                         SettingsPage.TornOut -> TornOutPagesScreen(pages, closeSettingsPage, page)
+                        SettingsPage.Privacy -> PrivacyScreen(::deleteEverything, closeSettingsPage, page)
                     }
                 } else kept.SaveableStateProvider(tab) {
                     when (tab) {

@@ -98,6 +98,40 @@
     <string name="unlock_for_page">Unlock to choose a page</string>
     <string name="not_added">Not added</string>
     <string name="page_is_full">A page has room for 2 photos. Choose a page with enough room, or a new one.</string>
+    <string name="export_and_import">Export and import</string>
+    <string name="export_title">Save the diary in a file</string>
+    <string name="export_text">One file with all pages and original photos. You need no account. Keep it outside this phone.</string>
+    <string name="export_button">Save in a file</string>
+    <string name="import_title">Bring back a diary file</string>
+    <string name="import_text">Choose a file that पलNote saved, on this or another phone.</string>
+    <string name="import_button">Choose the file</string>
+    <string name="not_encrypted_title">Anyone can read this file</string>
+    <string name="not_encrypted_text">The file is not encrypted. Whoever has it can read your diary and see your photos. Keep it in a safe place.</string>
+    <string name="exporting">Saving and checking the file…</string>
+    <string name="reading_backup">Reading and checking the diary…</string>
+    <string name="putting_back">Putting the pages in your diary…</string>
+    <string name="export_done">Saved and checked</string>
+    <string name="put_back_done">Your diary is back</string>
+    <string name="did_not_work">That did not work</string>
+    <string name="backup_from">Saved on %1$s</string>
+    <string name="which_owner">Whose details should stay?</string>
+    <string name="owner_here">The ones on this phone</string>
+    <string name="owner_there">The ones that come back</string>
+    <string name="merge">Merge</string>
+    <string name="merge_text">Adds the pages to the ones on this phone. If a page differs, both versions are kept.</string>
+    <string name="replace">Replace</string>
+    <string name="replace_text">Removes everything in the diary on this phone, and then puts these pages in.</string>
+    <string name="replace_title">Replace the diary on this phone?</string>
+    <string name="backup_damaged">The file is damaged or not complete. Your diary has not changed. Try another file.</string>
+    <string name="backup_too_new">This file was made by a newer version of पलNote. Update the app, then try again.</string>
+    <string name="backup_not_a_diary">This is not a diary file from पलNote. Choose another one.</string>
+    <string name="backup_no_space">There is not enough free space on the phone. Your diary has not changed. Free some space and try again.</string>
+    <string name="backup_cannot_write">The file could not be saved there. Check the free space, or choose another place.</string>
+    <string name="backup_cannot_read">The file could not be read. Your diary has not changed. Try again.</string>
+    <string name="privacy">Privacy</string>
+    <string name="delete_diary">Delete all diary data</string>
+    <string name="delete_diary_title">Delete the whole diary?</string>
+    <string name="delete_diary_text">Removes all pages, photos, answers and your details from this phone. A copy in Google Drive or in a file stays there until you delete it yourself.</string>
     <string name="language">Language</string>
     <!-- Each language is always named in its own script. -->
     <string name="english" translatable="false">English</string>
@@ -182,5 +216,13 @@
     <plurals name="photos_shared">
         <item quantity="one">%1$d photo</item>
         <item quantity="other">%1$d photos</item>
+    </plurals>
+    <plurals name="pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <plurals name="photos_missing">
+        <item quantity="one">%1$d photo could not be read and is missing.</item>
+        <item quantity="other">%1$d photos could not be read and are missing.</item>
     </plurals>
 </resources>

@@ -180,7 +180,7 @@ class SearchTest {
         compose.setContent {
             val dispatcher = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
             back = dispatcher::onBackPressed
-            DiaryTheme { Book(diary.pages, diary.lock, TestCheck()) }
+            DiaryTheme { Book(diary.pages, diary.lock, TestCheck(), diary.backup) }
         }
         compose.onNode(hasText("Search") and isSelectable()).performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithText("From").fetchSemanticsNodes().isNotEmpty() }

@@ -44,6 +44,8 @@ import com.palnote.diary.ai.LockedSharedScreen
 import com.palnote.diary.ai.SharedActions
 import com.palnote.diary.ai.SharedItem
 import com.palnote.diary.ai.SharedScreen
+import com.palnote.diary.backup.ChosenFile
+import com.palnote.diary.backup.ExportScreen
 import com.palnote.diary.data.CaptureMethod
 import com.palnote.diary.data.Gender
 import com.palnote.diary.data.Memory
@@ -57,6 +59,7 @@ import com.palnote.diary.settings.HINDI
 import com.palnote.diary.ui.DiaryTheme
 import com.palnote.diary.ui.IndexTab
 import com.palnote.diary.ui.LocalDiaryColors
+import java.io.ByteArrayOutputStream
 import java.time.LocalDate
 import java.util.Locale
 import kotlinx.coroutines.runBlocking
@@ -175,6 +178,13 @@ class ScreensTest {
         waitFor(R.string.restore)
         check("Torn-out")
         tapDescription(R.string.back)
+        compose.onNodeWithText(text(R.string.export_and_import)).performScrollTo().performClick()
+        waitFor(R.string.import_button)
+        check("Export")
+        tapDescription(R.string.back)
+        compose.onNodeWithText(text(R.string.privacy)).performScrollTo().performClick()
+        check("Privacy")
+        tapDescription(R.string.back)
         compose.onNodeWithText(text(R.string.diary_lock)).performScrollTo().performClick()
         compose.onNodeWithText(text(R.string.on)).performScrollTo().performClick()
         waitFor(R.string.lock_immediately)
@@ -197,7 +207,7 @@ class ScreensTest {
         val wasWelcomed = isWelcomed(appContext)
         inEveryVersion {
             setWelcomed(appContext, false)
-            show { Diary(diary.pages, diary.lock, TestCheck()) }
+            show { Diary(diary.pages, diary.lock, TestCheck(), diary.backup) }
             check("Cover", hasTabs = false)
             compose.onNodeWithText(text(R.string.open_diary)).performClick()
             waitFor(R.string.next)
@@ -253,6 +263,36 @@ class ScreensTest {
         }
     }
 
+    @Test
+    fun bringingADiaryBack() {
+        runBlocking {
+            addMemories()
+            diary.pages.saveOwner(Owner("राजेश"))
+        }
+        val target = ByteArrayOutputStream()
+        val file = ChosenFile({ target }, { target.toByteArray().inputStream() })
+        inEveryVersion {
+            runBlocking { diary.pages.saveOwner(Owner("राजेश")) }
+            target.reset()
+            compose.runOnUiThread { diary.backup.exportTo(file) }
+            show { Page { ExportScreen(diary.backup, {}) } }
+            waitFor(R.string.export_done)
+            check("Export-done", hasTabs = false)
+            compose.onNodeWithText(text(R.string.ok)).performClick()
+            runBlocking { diary.pages.saveOwner(Owner("Radha")) }
+            compose.runOnUiThread { diary.backup.importFrom(file) }
+            waitFor(R.string.which_owner)
+            check("Import-choice", hasTabs = false)
+            compose.onNodeWithText(text(R.string.cancel)).performScrollTo()
+            check("Import-choice-end", hasTabs = false)
+            compose.onNodeWithText(text(R.string.cancel)).performClick()
+            compose.runOnUiThread { diary.backup.importFrom(ChosenFile({ target }, { "no diary".toByteArray().inputStream() })) }
+            waitFor(R.string.did_not_work)
+            check("Import-failed", hasTabs = false)
+            compose.onNodeWithText(text(R.string.ok)).performClick()
+        }
+    }
+
     private fun photo() = runBlocking { diary.pages.run { keep(photos.add(testPhoto(6).inputStream())) } }
 
     @Composable
@@ -285,7 +325,7 @@ class ScreensTest {
     private fun inEveryVersion(check: () -> Unit) {
         for (language in listOf(ENGLISH, HINDI)) for (dark in listOf(false, true)) for (textSize in listOf(1f, 2f)) {
             version = Version(language, dark, textSize)
-            show { Book(diary.pages, diary.lock, TestCheck()) }
+            show { Book(diary.pages, diary.lock, TestCheck(), diary.backup) }
             check()
         }
     }

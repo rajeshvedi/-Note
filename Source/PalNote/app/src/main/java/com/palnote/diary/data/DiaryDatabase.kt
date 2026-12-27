@@ -7,6 +7,7 @@ import androidx.room3.Insert
 import androidx.room3.Query
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
+import androidx.room3.Transaction
 import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
 import net.zetetic.database.sqlcipher.driver.SQLCipherDriver
@@ -21,6 +22,8 @@ import net.zetetic.database.sqlcipher.driver.SQLCipherDriver
 abstract class DiaryDatabase : RoomDatabase() {
 
     abstract fun pages(): PageDao
+
+    abstract fun backup(): BackupDao
 
     companion object {
         fun open(context: Context, name: String = "diary.db", keys: DiaryKeys = DiaryKeys(context)): DiaryDatabase {
@@ -200,4 +203,131 @@ interface PageDao {
 
     @Query("SELECT pageId FROM page_search WHERE page_search MATCH :query")
     suspend fun search(query: String): List<String>
+}
+
+/** Everything in the diary that is not deleted for good. */
+class DiaryRecords(
+    val pages: List<Page>,
+    val notes: List<Note>,
+    val categories: List<Category>,
+    val tags: List<Tag>,
+    val pageTags: List<PageTag>,
+    val photos: List<MediaFile>,
+    val pagePhotos: List<PagePhoto>,
+    val answers: List<AiAnswer>,
+    val owner: OwnerProfile?,
+)
+
+/** For backups, which read and write whole tables. */
+@Dao
+interface BackupDao {
+
+    @Transaction
+    suspend fun everything() = DiaryRecords(
+        pages(), notes(), categories(), tags(), pageTags(), photos(), pagePhotos(), answers(), owner(),
+    )
+
+    @Transaction
+    suspend fun eraseEverything() {
+        eraseAllWords()
+        eraseOwners()
+        eraseNotes()
+        eraseAnswers()
+        erasePagePhotos()
+        erasePageTags()
+        erasePages()
+        eraseTags()
+        eraseCategories()
+        erasePhotos()
+    }
+
+    @Query("SELECT count(*) FROM pages WHERE isDraft = 0 AND deletedAt IS NULL")
+    suspend fun pageCount(): Int
+
+    @Query("SELECT * FROM pages WHERE deletedAt IS NULL")
+    suspend fun pages(): List<Page>
+
+    @Query("SELECT * FROM notes WHERE deletedAt IS NULL AND pageId IN (SELECT id FROM pages WHERE deletedAt IS NULL)")
+    suspend fun notes(): List<Note>
+
+    @Query("SELECT * FROM categories WHERE deletedAt IS NULL")
+    suspend fun categories(): List<Category>
+
+    @Query("SELECT * FROM tags WHERE deletedAt IS NULL")
+    suspend fun tags(): List<Tag>
+
+    @Query("SELECT * FROM page_tags WHERE deletedAt IS NULL AND pageId IN (SELECT id FROM pages WHERE deletedAt IS NULL)")
+    suspend fun pageTags(): List<PageTag>
+
+    @Query("SELECT * FROM media_files WHERE deletedAt IS NULL")
+    suspend fun photos(): List<MediaFile>
+
+    @Query("SELECT * FROM page_photos WHERE deletedAt IS NULL AND pageId IN (SELECT id FROM pages WHERE deletedAt IS NULL)")
+    suspend fun pagePhotos(): List<PagePhoto>
+
+    @Query("SELECT * FROM ai_answers WHERE deletedAt IS NULL AND pageId IN (SELECT id FROM pages WHERE deletedAt IS NULL)")
+    suspend fun answers(): List<AiAnswer>
+
+    @Query("SELECT * FROM owner_profile WHERE deletedAt IS NULL LIMIT 1")
+    suspend fun owner(): OwnerProfile?
+
+    @Upsert
+    suspend fun savePages(pages: List<Page>)
+
+    @Upsert
+    suspend fun saveNotes(notes: List<Note>)
+
+    @Upsert
+    suspend fun saveCategories(categories: List<Category>)
+
+    @Upsert
+    suspend fun saveTags(tags: List<Tag>)
+
+    @Upsert
+    suspend fun savePageTags(pageTags: List<PageTag>)
+
+    @Upsert
+    suspend fun savePhotos(photos: List<MediaFile>)
+
+    @Upsert
+    suspend fun savePagePhotos(pagePhotos: List<PagePhoto>)
+
+    @Upsert
+    suspend fun saveAnswers(answers: List<AiAnswer>)
+
+    @Upsert
+    suspend fun saveOwners(owners: List<OwnerProfile>)
+
+    @Query("DELETE FROM pages")
+    suspend fun erasePages()
+
+    @Query("DELETE FROM notes")
+    suspend fun eraseNotes()
+
+    @Query("DELETE FROM categories")
+    suspend fun eraseCategories()
+
+    @Query("DELETE FROM tags")
+    suspend fun eraseTags()
+
+    @Query("DELETE FROM page_tags")
+    suspend fun erasePageTags()
+
+    @Query("DELETE FROM media_files")
+    suspend fun erasePhotos()
+
+    @Query("DELETE FROM page_photos")
+    suspend fun erasePagePhotos()
+
+    @Query("DELETE FROM ai_answers")
+    suspend fun eraseAnswers()
+
+    @Query("DELETE FROM owner_profile")
+    suspend fun eraseOwners()
+
+    @Query("DELETE FROM page_search")
+    suspend fun eraseAllWords()
+
+    @Query("DELETE FROM page_search WHERE pageId = :pageId")
+    suspend fun eraseWords(pageId: String)
 }

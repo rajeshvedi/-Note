@@ -297,7 +297,7 @@ class AskAiTest {
 
     private fun showDiary(shared: SharedItem? = null, check: TestCheck = TestCheck()) {
         val item = mutableStateOf(shared)
-        compose.setContent { DiaryTheme { Diary(pages, diary.lock, check, item.value) { item.value = null } } }
+        compose.setContent { DiaryTheme { Diary(pages, diary.lock, check, diary.backup, item.value) { item.value = null } } }
     }
 
     private fun isShown(text: String) = compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()

@@ -96,6 +96,40 @@
     <string name="unlock_for_page">पन्ना चुनने के लिए ताला खोलें</string>
     <string name="not_added">नहीं जुड़ा</string>
     <string name="page_is_full">एक पन्ने पर 2 तस्वीरें आती हैं। जगह वाला पन्ना या नया पन्ना चुनें।</string>
+    <string name="export_and_import">डायरी की फ़ाइल</string>
+    <string name="export_title">डायरी को फ़ाइल में सहेजें</string>
+    <string name="export_text">एक फ़ाइल में सभी पन्ने और असली तस्वीरें। किसी खाते की ज़रूरत नहीं। इसे इस फ़ोन से बाहर भी रखें।</string>
+    <string name="export_button">फ़ाइल में सहेजें</string>
+    <string name="import_title">डायरी की फ़ाइल वापस लाएँ</string>
+    <string name="import_text">वह फ़ाइल चुनें जो पलNote ने इस या किसी और फ़ोन पर सहेजी थी।</string>
+    <string name="import_button">फ़ाइल चुनें</string>
+    <string name="not_encrypted_title">यह फ़ाइल कोई भी पढ़ सकता है</string>
+    <string name="not_encrypted_text">फ़ाइल एन्क्रिप्टेड नहीं है। जिसके पास यह होगी, वह आपकी डायरी पढ़ सकेगा और तस्वीरें देख सकेगा। इसे सुरक्षित जगह रखें।</string>
+    <string name="exporting">फ़ाइल सहेजी और जाँची जा रही है…</string>
+    <string name="reading_backup">डायरी पढ़ी और जाँची जा रही है…</string>
+    <string name="putting_back">पन्ने आपकी डायरी में रखे जा रहे हैं…</string>
+    <string name="export_done">सहेजी और जाँची गई</string>
+    <string name="put_back_done">आपकी डायरी वापस आ गई</string>
+    <string name="did_not_work">यह नहीं हो पाया</string>
+    <string name="backup_from">%1$s को सहेजी गई</string>
+    <string name="which_owner">किसकी जानकारी रखनी है?</string>
+    <string name="owner_here">जो इस फ़ोन पर है</string>
+    <string name="owner_there">जो वापस आ रही है</string>
+    <string name="merge">दोनों को मिलाएँ</string>
+    <string name="merge_text">पन्ने इस फ़ोन के पन्नों में जुड़ जाएँगे। कोई पन्ना अलग हो तो दोनों रूप रहेंगे।</string>
+    <string name="replace">बदल दें</string>
+    <string name="replace_text">इस फ़ोन की डायरी से सब कुछ हट जाएगा, फिर ये पन्ने रखे जाएँगे।</string>
+    <string name="replace_title">इस फ़ोन की डायरी बदल दें?</string>
+    <string name="backup_damaged">फ़ाइल खराब या अधूरी है। आपकी डायरी वैसी ही है। कोई और फ़ाइल चुनें।</string>
+    <string name="backup_too_new">यह फ़ाइल पलNote के नए संस्करण से बनी है। ऐप अपडेट करें, फिर कोशिश करें।</string>
+    <string name="backup_not_a_diary">यह पलNote की डायरी फ़ाइल नहीं है। कोई और चुनें।</string>
+    <string name="backup_no_space">फ़ोन में जगह कम है। आपकी डायरी वैसी ही है। जगह बनाएँ और फिर से कोशिश करें।</string>
+    <string name="backup_cannot_write">फ़ाइल वहाँ सहेजी नहीं जा सकी। खाली जगह देखें या कोई और जगह चुनें।</string>
+    <string name="backup_cannot_read">फ़ाइल पढ़ी नहीं जा सकी। आपकी डायरी वैसी ही है। फिर से कोशिश करें।</string>
+    <string name="privacy">गोपनीयता</string>
+    <string name="delete_diary">डायरी का सारा डेटा हटाएँ</string>
+    <string name="delete_diary_title">पूरी डायरी हटाएँ?</string>
+    <string name="delete_diary_text">इस फ़ोन से सभी पन्ने, तस्वीरें, उत्तर और आपकी जानकारी हट जाएगी। Google Drive या फ़ाइल में रखी कॉपी वहीं रहेगी, जब तक आप उसे खुद न हटाएँ।</string>
     <string name="language">भाषा</string>
 
     <string name="appearance">रूप</string>
@@ -177,5 +211,13 @@
     <plurals name="photos_shared">
         <item quantity="one">%1$d तस्वीर</item>
         <item quantity="other">%1$d तस्वीरें</item>
+    </plurals>
+    <plurals name="pages">
+        <item quantity="one">%1$d पन्ना</item>
+        <item quantity="other">%1$d पन्ने</item>
+    </plurals>
+    <plurals name="photos_missing">
+        <item quantity="one">%1$d तस्वीर पढ़ी नहीं जा सकी और इसमें नहीं है।</item>
+        <item quantity="other">%1$d तस्वीरें पढ़ी नहीं जा सकीं और इसमें नहीं हैं।</item>
     </plurals>
 </resources>
