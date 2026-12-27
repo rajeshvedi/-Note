@@ -100,3 +100,46 @@ On the same emulator, the test diary of 50 pages and 100 pictures (48 MB) was ma
 ### Findings for the real app
 
 - The new diary replaces the old one in two quick steps. If the phone stops between them, the old diary is still there under another name. The real app must finish or undo this when it opens again.
+
+## Stages 3 and 4: Hindi search, encryption and lock
+
+**Result:** search and encryption pass the automatic tests. The lock and the speed still have to be tried on a real phone.
+
+### Automatic tests
+
+Run on an Android 11 (API 30) emulator: `SearchTest` 7 of 7 and `SecureDiaryTest` 6 of 6 passed. The 11 tests of stages 1 and 2 passed again.
+
+| Test | Result |
+| --- | --- |
+| A search for दल does not find दलील | Pass |
+| हिन्दी and हिंदी, माँ and मां, ज़िंदगी and जिंदगी, सम्बन्ध and संबंध, Café and cafe are equal | Pass |
+| Quotes, brackets and other signs in a search do no harm | Pass |
+| The stored note is not changed | Pass |
+| The files hold no readable note or photo | Pass |
+| A wrong key does not open the database | Pass |
+| A photo comes back identical, and a changed one is refused | Pass |
+| The diary opens again after a restart | Pass |
+
+### Tried by tapping the screen
+
+While locked, the screen shows only "The diary is locked" and an Unlock button.
+
+### Not tested
+
+The fingerprint and PIN, the speed test button, and the screen after the unlock. The light emulator has no lock screen, and the full one crashed. The owner chose to skip further emulator checks.
+
+### Tried by the owner on a phone
+
+| Step | Result |
+| --- | --- |
+| Unlock with fingerprint, then with PIN | |
+| Speed test: list within 2 seconds, search within 500 ms | |
+| Recent apps shows no notes | |
+| The diary opens after adding a new fingerprint | |
+
+### Findings for the real app
+
+- Hindi text can hold invisible joining characters. Search must remove them, or words such as क्‍या are not found. Add this to the search rules.
+- The test encrypts a photo in one piece. For photos of up to 50 MB, the real app should do this in parts to save memory.
+- Dates and numbers stored in the database must not use the phone's local digits.
+- Android tests should run on the owner's computer or phone. The cloud emulator takes 4 to 5 minutes to start and is not reliable.
