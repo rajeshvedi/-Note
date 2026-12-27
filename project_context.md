@@ -117,7 +117,7 @@ Still open: see "Open decisions" in the requirement document. The first AI assis
 
 ## 6. Next step
 
-0. The owner sends the rest of the observations. He tries version 1.3 on the phone meanwhile. When all are built: copy the database on the phone, install, run all tests on the Galaxy A52, and measure the start time again.
+0. The owner approves the round 6 plan (`Plans/PalNote_Observations_Round_6_Plan.md`) and sends the rest of the observations. He tries version 1.3 on the phone meanwhile. When all are built: copy the database on the phone, install, run all tests on the Galaxy A52, and measure the start time again.
 1. Try by hand on the Galaxy A52: fingerprint, turning the phone, ChatGPT and Gemini, sharing into the diary, export and import, crop, slider and tearing a page.
 2. The owner creates the Google Cloud project (section 7 of `Plans/PalNote_Phases_4_to_9_Plan.md`), then the real Google Drive is tried.
 3. The owner merges the pull requests of phases 0 to 9 and of the observations in that order.
