@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -28,7 +30,6 @@ private val PageShape = RoundedCornerShape(topEnd = 12.dp)
 private val SpineWidth = 34.dp
 private val SpineShade = Color(0xFF462D19)
 private val Stitches = Color(0xFF8B7A72)
-private val LineGap = 36.dp
 
 /** A page of the diary, with the spine on the left and the edges of the pages below it on the right. */
 @Composable
@@ -73,12 +74,15 @@ private fun Modifier.spine() = drawWithCache {
     }
 }
 
-/** Faint lines to write on. */
+/** The height of one line of [text]. */
+fun Density.lineGap(text: TextStyle): Dp = (text.fontSize.toPx() * text.lineHeight.value).toDp()
+
+/** Faint lines to write on, as far apart as the lines of [text], so that they grow with the phone's text size. */
 @Composable
-fun Modifier.writingLines(): Modifier {
+fun Modifier.writingLines(text: TextStyle): Modifier {
     val color = LocalDiaryColors.current.writingLine
     return drawWithCache {
-        val gap = LineGap.toPx()
+        val gap = lineGap(text).toPx()
         onDrawBehind {
             var y = gap
             while (y < size.height) {

@@ -5,6 +5,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -18,7 +19,13 @@ private val Plain = FontFamily(
 
 /** Lines are high enough for the marks above and below Hindi letters. */
 private fun style(font: FontFamily, size: TextUnit, weight: FontWeight = FontWeight.Normal) =
-    TextStyle(fontFamily = font, fontSize = size, fontWeight = weight, lineHeight = 1.6.em)
+    TextStyle(
+        fontFamily = font,
+        fontSize = size,
+        fontWeight = weight,
+        lineHeight = 1.6.em,
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+    )
 
 val DiaryTypography = Typography(
     headlineMedium = style(Handwriting, 30.sp),
