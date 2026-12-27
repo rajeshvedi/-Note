@@ -49,6 +49,7 @@ Status is Planned, In progress or Done. Done means its check has passed.
 | FR-012, FR-016, FR-166 | Owner's observations, round 4: Contents without months, search icon, moving pages (database version 3), swiping between the screens | In progress, automatic tests passed on the build machine, not yet run on the phone | `Source/PalNote/` (`book/ContentsScreen.kt`, `book/RowDrag.kt`, `data/PageOrder.kt`, `ui/ScreenSwipe.kt`) | 27 Dec 2026 |
 | FR-172, FR-173 | Owner's observations, round 5: share a page, developer and address in About, feedback by mail | In progress, automatic tests passed on the build machine, not yet run on the phone | `Source/PalNote/` (`book/SharePage.kt`, `settings/Feedback.kt`, `settings/SettingsScreen.kt`) | 27 Dec 2026 |
 | FR-060, FR-172 | Owner's observations, round 6: buttons under the right thumb, search from Contents | In progress, automatic tests passed on the build machine, not yet run on the phone | `Source/PalNote/` (`book/DiaryPage.kt`, `book/ContentsScreen.kt`, `search/SearchScreen.kt`) | 27 Dec 2026 |
+| None | `README.md` for visitors on GitHub, with 7 new screenshots of version 1.5. It is on `main` and says "Download coming soon". The owner made the permanent key; it is in the repository's secrets `PALNOTE_KEY` and `PALNOTE_KEY_PASSWORD`. The hand-started script `release.yml` builds and signs version 1.5 into a draft release. The signed APK was installed on an Android 11 emulator, opened, and a text page was written. The README has the download link, which works after the owner publishes the release | In progress, waiting for the release to be published | `README.md`, `Source/Images/Readme/`, `.github/workflows/release.yml` | 27 Dec 2026 |
 
 Add a row when a plan is approved.
 
@@ -56,8 +57,9 @@ Add a row when a plan is approved.
 
 | ID | Found | Problem | How to reproduce | Requirement |
 | --- | --- | --- | --- | --- |
+| BUG-008 | 27 Dec 2026 | The app stops with a `NullPointerException` in `book/PageTurn.kt` (`drawPart`) when Android cannot make the picture of the page that is being turned. `layer.toImageBitmap()` then holds no bitmap. Android logs `ThreadedRenderer: Error reading image: -30001`. Not seen on a real phone | Every page turn on a slow Android 11 emulator without hardware acceleration | FR-012 |
 
-None. The next ID is BUG-008.
+The next ID is BUG-009.
 
 ## 4. Fixed bugs
 
@@ -77,6 +79,11 @@ Newest first. Only decisions the owner has made.
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 27 Dec 2026 | Leave BUG-008 for now | The owner does not see it on the phone |
+| 27 Dec 2026 | The key is made with Windows, and GitHub signs the APK with a script started by hand | The owner does not want to install Java |
+| 27 Dec 2026 | README directly on `main` now; the key and the APK download wait | Owner's instruction |
+| 27 Dec 2026 | Make a permanent signing key before the APK is offered on GitHub | Updates install over the app and keep each diary |
+| 27 Dec 2026 | README plan approved: for a wide audience, warm and simple, with the reason for the app (lost screenshots, no search, no backup), drawn sample pictures and a direct APK download | Owner's approval and instructions |
 | 27 Dec 2026 | Round 6 plan approved: Share moves to the end of the page beside Ask AI, the date to the left; the search icon in Contents opens Search, and Go to date leaves Contents | Owner's choice |
 | 27 Dec 2026 | Round 5 plan approved: share icon at the top right of a page, photos shared with title, note and footer; feedback by e-mail to Rajesh.Vedi@gmail.com | Owner's choice |
 | 27 Dec 2026 | No tests on the phone until all observations are built; then all are tested together | Owner's instruction |
@@ -126,8 +133,9 @@ Still open: see "Open decisions" in the requirement document. The first AI assis
 
 0. The owner sends the rest of the observations. He tries version 1.5 on the phone meanwhile, above all a page with a photo, search, share, Ask AI, export and import. When all are built: copy the database on the phone, install, run all tests on the Galaxy A52. The automatic tests need the test build, installed over 1.5 with the same key.
 1. Try by hand on the Galaxy A52: fingerprint, turning the phone, ChatGPT and Gemini, sharing into the diary, export and import, crop, slider and tearing a page.
-2. The owner creates the Google Cloud project (section 7 of `Plans/PalNote_Phases_4_to_9_Plan.md`), then the real Google Drive is tried.
+2. The owner says the Google Cloud project is made (27 December 2026). Before that, Google refused the backup on the phone. The real Google Drive is to be tried again.
 3. The owner merges the pull requests of phases 0 to 9 and of the observations in that order.
+   The README is already on `main`. After the merge, change its developer links from the branch to `Source/`. Next: the owner publishes the draft release, makes the repository public, and protects `main` with a ruleset (needs a public repository or GitHub Pro). The signed APK does not install over the test build on the Galaxy A52: export the diary first, then uninstall, install and import.
 4. Record the result of each acceptance criterion. Then the owner's part of `Requirements/PalNote_Store_Page.md`. Publishing needs a separate go-ahead.
 
 Until backup has passed on the phone, only made-up memories belong in the app.
