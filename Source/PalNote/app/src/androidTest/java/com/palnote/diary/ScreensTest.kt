@@ -26,6 +26,7 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -218,6 +219,9 @@ class ScreensTest {
             compose.onNodeWithText(text(R.string.skip)).performClick()
             waitFor(R.string.lock_later)
             check("Welcome-lock", hasTabs = false)
+            compose.onNodeWithText(text(R.string.skip)).performClick()
+            waitFor(R.string.set_up_backup)
+            check("Welcome-backup", hasTabs = false)
 
             show { LockedScreen("राजेश Chaturvedi", diary.lock, TestCheck(answer = false)) }
             check("Locked", hasTabs = false)
@@ -290,6 +294,42 @@ class ScreensTest {
             waitFor(R.string.did_not_work)
             check("Import-failed", hasTabs = false)
             compose.onNodeWithText(text(R.string.ok)).performClick()
+        }
+    }
+
+    @Test
+    fun googleDrive() {
+        diary.time = System.currentTimeMillis()
+        runBlocking {
+            diary.pages.addPage(Memory(LocalDate.of(2026, 12, 1), "River"))
+            diary.time += 8 * 24 * 60 * 60 * 1000L
+        }
+        inEveryVersion {
+            diary.status.forget()
+            show { Book(diary.pages, diary.lock, TestCheck(), diary.backup) }
+            waitFor(R.string.reminder_title)
+            check("Reminder")
+            compose.onNodeWithText(text(R.string.back_up_now)).performClick()
+            waitFor(R.string.connect_drive)
+            check("Drive", hasTabs = false)
+            compose.onNodeWithText(text(R.string.connect_drive)).performClick()
+            waitFor(R.string.not_backed_up)
+            check("Drive-connected", hasTabs = false)
+            compose.onNodeWithText(text(R.string.back_up_now)).performClick()
+            waitFor(R.string.ok)
+            compose.onNodeWithText(text(R.string.ok)).performClick()
+            waitFor(R.string.backed_up)
+            check("Drive-safe", hasTabs = false)
+            compose.onNodeWithText(text(R.string.disconnect_text)).performScrollTo()
+            check("Drive-safe-end", hasTabs = false)
+            compose.onAllNodesWithText(text(R.string.on)).onFirst().performScrollTo().performClick()
+            waitFor(R.string.key_is_kept)
+            check("Recovery-key", hasTabs = false)
+            tapDescription(R.string.back)
+            compose.onNodeWithText(text(R.string.restore_my_diary)).performScrollTo().performClick()
+            waitFor(R.string.choose_backup)
+            check("Drive-choose", hasTabs = false)
+            tapDescription(R.string.back)
         }
     }
 

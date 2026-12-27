@@ -30,6 +30,7 @@ Status is Planned, In progress or Done. Done means its check has passed.
 | FR-001 to FR-005, FR-007, FR-090, FR-091, FR-125 to FR-128, FR-167 to FR-169 | Cover, welcome pages, owner's details, diary lock (phase 5) | In progress, phone test to do | `Source/PalNote/` (`owner/`, `lock/`, `settings/LockScreen.kt`) | 27 Dec 2026 |
 | FR-031 to FR-035, FR-040, FR-042 to FR-044, FR-046 to FR-048, FR-050, FR-051, FR-093, FR-121, FR-128, FR-130, FR-131, FR-170 | Ask AI, answers on the page, items shared into the diary (phase 6) | In progress, phone test to do | `Source/PalNote/` (`ai/`) | 27 Dec 2026 |
 | FR-074, FR-075, FR-077, FR-095, FR-113, FR-114, FR-117, FR-140, FR-141 | Save the diary in a file, bring it back by merge or replace, delete all data (phase 7) | In progress, phone test to do | `Source/PalNote/` (`backup/`, `settings/PrivacyScreen.kt`) | 27 Dec 2026 |
+| FR-006, FR-070, FR-072, FR-076, FR-081 to FR-083, FR-115 | Google Drive: connect, back up, restore, recovery key, reminder (phase 8). Tested with a pretend Drive only; the real one needs the owner's Google Cloud project | In progress, phone test to do | `Source/PalNote/` (`backup/`) | 27 Dec 2026 |
 
 Add a row when a plan is approved.
 

@@ -155,7 +155,10 @@ private fun partCipher(mode: Int, key: SecretKeySpec, start: ByteArray, number: 
     return Cipher.getInstance("AES/GCM/NoPadding").apply { init(mode, key, GCMParameterSpec(TAG_SIZE * 8, nonce)) }
 }
 
-private class EncryptingStream(target: OutputStream, private val key: SecretKeySpec) : FilterOutputStream(target) {
+/** How many bytes a photo or another part of [plainSize] takes when it is encrypted. */
+fun encryptedSize(plainSize: Long) = START_SIZE + plainSize + TAG_SIZE * maxOf(1, (plainSize + PART_SIZE - 1) / PART_SIZE)
+
+class EncryptingStream(target: OutputStream, private val key: SecretKeySpec) : FilterOutputStream(target) {
 
     private val start = ByteArray(START_SIZE).also { SecureRandom().nextBytes(it) }
     private val part = ByteArray(PART_SIZE)
@@ -192,7 +195,7 @@ private class EncryptingStream(target: OutputStream, private val key: SecretKeyS
     }
 }
 
-private class DecryptingStream(source: InputStream, private val key: SecretKeySpec) : InputStream() {
+class DecryptingStream(source: InputStream, private val key: SecretKeySpec) : InputStream() {
 
     private val source = DataInputStream(source)
     private val start = ByteArray(START_SIZE).also { this.source.readFully(it) }

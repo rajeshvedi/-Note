@@ -55,17 +55,17 @@ fun isWelcomed(context: Context) = preferences(context).getBoolean(WELCOMED, fal
 
 fun setWelcomed(context: Context, welcomed: Boolean) = preferences(context).edit { putBoolean(WELCOMED, welcomed) }
 
-private enum class Step { Cover, About, Owner, Lock }
+private enum class Step { Cover, About, Owner, Lock, Backup }
 
 /** The closed cover and a few short pages, all of which can be skipped. */
 @Composable
-fun WelcomeScreen(pages: PageStore, lock: DiaryLock, check: OwnerCheck, onDone: () -> Unit) {
+fun WelcomeScreen(pages: PageStore, lock: DiaryLock, check: OwnerCheck, onDone: (wantsBackup: Boolean) -> Unit) {
     var at by rememberSaveable { mutableIntStateOf(0) }
     val step = Step.entries[at]
     val reader = remember(pages) { PhotoReader(pages.photos) }
     val draft = rememberOwnerDraft(pages)
     val scope = rememberCoroutineScope()
-    val next: () -> Unit = { if (step == Step.entries.last()) onDone() else at++ }
+    val next: () -> Unit = { if (step == Step.entries.last()) onDone(false) else at++ }
     val back: () -> Unit = { at-- }
     BackHandler(enabled = at > 0, onBack = back)
 
@@ -99,6 +99,11 @@ fun WelcomeScreen(pages: PageStore, lock: DiaryLock, check: OwnerCheck, onDone: 
                     WelcomePage(R.string.diary_lock, back, main = R.string.lock_turn_on, onMain = { turn(true) }, onSkip = next) {
                         LockText()
                         Text(stringResource(R.string.lock_later), style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+                Step.Backup -> WelcomePage(R.string.welcome_backup, back, main = R.string.set_up_backup, onMain = { onDone(true) }, onSkip = next) {
+                    for (text in listOf(R.string.drive_text, R.string.welcome_restore, R.string.backup_later)) {
+                        Text(stringResource(text), Modifier.padding(bottom = 14.dp), style = MaterialTheme.typography.bodyLarge)
                     }
                 }
             }

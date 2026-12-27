@@ -401,7 +401,7 @@ class PageStore(
 
     private suspend fun deleted(sync: SyncFields) = changed(sync).copy(deletedAt = now())
 
-    private suspend fun deviceId(): String =
+    suspend fun deviceId(): String =
         dao.deviceId() ?: newId().also { dao.insert(Device(it, Build.MODEL, now(), BuildConfig.VERSION_NAME)) }
 
     private fun newId() = UUID.randomUUID().toString()

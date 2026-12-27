@@ -37,7 +37,7 @@ val MEDIA_NAME = Regex("""media/([0-9a-f]{64})""")
 /** Far more than a diary needs. It keeps a wrong file from filling the memory. */
 const val MOST_DATA_BYTES = 100L * 1024 * 1024
 
-enum class BackupProblem { DAMAGED, TOO_NEW, NOT_A_DIARY, NO_SPACE, CANNOT_WRITE, CANNOT_READ }
+enum class BackupProblem { DAMAGED, TOO_NEW, NOT_A_DIARY, NO_SPACE, CANNOT_WRITE, CANNOT_READ, NO_NETWORK, CLOUD_FULL, SIGN_IN, WRONG_KEY }
 
 class BackupException(val problem: BackupProblem, cause: Throwable? = null) : IOException(problem.name, cause)
 

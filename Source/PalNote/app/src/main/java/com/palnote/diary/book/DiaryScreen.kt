@@ -71,7 +71,7 @@ class DiaryActions(
     val onDiscardDraft: () -> Unit,
 )
 
-/** The diary, open at [pageId] or at the newest page. [notice] is shown on that page until it is turned. */
+/** The diary, open at [pageId] or at the newest page. [notice] is shown on that page until it is turned, and [reminder] on every page. */
 @Composable
 fun DiaryScreen(
     pageId: String?,
@@ -81,6 +81,7 @@ fun DiaryScreen(
     actions: DiaryActions,
     modifier: Modifier = Modifier,
     notice: String? = null,
+    reminder: (@Composable () -> Unit)? = null,
 ) {
     val refs by remember(pages) { pages.pages() }.collectAsState(null)
     var lastIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -105,6 +106,7 @@ fun DiaryScreen(
                 footer = { PageTurner(at, all.size, turn) },
                 above = {
                     if (hasDraft) DraftSlip(actions)
+                    if (at == index) reminder?.invoke()
                     if (notice != null && at == index) Notice(notice)
                 },
             )
