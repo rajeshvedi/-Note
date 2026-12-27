@@ -18,7 +18,7 @@ Phases 3 to 9 are written: page turning and Contents, search, cover with owner's
 
 Version 1.1, the owner's observations of round 1, was installed on the owner's Galaxy A52 on 27 December 2026 over version 1.0. Of 138 automatic tests 133 passed, 4 failed and 1 was skipped. The 4 were all of `SettingsTest`: the diary lock is now on from the start, and the test did not open the locked diary. The test is corrected. The app started in 1.5 s; with 10,000 pages the Diary took 1.0 s, Contents 0.9 s and search 0.4 s. A copy of the database from before the update is on the phone, in the app's private folder `files/before-1.1`.
 
-Version 1.2, the owner's observations of rounds 2 and 3, is written. All 132 test runs passed on the build machine; the phone tests, with the 4 corrected settings tests, are to do.
+Version 1.2, the owner's observations of rounds 2 and 3, is written. It was installed on the Galaxy A52 on 27 December 2026 and starts in 1.6 s. The 81 tests of the changed screens passed on the phone, with the 4 corrected settings tests. Two of them failed the first time and passed the second: `googleDrive` in `ScreensTest` did not wait for the screen, which is corrected but not yet run again on the phone; the cause for `aPastedAnswerIsCheckedAndStaysApartFromTheNote` in `AskAiTest` is unknown.
 
 ## 2. Features
 
@@ -39,7 +39,7 @@ Status is Planned, In progress or Done. Done means its check has passed.
 | FR-006, FR-070, FR-072, FR-076, FR-081 to FR-083, FR-115 | Google Drive: connect, back up, restore, recovery key, reminder (phase 8). Tested with a pretend Drive only; the real one needs the owner's Google Cloud project | In progress, automatic tests passed on the phone, check by hand to do | `Source/PalNote/` (`backup/`) | 27 Dec 2026 |
 | FR-165 | Privacy policy in both languages, store page text, release build without a signing key (phase 9) | In progress, automatic tests passed on the phone, check by hand to do | `Source/PalNote/` (`res/raw`), `Requirements/PalNote_Store_Page.md` | 27 Dec 2026 |
 | FR-002, FR-012, FR-015, FR-101, FR-171 | Owner's observations, round 1: cover at every start, lock on by default, crop, page slider, tearing a page with Undo, one menu, lighter paper, title before date | In progress, automatic tests passed on the phone, check by hand to do | `Source/PalNote/` (`owner/Cover.kt`, `lock/`, `media/CropScreen.kt`, `book/PageSlider.kt`, `book/PageTear.kt`) | 27 Dec 2026 |
-| FR-010, FR-011, FR-040, FR-101 | Owner's observations, rounds 2 and 3: italic font for the name, Ask AI only on the page, date beside it, photos at their own angle and two side by side, page numbers on the slider | In progress, all tests passed on the build machine, phone tests to do | `Source/PalNote/` (`book/DiaryPage.kt`, `book/PageSlider.kt`, `media/PhotoView.kt`, `ui/Type.kt`) | 27 Dec 2026 |
+| FR-010, FR-011, FR-040, FR-101 | Owner's observations, rounds 2 and 3: italic font for the name, Ask AI only on the page, date beside it, photos at their own angle and two side by side, page numbers on the slider | In progress, automatic tests passed on the phone, check by hand to do | `Source/PalNote/` (`book/DiaryPage.kt`, `book/PageSlider.kt`, `media/PhotoView.kt`, `ui/Type.kt`) | 27 Dec 2026 |
 
 Add a row when a plan is approved.
 
@@ -110,7 +110,7 @@ Still open: see "Open decisions" in the requirement document. The first AI assis
 
 ## 6. Next step
 
-0. Install version 1.2 on the Galaxy A52 and run its tests and `SettingsTest`.
+0. The owner looks at version 1.2 on the phone and says whether the observations are solved.
 1. Try by hand on the Galaxy A52: fingerprint, turning the phone, ChatGPT and Gemini, sharing into the diary, export and import, crop, slider and tearing a page.
 2. The owner creates the Google Cloud project (section 7 of `Plans/PalNote_Phases_4_to_9_Plan.md`), then the real Google Drive is tried.
 3. The owner merges the pull requests of phases 0 to 9 and of the observations in that order.

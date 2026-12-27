@@ -366,6 +366,7 @@ class ScreensTest {
             waitFor(R.string.key_is_kept)
             check("Recovery-key", hasTabs = false)
             tapDescription(R.string.back)
+            waitFor(R.string.restore_my_diary)
             compose.onNodeWithText(text(R.string.restore_my_diary)).performScrollTo().performClick()
             waitFor(R.string.choose_backup)
             check("Drive-choose", hasTabs = false)
