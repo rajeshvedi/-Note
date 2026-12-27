@@ -62,3 +62,41 @@ Tried on 27 December 2026. Phone: Samsung Galaxy A52. Android 14
 
 - It runs on Android 9 and later. The real app is planned for Android 8 and later, which needs a second way to read photos.
 - Its text is in English only, and it is not styled.
+
+## Stage 2: Google Drive backup
+
+**Result:** open. The test app works with a pretend Drive. The real Google Drive still has to be tried on a phone.
+
+### Automatic tests
+
+`DriveBackupTest`, run on an Android 11 (API 30) emulator: 7 of 7 passed. The 4 tests of stage 1 passed again.
+
+| Test | Result |
+| --- | --- |
+| A restored diary matches the original | Pass |
+| A repeated backup uploads nothing | Pass |
+| A backup stopped at any file continues without duplicates or losses | Pass |
+| An unfinished backup is not offered for restore | Pass |
+| A damaged download leaves the diary unchanged | Pass |
+| A missing file leaves the diary unchanged | Pass |
+| A file name in a backup cannot leave the diary folder | Pass |
+
+The code that talks to Google was also run against a small imitation of the Google Drive server: 50 pages and 100 pictures were backed up and restored, and all matched. This was a separate check and is not part of the project.
+
+### Tried by tapping the screen
+
+On the same emulator, the test diary of 50 pages and 100 pictures (48 MB) was made and compared. Connecting to Google fails there with a clear message, because the emulator has no Google services.
+
+### Tried by the owner with the real Google Drive
+
+| Step | Result |
+| --- | --- |
+| Connect, back up, compare | |
+| Flight mode during a backup, then retry | |
+| Uninstall, reinstall, connect, restore | |
+| Restore on a second phone | |
+| Open again after 8 days: does Google ask for approval? | |
+
+### Findings for the real app
+
+- The new diary replaces the old one in two quick steps. If the phone stops between them, the old diary is still there under another name. The real app must finish or undo this when it opens again.
