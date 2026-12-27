@@ -57,3 +57,15 @@ No change to tables or data. A copy of the database is made on the phone before 
 2. On the phone: version 1.5 installs over 1.4, and the diary opens with all pages.
 3. 8 cold starts with the screen on, for version 1.4 before the update and version 1.5 after it.
 4. By hand on the phone: unlock, write a page with a photo, search, share, Ask AI, export and import, change language and dark mode.
+
+## Result
+
+Measured on the Galaxy A52 on 27 December 2026, 8 cold starts each, screen on:
+
+| Build | Average | Range |
+| --- | --- | --- |
+| Version 1.4, test build | 1.49 s | 1.46 to 1.53 s |
+| Version 1.5, optimised build | 0.41 s | 0.39 to 0.43 s |
+| Version 1.5 after Android's own preparation at night | 0.41 s | 0.38 to 0.50 s |
+
+The goal of 1.2 s is met, so step 2 is not needed. With the screen off, version 1.4 had taken 2.4 s. Checks 1 to 3 are done, except that the pages were not looked at. Check 4 is left to the owner.
