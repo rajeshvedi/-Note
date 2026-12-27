@@ -20,7 +20,7 @@ Version 1.1, the owner's observations of round 1, was installed on the owner's G
 
 Version 1.2, the owner's observations of rounds 2 and 3, is written. It was installed on the Galaxy A52 on 27 December 2026 and starts in 1.6 s. The 81 tests of the changed screens passed on the phone, with the 4 corrected settings tests. Two of them failed the first time and passed the second: `googleDrive` in `ScreensTest` did not wait for the screen, which is corrected but not yet run again on the phone; the cause for `aPastedAnswerIsCheckedAndStaysApartFromTheNote` in `AskAiTest` is unknown.
 
-Version 1.3, the owner's observations of round 4, is written: Contents as one list with a search icon, moving a page by dragging its row, and swiping between the screens. All 145 automatic tests that run on the build machine passed, and the pictures of Contents in both languages and modes were checked. Round 5 went into the same version: a share icon on every page, the developer and address in About, and feedback by mail. All 152 tests on the build machine passed with it. It is not installed on the phone. The owner has suspended phone tests until all his observations are built; then everything is tested together.
+Version 1.3, the owner's observations of round 4, is written: Contents as one list with a search icon, moving a page by dragging its row, and swiping between the screens. All 145 automatic tests that run on the build machine passed, and the pictures of Contents in both languages and modes were checked. Round 5 went into the same version: a share icon on every page, the developer and address in About, and feedback by mail. All 152 tests on the build machine passed with it. At the owner's request it was installed on the Galaxy A52 over version 1.2 on 27 December 2026 and starts without an error (3.0 s at the first start after the update). A copy of the version 1.2 database is on the phone in `files/before-1.3`. No automatic test has run on the phone with version 1.3. The owner has suspended phone tests until all his observations are built; then everything is tested together.
 
 ## 2. Features
 
@@ -42,8 +42,8 @@ Status is Planned, In progress or Done. Done means its check has passed.
 | FR-165 | Privacy policy in both languages, store page text, release build without a signing key (phase 9) | In progress, automatic tests passed on the phone, check by hand to do | `Source/PalNote/` (`res/raw`), `Requirements/PalNote_Store_Page.md` | 27 Dec 2026 |
 | FR-002, FR-012, FR-015, FR-101, FR-171 | Owner's observations, round 1: cover at every start, lock on by default, crop, page slider, tearing a page with Undo, one menu, lighter paper, title before date | In progress, automatic tests passed on the phone, check by hand to do | `Source/PalNote/` (`owner/Cover.kt`, `lock/`, `media/CropScreen.kt`, `book/PageSlider.kt`, `book/PageTear.kt`) | 27 Dec 2026 |
 | FR-010, FR-011, FR-040, FR-101 | Owner's observations, rounds 2 and 3: italic font for the name, Ask AI only on the page, date beside it, photos at their own angle and two side by side, page numbers on the slider | In progress, automatic tests passed on the phone, check by hand to do | `Source/PalNote/` (`book/DiaryPage.kt`, `book/PageSlider.kt`, `media/PhotoView.kt`, `ui/Type.kt`) | 27 Dec 2026 |
-| FR-012, FR-016, FR-166 | Owner's observations, round 4: Contents without months, search icon, moving pages (database version 3), swiping between the screens | In progress, automatic tests passed on the build machine, not yet on the phone | `Source/PalNote/` (`book/ContentsScreen.kt`, `book/RowDrag.kt`, `data/PageOrder.kt`, `ui/ScreenSwipe.kt`) | 27 Dec 2026 |
-| FR-172, FR-173 | Owner's observations, round 5: share a page, developer and address in About, feedback by mail | In progress, automatic tests passed on the build machine, not yet on the phone | `Source/PalNote/` (`book/SharePage.kt`, `settings/Feedback.kt`, `settings/SettingsScreen.kt`) | 27 Dec 2026 |
+| FR-012, FR-016, FR-166 | Owner's observations, round 4: Contents without months, search icon, moving pages (database version 3), swiping between the screens | In progress, automatic tests passed on the build machine, not yet run on the phone | `Source/PalNote/` (`book/ContentsScreen.kt`, `book/RowDrag.kt`, `data/PageOrder.kt`, `ui/ScreenSwipe.kt`) | 27 Dec 2026 |
+| FR-172, FR-173 | Owner's observations, round 5: share a page, developer and address in About, feedback by mail | In progress, automatic tests passed on the build machine, not yet run on the phone | `Source/PalNote/` (`book/SharePage.kt`, `settings/Feedback.kt`, `settings/SettingsScreen.kt`) | 27 Dec 2026 |
 
 Add a row when a plan is approved.
 
@@ -117,7 +117,7 @@ Still open: see "Open decisions" in the requirement document. The first AI assis
 
 ## 6. Next step
 
-0. The owner sends the rest of the observations. When all are built: copy the database on the phone, install, run all tests on the Galaxy A52.
+0. The owner sends the rest of the observations. He tries version 1.3 on the phone meanwhile. When all are built: copy the database on the phone, install, run all tests on the Galaxy A52, and measure the start time again.
 1. Try by hand on the Galaxy A52: fingerprint, turning the phone, ChatGPT and Gemini, sharing into the diary, export and import, crop, slider and tearing a page.
 2. The owner creates the Google Cloud project (section 7 of `Plans/PalNote_Phases_4_to_9_Plan.md`), then the real Google Drive is tried.
 3. The owner merges the pull requests of phases 0 to 9 and of the observations in that order.
