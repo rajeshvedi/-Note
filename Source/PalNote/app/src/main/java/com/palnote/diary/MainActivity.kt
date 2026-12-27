@@ -1,5 +1,6 @@
 package com.palnote.diary
 
+import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -32,6 +33,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.os.BundleCompat
+import com.palnote.diary.ai.AnswerDraft
+import com.palnote.diary.ai.AnswerScreen
+import com.palnote.diary.ai.AskScreen
+import com.palnote.diary.ai.LockedSharedScreen
+import com.palnote.diary.ai.SharedActions
+import com.palnote.diary.ai.SharedItem
+import com.palnote.diary.ai.SharedScreen
+import com.palnote.diary.ai.sharedItem
 import com.palnote.diary.book.ContentsScreen
 import com.palnote.diary.book.DiaryActions
 import com.palnote.diary.book.DiaryScreen
@@ -66,7 +76,12 @@ import com.palnote.diary.ui.LocalDiaryColors
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
+private const val SHARED = "shared"
+
 class MainActivity : AppCompatActivity() {
+
+    /** What another app shared, until the user has put it on a page. */
+    private var shared by mutableStateOf<SharedItem?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -74,13 +89,28 @@ class MainActivity : AppCompatActivity() {
         val overCover = SystemBarStyle.dark(Color.TRANSPARENT)
         enableEdgeToEdge(overCover, overCover)
         val app = application as PalNoteApp
+        shared = if (savedInstanceState == null) {
+            sharedItem(intent, this)
+        } else {
+            BundleCompat.getSerializable(savedInstanceState, SHARED, SharedItem::class.java)
+        }
         hideFromRecents(app.lock.isOn)
         setContent {
             DiaryTheme {
                 LaunchedEffect(app.lock.isOn) { hideFromRecents(app.lock.isOn) }
-                Diary(app.pages, app.lock, rememberOwnerCheck())
+                Diary(app.pages, app.lock, rememberOwnerCheck(), shared) { shared = null }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        sharedItem(intent, this)?.let { shared = it }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putSerializable(SHARED, shared)
     }
 
     override fun onStart() {
@@ -110,8 +140,9 @@ class MainActivity : AppCompatActivity() {
 
 /** The welcome pages at the first start, the closed cover while the diary is locked, or else the open book. */
 @Composable
-fun Diary(pages: PageStore, lock: DiaryLock, check: OwnerCheck) {
+fun Diary(pages: PageStore, lock: DiaryLock, check: OwnerCheck, shared: SharedItem? = null, onSharedDone: () -> Unit = {}) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val kept = rememberSaveableStateHolder()
     val owner by remember(pages) { pages.owner() }.collectAsState(null)
     var isWelcomed by rememberSaveable { mutableStateOf(isWelcomed(context)) }
@@ -128,15 +159,21 @@ fun Diary(pages: PageStore, lock: DiaryLock, check: OwnerCheck) {
         )
         return
     }
+    if (lock.isLocked && shared != null) {
+        Box(Modifier.fillMaxSize().background(LocalDiaryColors.current.cover).safeDrawingPadding().padding(top = 8.dp, end = 10.dp, bottom = 8.dp)) {
+            LockedSharedScreen(shared, pages, onUnlock = { scope.launch { lock.unlock(check) } }, onSharedDone)
+        }
+        return
+    }
     OpeningCover(isClosed = lock.isLocked, cover = { LockedScreen(owner?.name, lock, check) }) {
         // What the user was doing is still there after unlocking.
-        kept.SaveableStateProvider("book") { Book(pages, lock, check) }
+        kept.SaveableStateProvider("book") { Book(pages, lock, check, shared, onSharedDone) }
     }
 }
 
 /** The whole diary: one page of the book at a time, and what lies over it. */
 @Composable
-fun Book(pages: PageStore, lock: DiaryLock, check: OwnerCheck) {
+fun Book(pages: PageStore, lock: DiaryLock, check: OwnerCheck, shared: SharedItem? = null, onSharedDone: () -> Unit = {}) {
     val reader = remember(pages) { PhotoReader(pages.photos) }
     val scope = rememberCoroutineScope()
     val kept = rememberSaveableStateHolder()
@@ -149,6 +186,9 @@ fun Book(pages: PageStore, lock: DiaryLock, check: OwnerCheck) {
     // The screen that a page was opened from, and to which Back returns.
     var openedFrom by rememberSaveable { mutableStateOf<IndexTab?>(null) }
     var settingsPage by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
+    // The page whose photo the user asks an AI app about, and the answer that is being checked.
+    var asking by rememberSaveable { mutableStateOf<String?>(null) }
+    var answering by rememberSaveable { mutableStateOf<AnswerDraft?>(null) }
     var isWriteMenuOpen by rememberSaveable { mutableStateOf(false) }
     var isDraftAsked by rememberSaveable { mutableStateOf(false) }
     var hasNoApp by rememberSaveable { mutableStateOf(false) }
@@ -177,6 +217,8 @@ fun Book(pages: PageStore, lock: DiaryLock, check: OwnerCheck) {
         onWrite = write,
         onEdit = { id, memory -> unlessDraft { startDraft(memory, id) } },
         onOpenPhoto = { photoId = it },
+        onAsk = { asking = it },
+        onAnswer = { answering = it },
         onContinueDraft = { editing = draftId },
         onDiscardDraft = discardDraft,
     )
@@ -188,6 +230,31 @@ fun Book(pages: PageStore, lock: DiaryLock, check: OwnerCheck) {
         tab = IndexTab.Diary
     }
 
+    fun showInDiary(id: String) {
+        actions.onShow(id)
+        tab = IndexTab.Diary
+        openedFrom = null
+        settingsPage = null
+    }
+    val sharedActions = SharedActions(
+        onAdded = {
+            onSharedDone()
+            editing = null
+            showInDiary(it)
+        },
+        onAnswer = {
+            onSharedDone()
+            editing = null
+            asking = null
+            answering = it
+        },
+        onNewPage = {
+            onSharedDone()
+            if (it.text != null) startDraft(Memory(LocalDate.now(), note = it.text)) else newPhotos = it.photos
+        },
+        onClose = onSharedDone,
+    )
+
     BackHandler(enabled = tab != IndexTab.Diary || openedFrom != null) {
         tab = openedFrom ?: IndexTab.Diary
         openedFrom = null
@@ -198,7 +265,34 @@ fun Book(pages: PageStore, lock: DiaryLock, check: OwnerCheck) {
         Column(Modifier.padding(top = 8.dp, end = 10.dp)) {
             val page = Modifier.weight(1f)
             val draft = editing
-            if (draft != null) {
+            val answer = answering
+            val asked = asking
+            if (shared != null) {
+                SharedScreen(shared, draftId != null, pages, reader, sharedActions, page)
+            } else if (answer != null) {
+                AnswerScreen(
+                    answer,
+                    pages,
+                    onSaved = {
+                        answering = null
+                        showInDiary(it)
+                    },
+                    onClose = { answering = null },
+                    page,
+                )
+            } else if (asked != null) {
+                AskScreen(
+                    asked,
+                    pages,
+                    reader,
+                    onWriteNote = {
+                        asking = null
+                        unlessDraft { scope.launch { pages.read(asked)?.let { editing = pages.startDraft(it, asked) } } }
+                    },
+                    onClose = { asking = null },
+                    page,
+                )
+            } else if (draft != null) {
                 EditorScreen(
                     draft,
                     pages,
@@ -208,9 +302,7 @@ fun Book(pages: PageStore, lock: DiaryLock, check: OwnerCheck) {
                     onOpenPhoto = { photoId = it },
                     onDone = {
                         editing = null
-                        actions.onShow(it)
-                        tab = IndexTab.Diary
-                        settingsPage = null
+                        showInDiary(it)
                     },
                     onLeft = { editing = null },
                     page,
@@ -244,7 +336,7 @@ fun Book(pages: PageStore, lock: DiaryLock, check: OwnerCheck) {
                 )
             }
         }
-        photoId?.let { id -> OpenPhoto(id, pages, reader) { photoId = null } }
+        if (shared == null) photoId?.let { id -> OpenPhoto(id, pages, reader) { photoId = null } }
     }
 
     if (isWriteMenuOpen) WriteMenu(sources, { isWriteMenuOpen = false }, onText = { startDraft(Memory(LocalDate.now())) })

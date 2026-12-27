@@ -32,6 +32,23 @@ data class Memory(
 
 enum class Gender { Female, Male, Other, NotSaid }
 
+enum class CaptureMethod { Paste, Share }
+
+/** A question to an AI app and its answer. Without [text] the answer has not come back yet. */
+data class Answer(
+    val id: String,
+    val question: String,
+    val text: String?,
+    val provider: String?,
+    val photoId: String?,
+    val askedAt: Long,
+)
+
+data class PendingQuestion(val answerId: String, val pageId: String, val text: String)
+
+private const val WAITING = "waiting"
+private const val SAVED = "saved"
+
 /** Whose diary it is. Every detail is optional. */
 data class Owner(
     val name: String? = null,
@@ -116,6 +133,18 @@ class PageStore(
         removeUnused(candidates)
     }
 
+    /** Adds a finished page and returns its id. */
+    suspend fun addPage(memory: Memory): String {
+        val id = newId()
+        database.withWriteTransaction { write(newPage(id, isDraft = false, draftOf = null), memory) }
+        return id
+    }
+
+    /** Changes a finished page at once. */
+    suspend fun change(pageId: String, memory: Memory) = database.withWriteTransaction {
+        dao.find(pageId)?.let { write(it, memory) }
+    }
+
     /** Adds finished pages for photos that do not fit on the page being written. */
     suspend fun addPhotoPages(pages: List<Memory>) = database.withWriteTransaction {
         pages.forEach { write(newPage(newId(), isDraft = false, draftOf = null), it) }
@@ -141,6 +170,54 @@ class PageStore(
         )
         dao.save(photo)
         return photo
+    }
+
+    suspend fun answers(pageId: String): List<Answer> =
+        dao.answers(pageId).map { it.run { Answer(id, question, answer, providerLabel, mediaFileId, sync.createdAt) } }
+
+    /** The newest question whose answer has not come back. */
+    suspend fun pendingQuestion(): PendingQuestion? =
+        dao.waitingAnswer()?.run { PendingQuestion(id, pageId, question) }
+
+    /** Remembers what was asked, so that the answer finds its page. A page waits for one answer at a time. */
+    suspend fun ask(pageId: String, photoId: String, question: String, provider: String?): String {
+        val id = newId()
+        database.withWriteTransaction {
+            dao.answers(pageId).filter { it.state == WAITING }.forEach { dao.save(erased(it)) }
+            dao.save(AiAnswer(id, pageId, photoId, provider, question, answer = null, captureMethod = null, WAITING, newSync()))
+            touch(pageId)
+        }
+        return id
+    }
+
+    /** Keeps an answer that the user accepted or changed, and returns its page. Without [pageId] it gets a new page. */
+    suspend fun saveAnswer(pageId: String?, answerId: String?, text: String, method: CaptureMethod?): String {
+        val page = pageId ?: addPage(Memory(LocalDate.now()))
+        database.withWriteTransaction {
+            val known = answerId?.let { id -> dao.answers(page).find { it.id == id } }
+                ?: AiAnswer(newId(), page, null, null, question = "", answer = null, captureMethod = null, WAITING, newSync())
+            val captured = method?.name?.lowercase(Locale.ROOT) ?: known.captureMethod
+            dao.save(known.copy(answer = text.trim(), captureMethod = captured, state = SAVED, sync = changed(known.sync)))
+            touch(page)
+        }
+        return page
+    }
+
+    suspend fun deleteAnswer(pageId: String, answerId: String) {
+        val answer = dao.answers(pageId).find { it.id == answerId } ?: return
+        database.withWriteTransaction {
+            dao.save(erased(answer))
+            touch(pageId)
+        }
+        removeUnused(setOfNotNull(answer.mediaFileId))
+    }
+
+    /** The words are gone at once, and only the record of the deletion stays. */
+    private suspend fun erased(answer: AiAnswer) = answer.copy(question = "", answer = null, sync = deleted(answer.sync))
+
+    /** Whoever shows the page reads it again. */
+    private suspend fun touch(pageId: String) {
+        dao.find(pageId)?.let { dao.save(it.copy(sync = changed(it.sync))) }
     }
 
     fun owner(): Flow<Owner> = dao.owner().map { profile ->
@@ -175,9 +252,9 @@ class PageStore(
     suspend fun restore(pageId: String) = changePage(pageId) { it.copy(trashedAt = null) }
 
     suspend fun deleteForGood(pageIds: List<String>) {
-        val candidates = pageIds.flatMap { dao.pagePhotos(it) }
+        val candidates = pageIds.flatMap { id -> dao.pagePhotos(id).map { it.mediaFileId } + dao.answers(id).mapNotNull { it.mediaFileId } }
         database.withWriteTransaction { pageIds.forEach { deleteTornOut(it) } }
-        removeUnused(candidates)
+        removeUnused(candidates.toSet())
     }
 
     /** Done at every start: removes what is past its 30 days, and photos of a copy that was interrupted. */
@@ -205,6 +282,7 @@ class PageStore(
     private suspend fun deleteTornOut(pageId: String) {
         val page = dao.find(pageId)?.takeIf { it.trashedAt != null } ?: return
         write(page, Memory(LocalDate.parse(page.day)))
+        dao.answers(pageId).forEach { dao.save(erased(it)) }
         dao.note(pageId)?.let { dao.save(it.copy(sync = deleted(it.sync))) }
         dao.find(pageId)?.let { dao.save(it.copy(sync = deleted(it.sync))) }
     }

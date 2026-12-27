@@ -58,6 +58,44 @@
     <string name="fit_photo">तस्वीर को फ़्रेम में बैठाएँ</string>
     <string name="owner_optional">यह सब वैकल्पिक है और इसी फ़ोन, आपके बैकअप और आपके एक्सपोर्ट में रहता है।</string>
     <string name="photo_not_opened">यह तस्वीर नहीं खुल सकी। दूसरी चुनें।</string>
+    <string name="ask_ai">एआई से पूछें</string>
+    <string name="ai_answer">एआई का उत्तर</string>
+    <string name="your_question">तस्वीर के बारे में आपका सवाल</string>
+    <string name="choose_photo">तस्वीर चुनें</string>
+    <string name="short_answer_request">कृपया एक या दो छोटी पंक्तियों में, ज़्यादा से ज़्यादा 160 अक्षरों में उत्तर दें।</string>
+    <string name="check_before_sending">भेजने से पहले देख लें</string>
+    <string name="what_is_sent">फ़ोन से केवल यह तस्वीर और ये शब्द जाएँगे। तस्वीर से जगह, तारीख और कैमरे की जानकारी हटा दी गई है।</string>
+    <string name="ai_terms">एआई ऐप इनका उपयोग अपनी शर्तों पर करता है। पलNote वहाँ की आपकी बातचीत नहीं देख सकता।</string>
+    <string name="question_is_copied">Gemini के लिए सवाल कॉपी भी होता है। उसे वहाँ तस्वीर के साथ पेस्ट करें।</string>
+    <string name="send_to">%1$s को भेजें</string>
+    <string name="another_app">कोई और ऐप</string>
+    <string name="choose_ai_app">एआई ऐप चुनें</string>
+    <string name="copy_question">सवाल कॉपी करें</string>
+    <string name="not_sent">नहीं भेजा गया</string>
+    <string name="not_sent_text">इस फ़ोन के किसी ऐप ने तस्वीर नहीं ली। आप खुद नोट लिख सकते हैं।</string>
+    <string name="write_note">नोट लिखें</string>
+    <string name="you_asked">आपने पूछा</string>
+    <string name="bring_answer">एआई ऐप में उत्तर कॉपी करें, फिर यहाँ आकर पेस्ट करें।</string>
+    <string name="paste_answer">उत्तर पेस्ट करें</string>
+    <string name="paste_ai_answer">एआई का उत्तर पेस्ट करें</string>
+    <string name="nothing_to_paste">अभी पेस्ट करने को कुछ नहीं है</string>
+    <string name="save">सहेजें</string>
+    <string name="ai_mistakes">एआई के उत्तर में गलतियाँ हो सकती हैं।</string>
+    <string name="answer_is_long">इस उत्तर में %1$d अक्षर हैं। %2$d तक के छोटे उत्तर पढ़ने में अच्छे लगते हैं। आप इसे छोटा कर सकते हैं या ऐसे ही सहेज सकते हैं।</string>
+    <string name="keep_first_lines">केवल शुरू की पंक्तियाँ रखें</string>
+    <string name="answer_is_link">यह केवल बातचीत का लिंक है। उत्तर रखने के लिए एआई ऐप में उसे दबाकर रखें, कॉपी करें और यहाँ पेस्ट करें।</string>
+    <string name="delete_answer_title">यह उत्तर हटाएँ?</string>
+    <string name="slip_open">खुला</string>
+    <string name="slip_folded">मुड़ा हुआ</string>
+    <string name="put_in_diary">अपनी डायरी में रखें</string>
+    <string name="added_to_diary">आपकी डायरी में जुड़ गया</string>
+    <string name="my_own_words">मेरे अपने शब्द</string>
+    <string name="answer_to">इसका उत्तर: %1$s</string>
+    <string name="on_new_page">नए पन्ने पर</string>
+    <string name="on_existing_page">पहले से बने पन्ने पर</string>
+    <string name="unlock_for_page">पन्ना चुनने के लिए ताला खोलें</string>
+    <string name="not_added">नहीं जुड़ा</string>
+    <string name="page_is_full">एक पन्ने पर 2 तस्वीरें आती हैं। जगह वाला पन्ना या नया पन्ना चुनें।</string>
     <string name="language">भाषा</string>
 
     <string name="appearance">रूप</string>
@@ -135,5 +173,9 @@
     <plurals name="pages_found">
         <item quantity="one">%1$d पन्ना मिला</item>
         <item quantity="other">%1$d पन्ने मिले</item>
+    </plurals>
+    <plurals name="photos_shared">
+        <item quantity="one">%1$d तस्वीर</item>
+        <item quantity="other">%1$d तस्वीरें</item>
     </plurals>
 </resources>

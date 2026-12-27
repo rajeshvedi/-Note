@@ -145,7 +145,7 @@ class EditorTest {
     @Test
     fun photosThatDoNotFitAreNeverDroppedSilently() {
         val editor = editor()
-        editor.addPhotos(listOf(chosen(1), chosen(2), chosen(3))) {}
+        editor.add(listOf(chosen(1), chosen(2), chosen(3))) {}
         waitUntilAdded(editor)
 
         assertEquals(2, editor.details?.photos?.size)
@@ -159,11 +159,11 @@ class EditorTest {
     @Test
     fun choosingAgainKeepsThePhotoThatWasThere() {
         val editor = editor()
-        editor.addPhotos(listOf(chosen(1))) {}
+        editor.add(listOf(chosen(1))) {}
         waitUntilAdded(editor)
         val first = editor.details?.photos
 
-        editor.addPhotos(listOf(chosen(2), chosen(3))) {}
+        editor.add(listOf(chosen(2), chosen(3))) {}
         waitUntilAdded(editor)
         editor.takeBackPhotos()
 
@@ -174,7 +174,7 @@ class EditorTest {
     fun aBadFileIsNamedAndTheOthersAreKept() {
         val bad = File(files, "letter.jpg").apply { writeText("not a photo") }
         val editor = editor()
-        editor.addPhotos(listOf(Uri.fromFile(bad), chosen(1), Uri.fromFile(File(files, "gone.jpg")))) {}
+        editor.add(listOf(Uri.fromFile(bad), chosen(1), Uri.fromFile(File(files, "gone.jpg")))) {}
         waitUntilAdded(editor)
 
         assertEquals(1, editor.details?.photos?.size)

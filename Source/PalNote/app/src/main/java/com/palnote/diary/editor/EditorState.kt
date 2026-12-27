@@ -3,7 +3,6 @@ package com.palnote.diary.editor
 import android.content.ContentResolver
 import android.database.SQLException
 import android.net.Uri
-import android.provider.OpenableColumns
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.getValue
@@ -16,23 +15,18 @@ import com.palnote.diary.data.MAX_PHOTOS
 import com.palnote.diary.data.MediaFile
 import com.palnote.diary.data.Memory
 import com.palnote.diary.data.PageStore
-import com.palnote.diary.media.PhotoException
-import com.palnote.diary.media.PhotoProblem
+import com.palnote.diary.media.PhotoNotAdded
+import com.palnote.diary.media.addPhotos
 import com.palnote.diary.media.capturedDay
-import java.io.IOException
 import java.time.LocalDate
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 
 /** At most this much typing can be lost. The requirement is 5 seconds. */
 private const val SAVE_EVERY_MS = 1500L
-
-data class PhotoNotAdded(val fileName: String, val problem: PhotoProblem)
 
 /** The draft on the screen. It lives on when the phone is turned, and saves itself while the user writes. */
 class EditorState(
@@ -146,10 +140,10 @@ class EditorState(
             false
         }
 
-    fun addPhotos(uris: List<Uri>, onAdded: () -> Unit) {
+    fun add(uris: List<Uri>, onAdded: () -> Unit) {
         viewModelScope.launch {
             isAddingPhotos = true
-            val added = uris.mapNotNull { addPhoto(it) }
+            val added = addPhotos(uris, resolver, pages) { notAdded += it }
             onAdded()
             change { page ->
                 val all = (page.photos + added).distinctBy { it.id }
@@ -179,36 +173,5 @@ class EditorState(
             cannotSave = !isStored { pages.addPhotoPages(pagesToAdd) }
             if (cannotSave) extraPhotos = rest
         }
-    }
-
-    private suspend fun addPhoto(uri: Uri): MediaFile? =
-        try {
-            val stored = withContext(Dispatchers.IO) { open(uri).use { pages.photos.add(it) } }
-            pages.keep(stored)
-        } catch (e: PhotoException) {
-            notAdded += PhotoNotAdded(fileName(uri), e.problem)
-            null
-        } catch (_: SQLException) {
-            notAdded += PhotoNotAdded(fileName(uri), PhotoProblem.NO_SPACE)
-            null
-        }
-
-    private fun open(uri: Uri) =
-        try {
-            resolver.openInputStream(uri) ?: throw PhotoException(PhotoProblem.UNREADABLE)
-        } catch (e: IOException) {
-            throw PhotoException(PhotoProblem.UNREADABLE, e)
-        } catch (e: SecurityException) {
-            throw PhotoException(PhotoProblem.UNREADABLE, e)
-        }
-
-    private suspend fun fileName(uri: Uri): String = withContext(Dispatchers.IO) {
-        val name = try {
-            resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-                ?.use { if (it.moveToFirst()) it.getString(0) else null }
-        } catch (_: SecurityException) {
-            null
-        }
-        name ?: uri.lastPathSegment.orEmpty()
     }
 }

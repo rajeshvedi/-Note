@@ -67,6 +67,20 @@ interface PageDao {
     @Upsert
     suspend fun save(owner: OwnerProfile)
 
+    @Upsert
+    suspend fun save(answer: AiAnswer)
+
+    @Query("SELECT * FROM ai_answers WHERE pageId = :pageId AND deletedAt IS NULL ORDER BY createdAt, id")
+    suspend fun answers(pageId: String): List<AiAnswer>
+
+    /** Only of a page that is in the diary. */
+    @Query(
+        "SELECT ai_answers.* FROM ai_answers JOIN pages ON pages.id = ai_answers.pageId " +
+            "WHERE ai_answers.state = 'waiting' AND ai_answers.deletedAt IS NULL " +
+            "AND pages.trashedAt IS NULL AND pages.deletedAt IS NULL ORDER BY ai_answers.createdAt DESC LIMIT 1",
+    )
+    suspend fun waitingAnswer(): AiAnswer?
+
     @Query("SELECT * FROM owner_profile WHERE deletedAt IS NULL LIMIT 1")
     fun owner(): Flow<OwnerProfile?>
 

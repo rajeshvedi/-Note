@@ -28,9 +28,9 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-/** One memory as it is read. Parts that are empty leave no gap. */
+/** One memory as it is read. Parts that are empty leave no gap. [answers] of AI apps stay apart from the note. */
 @Composable
-fun DiaryPage(memory: Memory, reader: PhotoReader, onOpenPhoto: (String) -> Unit) {
+fun DiaryPage(memory: Memory, reader: PhotoReader, answers: @Composable () -> Unit = {}, onOpenPhoto: (String) -> Unit) {
     val colors = LocalDiaryColors.current
     PageDate(memory.day)
     SelectionContainer {
@@ -47,6 +47,7 @@ fun DiaryPage(memory: Memory, reader: PhotoReader, onOpenPhoto: (String) -> Unit
             }
         }
     }
+    answers()
     PageLabels(memory)
 }
 

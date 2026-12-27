@@ -44,6 +44,7 @@ import com.palnote.diary.book.PageLabels
 import com.palnote.diary.data.MAX_PHOTOS
 import com.palnote.diary.data.Memory
 import com.palnote.diary.data.PageStore
+import com.palnote.diary.media.PhotoNotAdded
 import com.palnote.diary.media.PhotoProblem
 import com.palnote.diary.media.PhotoReader
 import com.palnote.diary.media.PhotoSources
@@ -83,7 +84,7 @@ fun EditorScreen(
     var hasNoApp by rememberSaveable { mutableStateOf(false) }
     val scroll = rememberScrollState()
 
-    fun add(photos: List<Uri>) = editor.addPhotos(photos) {
+    fun add(photos: List<Uri>) = editor.add(photos) {
         if (photos.any { isFromCamera(context, it) }) deleteCameraPhoto(context)
     }
     val sources = rememberPhotoSources(onPhotos = ::add, onNoApp = { hasNoApp = true })
@@ -203,14 +204,7 @@ private fun NoteField(editor: EditorState, scroll: ScrollState, startHere: Boole
 @Composable
 private fun PhotoMessages(editor: EditorState, sources: PhotoSources) {
     if (editor.notAdded.isNotEmpty()) {
-        PaperDialog(
-            title = stringResource(R.string.photos_not_added),
-            text = editor.notAdded.map { stringResource(it.problem.message, it.fileName) }.joinToString("\n\n"),
-            onDismiss = { editor.notAdded = emptyList() },
-            confirm = stringResource(R.string.ok),
-            onConfirm = { editor.notAdded = emptyList() },
-            dismiss = null,
-        )
+        PhotosNotAddedDialog(editor.notAdded) { editor.notAdded = emptyList() }
     } else if (editor.extraPhotos.isNotEmpty()) {
         PaperDialog(
             title = stringResource(R.string.photo_limit_title),
@@ -226,6 +220,16 @@ private fun PhotoMessages(editor: EditorState, sources: PhotoSources) {
         )
     }
 }
+
+@Composable
+fun PhotosNotAddedDialog(notAdded: List<PhotoNotAdded>, onClose: () -> Unit) = PaperDialog(
+    title = stringResource(R.string.photos_not_added),
+    text = notAdded.map { stringResource(it.problem.message, it.fileName) }.joinToString("\n\n"),
+    onDismiss = onClose,
+    confirm = stringResource(R.string.ok),
+    onConfirm = onClose,
+    dismiss = null,
+)
 
 @Composable
 fun NoAppDialog(onClose: () -> Unit) = PaperDialog(
