@@ -46,7 +46,7 @@ class DatabaseTest {
     @Test
     fun pageIsKeptAfterTheDatabaseIsOpenedAgain() = runBlocking {
         val page = page("1", "माँ की ज़िंदगी, Café")
-        database.pages().insert(page)
+        database.pages().save(page)
 
         database.close()
         database = open()
@@ -56,7 +56,7 @@ class DatabaseTest {
 
     @Test
     fun filesShowNothingOfTheDiary() = runBlocking {
-        database.pages().insert(page("1", "secret holiday"))
+        database.pages().save(page("1", "secret holiday"))
         val files = databaseFiles()
 
         assertTrue(files.isNotEmpty())
@@ -70,7 +70,7 @@ class DatabaseTest {
 
     @Test
     fun anotherKeyCannotOpenTheDatabase() {
-        runBlocking { database.pages().insert(page("1", "secret")) }
+        runBlocking { database.pages().save(page("1", "secret")) }
         database.close()
 
         val withOtherKey = open(DiaryKeys(context, otherKeyFile, "test-other"))
@@ -146,6 +146,7 @@ class DatabaseTest {
         categoryId = null,
         coverPagePhotoId = null,
         isDraft = false,
+        draftOfPageId = null,
         trashedAt = null,
         sync = SyncFields(createdAt = 1, updatedAt = 1, revision = 1, lastModifiedDeviceId = "phone"),
     )

@@ -17,9 +17,11 @@ private const val IV_SIZE = 12
 private const val TAG_BITS = 128
 private const val KEY_SIZE = 32
 
+fun photoKeys(context: Context) = DiaryKeys(context, File(context.noBackupFilesDir, "photos.key"), "photos")
+
 /**
- * The random key of the diary database. It is stored in [file], encrypted with a key that never leaves
- * the phone's Android Keystore. That key is not tied to fingerprints, so changing them does not lose the diary.
+ * A random key for the diary database or for the photos. It is stored in [file], encrypted with a key that never
+ * leaves the phone's Android Keystore. That key is not tied to fingerprints, so changing them does not lose the diary.
  */
 class DiaryKeys(
     context: Context,
@@ -32,7 +34,7 @@ class DiaryKeys(
         "x'${key().joinToString("") { "%02x".format(it) }}'".toByteArray()
 
     @Synchronized
-    private fun key(): ByteArray = if (file.exists()) decrypt(file.readBytes()) else create()
+    fun key(): ByteArray = if (file.exists()) decrypt(file.readBytes()) else create()
 
     private fun create(): ByteArray {
         val purpose = KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT

@@ -18,7 +18,10 @@ data class SyncFields(
     val deletedAt: Long? = null,
 )
 
-/** [trashedAt] means the page is in Torn-out pages and can be restored. */
+/**
+ * [trashedAt] means the page is in Torn-out pages and can be restored. A page that is being changed stays as it
+ * was: the changes are in a draft, whose [draftOfPageId] is the page.
+ */
 @Entity(
     tableName = "pages",
     foreignKeys = [ForeignKey(entity = Category::class, parentColumns = ["id"], childColumns = ["categoryId"])],
@@ -32,6 +35,7 @@ data class Page(
     val categoryId: String?,
     val coverPagePhotoId: String?,
     val isDraft: Boolean,
+    val draftOfPageId: String?,
     val trashedAt: Long?,
     @Embedded val sync: SyncFields,
 )

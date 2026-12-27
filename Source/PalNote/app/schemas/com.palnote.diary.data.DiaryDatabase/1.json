@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "bd262b4605f617982104ce750e7bdbef",
+    "identityHash": "5e28010d1d85b157e22a3a62e8696c01",
     "entities": [
       {
         "tableName": "pages",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `day` TEXT NOT NULL, `orderKey` TEXT NOT NULL, `categoryId` TEXT, `coverPagePhotoId` TEXT, `isDraft` INTEGER NOT NULL, `trashedAt` INTEGER, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `revision` INTEGER NOT NULL, `lastModifiedDeviceId` TEXT NOT NULL, `deletedAt` INTEGER, PRIMARY KEY(`id`), FOREIGN KEY(`categoryId`) REFERENCES `categories`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `day` TEXT NOT NULL, `orderKey` TEXT NOT NULL, `categoryId` TEXT, `coverPagePhotoId` TEXT, `isDraft` INTEGER NOT NULL, `draftOfPageId` TEXT, `trashedAt` INTEGER, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `revision` INTEGER NOT NULL, `lastModifiedDeviceId` TEXT NOT NULL, `deletedAt` INTEGER, PRIMARY KEY(`id`), FOREIGN KEY(`categoryId`) REFERENCES `categories`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
         "fields": [
           {
             "fieldPath": "id",
@@ -47,6 +47,11 @@
             "columnName": "isDraft",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "draftOfPageId",
+            "columnName": "draftOfPageId",
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "trashedAt",
@@ -942,7 +947,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'bd262b4605f617982104ce750e7bdbef')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '5e28010d1d85b157e22a3a62e8696c01')"
     ]
   }
 }

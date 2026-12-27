@@ -1,6 +1,6 @@
 # पलNote: phase 2 plan, pages and photos
 
-**Status:** Waiting for the owner's approval. No code is written before that.
+**Status:** Approved by the owner on 27 December 2026
 **Date:** 27 December 2026
 **Based on:** `Plans/PalNote_Implementation_Plan.md`, phase 2. Requirements 1.8. UI requirements 1.1.
 
