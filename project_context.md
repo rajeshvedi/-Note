@@ -22,7 +22,7 @@ Version 1.2, the owner's observations of rounds 2 and 3, is written. It was inst
 
 Version 1.3, the owner's observations of round 4, is written: Contents as one list with a search icon, moving a page by dragging its row, and swiping between the screens. All 145 automatic tests that run on the build machine passed, and the pictures of Contents in both languages and modes were checked. Round 5 went into the same version: a share icon on every page, the developer and address in About, and feedback by mail. All 152 tests on the build machine passed with it. At the owner's request it was installed on the Galaxy A52 over version 1.2 on 27 December 2026 and starts without an error (3.0 s at the first start after the update). A copy of the version 1.2 database is on the phone in `files/before-1.3`. No automatic test has run on the phone with version 1.3. The owner has suspended phone tests until all his observations are built; then everything is tested together.
 
-Version 1.4, the owner's observations of round 6, is written: date at the left and Ask AI and Share at the right of a page's last line, and the search icon in Contents opens Search with the keyboard. All 154 automatic tests on the build machine passed. It was installed on the Galaxy A52 over version 1.3 on 27 December 2026 and starts without an error, in 2.9 s and 2.3 s. Version 1.2 took 1.6 s; the cause of the difference is not known. A copy of the version 1.3 database is on the phone in `files/before-1.4`. No automatic test has run on the phone with it.
+Version 1.4, the owner's observations of round 6, is written: date at the left and Ask AI and Share at the right of a page's last line, and the search icon in Contents opens Search with the keyboard. All 154 automatic tests on the build machine passed. It was installed on the Galaxy A52 over version 1.3 on 27 December 2026 and starts without an error, in 2.9 s and 2.3 s. Eight later cold starts took 2.4 s on average, with the screen off. Root cause: the phone runs the test (debug) build and there are no settings for an optimised build (BUG-007). Version 1.2 took 1.6 s in one measurement; whether the difference comes from the measuring is not known. A copy of the version 1.3 database is on the phone in `files/before-1.4`. No automatic test has run on the phone with it.
 
 ## 2. Features
 
@@ -54,8 +54,9 @@ Add a row when a plan is approved.
 
 | ID | Found | Problem | How to reproduce | Requirement |
 | --- | --- | --- | --- | --- |
+| BUG-007 | 27 Dec 2026 | The app starts slowly: 2.4 s on the Galaxy A52. Root cause: the phone runs the test build, and `app/build.gradle.kts` has no optimised build. The plan `Plans/PalNote_Faster_Start_Plan.md` waits for approval | Close the app, start it with `adb shell am start -W`, screen off, 8 times | NFR-017 |
 
-None. The next ID is BUG-007.
+The next ID is BUG-008.
 
 ## 4. Fixed bugs
 
@@ -121,7 +122,7 @@ Still open: see "Open decisions" in the requirement document. The first AI assis
 
 ## 6. Next step
 
-0. The owner sends the rest of the observations. He tries version 1.4 on the phone meanwhile. When all are built: copy the database on the phone, install, run all tests on the Galaxy A52, and find out why the app starts more slowly than version 1.2.
+0. The owner sends the rest of the observations. He tries version 1.4 on the phone meanwhile. When all are built: copy the database on the phone, install, run all tests on the Galaxy A52, and measure the start again. The plan for the faster start (BUG-007) waits for the owner's approval.
 1. Try by hand on the Galaxy A52: fingerprint, turning the phone, ChatGPT and Gemini, sharing into the diary, export and import, crop, slider and tearing a page.
 2. The owner creates the Google Cloud project (section 7 of `Plans/PalNote_Phases_4_to_9_Plan.md`), then the real Google Drive is tried.
 3. The owner merges the pull requests of phases 0 to 9 and of the observations in that order.
