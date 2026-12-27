@@ -1,0 +1,19 @@
+<resources>
+    <string name="diary">डायरी</string>
+    <string name="contents">विषय सूची</string>
+    <string name="search">खोजें</string>
+    <string name="settings">सेटिंग्स</string>
+
+    <string name="diary_empty">आपकी डायरी खाली है</string>
+    <string name="contents_empty">आपकी यादों की सूची यहाँ दिखेगी</string>
+    <string name="search_empty">जब आपकी यादें यहाँ होंगी, तब आप उन्हें खोज सकेंगे</string>
+
+    <string name="language">भाषा</string>
+
+    <string name="appearance">रूप</string>
+    <string name="light_mode">लाइट मोड</string>
+    <string name="dark_mode">डार्क मोड</string>
+
+    <string name="about">ऐप के बारे में</string>
+    <string name="version">पलNote, संस्करण %1$s</string>
+</resources>

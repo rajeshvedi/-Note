@@ -1,0 +1,98 @@
+package com.palnote.diary.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+private val PageShape = RoundedCornerShape(topEnd = 12.dp)
+private val SpineWidth = 34.dp
+private val SpineShade = Color(0xFF462D19)
+private val Stitches = Color(0xFF8B7A72)
+private val LineGap = 36.dp
+
+/** A page of the diary, with the spine on the left and the edges of the pages below it on the right. */
+@Composable
+fun BookPage(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val colors = LocalDiaryColors.current
+    Box(modifier) {
+        for (edge in listOf(8.dp, 4.dp)) {
+            PageEdge(edge, colors.writingLine)
+            PageEdge(edge - 1.dp, colors.paper)
+        }
+        Column(
+            Modifier
+                .padding(end = 8.dp)
+                .fillMaxSize()
+                .background(colors.paper, PageShape)
+                .spine()
+                .verticalScroll(rememberScrollState())
+                .padding(start = SpineWidth, top = 14.dp, end = 18.dp, bottom = 24.dp),
+            content = content,
+        )
+    }
+}
+
+@Composable
+private fun PageEdge(width: Dp, color: Color) =
+    Box(Modifier.padding(end = 8.dp - width).fillMaxSize().background(color, PageShape))
+
+private fun Modifier.spine() = drawWithCache {
+    val width = SpineWidth.toPx()
+    val shade = Brush.horizontalGradient(
+        0f to SpineShade.copy(alpha = 0.26f),
+        0.38f to SpineShade.copy(alpha = 0.09f),
+        1f to Color.Transparent,
+        endX = width,
+    )
+    val dashes = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))
+    val x = 6.dp.toPx()
+    val gap = 22.dp.toPx()
+    onDrawBehind {
+        drawRect(shade, size = size.copy(width = width))
+        drawLine(Stitches, Offset(x, gap), Offset(x, size.height - gap), 2.dp.toPx(), pathEffect = dashes, alpha = 0.55f)
+    }
+}
+
+/** Faint lines to write on. */
+@Composable
+fun Modifier.writingLines(): Modifier {
+    val color = LocalDiaryColors.current.writingLine
+    return drawWithCache {
+        val gap = LineGap.toPx()
+        onDrawBehind {
+            var y = gap
+            while (y < size.height) {
+                drawLine(color, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+                y += gap
+            }
+        }
+    }
+}
+
+@Composable
+fun PageTitle(text: String) =
+    Text(
+        text,
+        Modifier.fillMaxWidth().padding(bottom = 12.dp).semantics { heading() },
+        style = MaterialTheme.typography.headlineMedium,
+    )

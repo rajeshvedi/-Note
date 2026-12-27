@@ -37,7 +37,8 @@ Normalize a copy of the text for the index, and the query in the same way. Never
 1. Decompose the text and remove nukta.
 2. Change chandrabindu to anusvara.
 3. Change nasal consonant plus halant before a consonant to anusvara.
-4. Fold accents on Latin letters. Then recompose.
+4. Fold accents on Latin letters.
+5. Remove invisible joining characters (U+200C and U+200D). Then recompose.
 
 ## Search tests that must pass
 
@@ -49,3 +50,4 @@ Normalize a copy of the text for the index, and the query in the same way. Never
 | जिंदगी | ज़िंदगी | |
 | संबंध | सम्बन्ध | |
 | cafe | Café | |
+| क्या | क्‍या, typed with an invisible joiner | |
