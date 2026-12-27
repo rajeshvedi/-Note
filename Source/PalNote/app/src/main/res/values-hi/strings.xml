@@ -183,6 +183,12 @@
     <string name="about">ऐप के बारे में</string>
     <string name="version">पलNote, संस्करण %1$s</string>
 
+    <string name="developer">डेवलपर: %1$s</string>
+    <string name="feedback">सुझाव या समस्या</string>
+    <string name="feedback_subject">पलNote के बारे में</string>
+    <string name="feedback_question">आपको क्या अच्छा लगा, या क्या गड़बड़ हुई?</string>
+    <string name="no_mail_app">कोई ई-मेल ऐप नहीं मिला</string>
+    <string name="no_mail_app_text">पता %1$s कॉपी हो गया है। आप किसी भी ई-मेल खाते से इस पर लिख सकते हैं।</string>
     <string name="write">लिखें</string>
     <string name="add_first_memory">अपनी पहली याद जोड़ें</string>
     <string name="camera">कैमरा</string>
@@ -203,6 +209,9 @@
     <string name="undo">वापस लाएँ</string>
     <string name="move_up">ऊपर ले जाएँ</string>
     <string name="move_down">नीचे ले जाएँ</string>
+    <string name="share_page">यह पन्ना साझा करें</string>
+    <string name="regards">सादर,</string>
+    <string name="share_failed">इस पन्ने की एक तस्वीर पढ़ी नहीं जा सकी, इसलिए कुछ साझा नहीं हुआ।</string>
     <string name="page_number">पन्ना %1$d / %2$d</string>
 
     <string name="draft_title">आपकी एक याद अधूरी है</string>

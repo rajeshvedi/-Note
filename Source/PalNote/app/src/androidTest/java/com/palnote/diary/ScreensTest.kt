@@ -468,7 +468,7 @@ class ScreensTest {
         if (tab == IndexTab.Diary) waitFor(R.string.add_first_memory)
         check("$name-$tab")
         if (tab == IndexTab.Settings) {
-            compose.onNodeWithText(text(R.string.version, BuildConfig.VERSION_NAME)).performScrollTo()
+            compose.onNodeWithText(text(R.string.feedback)).performScrollTo()
             saveScreenshot("${version.name}-$name-$tab-end")
         }
     }

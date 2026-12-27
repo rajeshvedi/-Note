@@ -57,8 +57,6 @@ import com.palnote.diary.ui.RaisedButton
 import com.palnote.diary.ui.pressedIn
 import com.palnote.diary.ui.raised
 import java.io.File
-import java.io.IOException
-import java.security.GeneralSecurityException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -171,15 +169,6 @@ fun AskScreen(
         )
     }
 }
-
-private fun makeCopyOrNull(make: () -> File): File? =
-    try {
-        make()
-    } catch (_: IOException) {
-        null
-    } catch (_: GeneralSecurityException) {
-        null
-    }
 
 @Composable
 private fun ChoosePhoto(

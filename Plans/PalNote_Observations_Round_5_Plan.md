@@ -1,6 +1,6 @@
 # पलNote: plan for the owner's observations, round 5 (sharing, About and feedback)
 
-Version 1.0, 27 December 2026. Status: waiting for the owner's approval. No code is changed yet.
+Version 1.1, 27 December 2026. Status: approved by the owner on 27 December 2026, with the share icon at the top right. `Images/Round_5_Built.png` shows how it was built.
 
 ## Goal
 
@@ -8,11 +8,11 @@ The user can share a page with one tap, sees who made the app, and can send feed
 
 | No. | Observation | Result | Requirements |
 | --- | --- | --- | --- |
-| 1 | A share icon that shares the page's images and text with the footer "Regards, Owner Name" | A share icon beside the three dots at the bottom of every page, so that it is seen without scrolling. It opens the share menu of the phone (WhatsApp, Gmail and so on). It sends the photos, the title, the note and the footer | FR-172 (new), UI-123 (new) |
+| 1 | A share icon that shares the page's images and text with the footer "Regards, Owner Name" | A share icon at the top right of every page, in the line of the title, so that it is seen at once. It opens the share menu of the phone (WhatsApp, Gmail and so on). It sends the photos, the title, the note and the footer | FR-172 (new), UI-123 (new) |
 | 2 | Developer name and mail address in About | About shows the version, "Developer: Rajesh Chaturvedi" and "Rajesh.Vedi@gmail.com". A tap on the address opens a new mail | FR-173 (new), UI-124 (new) |
 | 3 | The user can send feedback and report problems | A row "Feedback or a problem" below About. It opens the user's own mail app with address and subject filled in | FR-173, UI-124 |
 
-`Images/Round_5_Share_Feedback.png` shows all of it.
+`Images/Round_5_Share_Feedback.png` shows the idea, with the share icon still at the bottom.
 
 ## Which way for feedback
 
@@ -50,7 +50,7 @@ All code paths are in `Source/PalNote/app/src/main/java/com/palnote/diary/`.
 | --- | --- |
 | `book/SharePage.kt` (new) | The text with its footer, and the share menu |
 | `ai/CleanCopy.kt` | Copies of two photos at once |
-| `book/DiaryScreen.kt`, `book/PageSlider.kt` | The share icon; the slider gets a little shorter |
+| `book/DiaryScreen.kt`, `book/DiaryPage.kt` | The share icon |
 | `settings/Feedback.kt` (new) | The mail with its first words |
 | `settings/SettingsScreen.kt` | Developer, address and the row for feedback |
 | `res/drawable/ic_share.xml`, `res/drawable/ic_feedback.xml` (new) | Icons |
@@ -71,7 +71,7 @@ None.
 - Very long notes may be cut by the app that receives them. This is tried on the phone.
 - When the diary is locked, it may ask for the lock after the user returns from the other app, as set in Diary lock.
 
-Open: share the photos with the text (recommended, as asked), or one picture of the whole page. A picture looks the same in every app, but its text cannot be copied, and long notes become small.
+Decided: the photos are shared with the text, as asked, and not as one picture of the page.
 
 ## Check
 

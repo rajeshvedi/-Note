@@ -3,7 +3,7 @@
 **Product:** पलNote\
 **Tagline:** Every Moment Has a Story.\
 **Document type:** Combined functional and technical requirements\
-**Version:** 1.10\
+**Version:** 1.11\
 **Status:** Approved by the product owner on 27 December 2026\
 **Platform:** Android only\
 **Date:** 27 December 2026
@@ -312,6 +312,19 @@ they do is the same.
 
   FR-017   The application shall support browsing pages by date P0
            and timeline.
+
+  FR-172   The user shall be able to share a page with another  P1
+           app: its photos as the page shows them, its title
+           and note, and the footer "Regards," with the owner's
+           name. Copies shall hold no place or camera details.
+           Questions, AI answers, tags, category and date shall
+           not be shared.
+
+  FR-173   The application shall name its developer and the     P1
+           mail address, and let the user send feedback or
+           report a problem with their own mail app. The mail
+           shall show the versions of the app and the phone,
+           and nothing from the diary.
 
   FR-018   The application shall show a page's source image     P0
            without modifying the original.
@@ -1835,6 +1848,10 @@ test results or later work.
   1.10     27 December 2026   The owner's fourth observations: changed
                               FR-016 (pages can be moved) and FR-166 (the
                               app opens at the last page)
+
+  1.11     27 December 2026   The owner's fifth observations: added
+                              FR-172 (share a page) and FR-173 (developer
+                              and feedback)
   -----------------------------------------------------------------------
 
 ------------------------------------------------------------------------

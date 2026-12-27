@@ -1,6 +1,6 @@
 # पलNote: UI Requirements
 
-**Version:** 1.5\
+**Version:** 1.6\
 **Status:** Approved by the owner on 27 December 2026\
 **Date:** 27 December 2026\
 **Applies to:** Release 1 (Android)
@@ -91,6 +91,7 @@ Every `UI-` requirement here is for release 1. Items marked **Chosen** were deci
 | UI-014 | An up or down swipe shall scroll a long page and shall not turn it. | FR-012 |
 | UI-015 | A swipe from the screen edge shall remain the Android back gesture. Page turning shall start inside the page. | |
 | UI-016 | A slim slider at the foot of the page shall lead to any page, with 1 at its left end and the number of pages at its right end. The number of the page shall always stand above the round pointer. While it is moved, that is the page it would open, and a card shall show the photo, title and date. TalkBack shall read the page number and offer Next page and Previous page. **Chosen** | NFR-010 |
+| UI-123 | A share icon shall stand at the top right of every page, in the line of the title. It shall open the phone's share menu, without पलNote itself in it. **Chosen** | FR-172 |
 | UI-017 | If the phone has animations turned off, or cannot show the turn smoothly, pages shall slide instead. | FR-012 |
 | UI-018 | An empty diary shall show a blank page with an "Add your first memory" button. | FR-001 |
 | UI-019 | If an unfinished draft exists, the Diary shall offer Continue or Discard. Discard shall ask for confirmation. | FR-110 |
@@ -180,6 +181,7 @@ Every `UI-` requirement here is for release 1. Items marked **Chosen** were deci
 | ID | Requirement | Related |
 | --- | --- | --- |
 | UI-080 | The owner's name and photo shall be at the top of Settings and open the "This diary belongs to" page for changes. Below it, Settings shall be one list in this order: Language, Appearance, Diary lock, Backup and restore, Export and import, Torn-out pages, Privacy, About. | |
+| UI-124 | About, at the end of Settings, shall show the version, the developer and the mail address. Below it, "Feedback or a problem" shall open a new mail that is filled in. Without a mail app the address shall be copied and a message shall say so. **Chosen** | FR-173 |
 | UI-081 | Language shall show "English" and "हिन्दी", each in its own script. | FR-101 |
 | UI-082 | Language and appearance changes shall apply at once, without a restart message. | FR-101, FR-105 |
 | UI-083 | Diary lock shall offer on or off, and lock immediately, after 1 minute or after 5 minutes. Turning it off shall need unlocking first. | FR-090, FR-125, FR-127 |

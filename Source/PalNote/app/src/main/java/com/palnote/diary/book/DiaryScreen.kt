@@ -216,6 +216,16 @@ private fun OpenPage(
     }
 
     val scope = rememberCoroutineScope()
+    val owner by remember(pages) { pages.owner() }.collectAsState(null)
+    var isSharing by remember { mutableStateOf(false) }
+    var cannotShare by rememberSaveable { mutableStateOf(false) }
+
+    fun share(memory: Memory) = scope.launch {
+        if (isSharing) return@launch
+        isSharing = true
+        cannotShare = !sharePage(context, memory, owner?.name, reader)
+        isSharing = false
+    }
 
     BookPage(
         footer = {
@@ -241,8 +251,20 @@ private fun OpenPage(
                 if (memory.photos.isNotEmpty()) {
                     RaisedButton(stringResource(R.string.ask_ai), { actions.onAsk(ref.id) }, Modifier.padding(start = 4.dp), R.drawable.ic_ask)
                 }
+            }, corner = {
+                IconAction(R.drawable.ic_share, stringResource(R.string.share_page), { share(memory) })
             }, actions.onOpenPhoto)
         }
+    }
+    if (cannotShare) {
+        PaperDialog(
+            title = stringResource(R.string.share_page),
+            text = stringResource(R.string.share_failed),
+            onDismiss = { cannotShare = false },
+            confirm = stringResource(R.string.ok),
+            onConfirm = { cannotShare = false },
+            dismiss = null,
+        )
     }
     if (hasNothingToPaste) {
         PaperDialog(

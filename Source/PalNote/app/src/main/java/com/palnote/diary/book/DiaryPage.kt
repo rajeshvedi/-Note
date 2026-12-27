@@ -35,7 +35,7 @@ import java.time.format.FormatStyle
 
 /**
  * One memory as it is read. Parts that are empty leave no gap. [answers] of AI apps stay apart from the note. The date
- * ends the page, in the corner beside the [button].
+ * ends the page, in the corner beside the [button]. [corner] is at the top right, in the line of the title.
  */
 @Composable
 fun DiaryPage(
@@ -43,13 +43,15 @@ fun DiaryPage(
     reader: PhotoReader,
     answers: @Composable () -> Unit = {},
     button: @Composable () -> Unit = {},
+    corner: @Composable () -> Unit = {},
     onOpenPhoto: (photoId: String, crop: Crop?) -> Unit,
 ) {
     val colors = LocalDiaryColors.current
     SelectionContainer {
         Column {
-            if (memory.title.isNotBlank()) {
-                Text(memory.title, color = colors.pen, style = MaterialTheme.typography.headlineMedium)
+            Row {
+                Text(memory.title, Modifier.weight(1f), color = colors.pen, style = MaterialTheme.typography.headlineMedium)
+                corner()
             }
             PagePhotos(memory, reader, onOpenPhoto)
             if (memory.note.isNotBlank()) {

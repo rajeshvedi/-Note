@@ -188,6 +188,12 @@
     <string name="about">About</string>
     <string name="version">पलNote, version %1$s</string>
 
+    <string name="developer">Developer: %1$s</string>
+    <string name="feedback">Feedback or a problem</string>
+    <string name="feedback_subject">पलNote feedback</string>
+    <string name="feedback_question">What do you like, or what went wrong?</string>
+    <string name="no_mail_app">No mail app found</string>
+    <string name="no_mail_app_text">The address %1$s is copied. You can write to it from any mail account.</string>
     <string name="write">Write</string>
     <string name="add_first_memory">Add your first memory</string>
     <string name="camera">Camera</string>
@@ -208,6 +214,9 @@
     <string name="undo">Undo</string>
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
+    <string name="share_page">Share this page</string>
+    <string name="regards">Regards,</string>
+    <string name="share_failed">A photo of this page could not be read, so nothing was shared.</string>
     <string name="page_number">Page %1$d of %2$d</string>
 
     <string name="draft_title">You have an unfinished memory</string>

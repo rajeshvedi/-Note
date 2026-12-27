@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -24,7 +25,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -34,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.palnote.diary.BuildConfig
 import com.palnote.diary.R
@@ -47,6 +52,7 @@ import com.palnote.diary.ui.BookPage
 import com.palnote.diary.ui.ChoiceButton
 import com.palnote.diary.ui.LocalDiaryColors
 import com.palnote.diary.ui.PageTitle
+import com.palnote.diary.ui.PaperDialog
 
 /** The pages that Settings opens. */
 enum class SettingsPage { Owner, Lock, Backup, Export, TornOut, Privacy }
@@ -88,13 +94,36 @@ fun SettingsScreen(
     SettingLink(R.string.torn_out_pages, R.drawable.ic_torn_out) { onOpen(SettingsPage.TornOut) }
     SettingLink(R.string.privacy, R.drawable.ic_privacy) { onOpen(SettingsPage.Privacy) }
 
+    About()
+}
+
+/** Who made the app, and how to reach them. */
+@Composable
+private fun About() {
+    val context = LocalContext.current
+    val colors = LocalDiaryColors.current
+    var hasNoMailApp by rememberSaveable { mutableStateOf(false) }
+    val write = { hasNoMailApp = !writeFeedback(context) }
+
     SettingTitle(R.string.about, R.drawable.ic_about, Modifier.padding(top = 16.dp))
-    Text(
-        stringResource(R.string.version, BuildConfig.VERSION_NAME),
-        Modifier.padding(start = 37.dp),
-        style = MaterialTheme.typography.bodyLarge,
-        color = LocalDiaryColors.current.quiet,
-    )
+    Column(Modifier.padding(start = 37.dp)) {
+        Text(stringResource(R.string.version, BuildConfig.VERSION_NAME), color = colors.quiet, style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(R.string.developer, DEVELOPER), color = colors.quiet, style = MaterialTheme.typography.bodyLarge)
+        Box(Modifier.clickable(role = Role.Button, onClick = write).heightIn(min = 48.dp), Alignment.CenterStart) {
+            Text(DEVELOPER_MAIL, color = colors.primary, textDecoration = TextDecoration.Underline, style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+    SettingLink(R.string.feedback, R.drawable.ic_feedback, onOpen = write)
+    if (hasNoMailApp) {
+        PaperDialog(
+            title = stringResource(R.string.no_mail_app),
+            text = stringResource(R.string.no_mail_app_text, DEVELOPER_MAIL),
+            onDismiss = { hasNoMailApp = false },
+            confirm = stringResource(R.string.ok),
+            onConfirm = { hasNoMailApp = false },
+            dismiss = null,
+        )
+    }
 }
 
 /** The owner's photo and name, which open the page "This diary belongs to". */
